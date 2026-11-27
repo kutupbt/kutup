@@ -248,6 +248,7 @@ export function CalendarShell() {
               type="button"
               onClick={() => setSettings(true)}
               className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-chrome-muted hover:bg-chrome-accent/60 hover:text-chrome-foreground"
+              data-testid="calendar-settings-open"
             >
               <Settings2 className="size-4" aria-hidden />
               {t('settings.title')}
