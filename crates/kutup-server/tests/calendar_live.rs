@@ -1784,3 +1784,114 @@ fn calendars_from_a_url() {
     assert_eq!(second.json::<Value>().unwrap()["code"], "feedLimit");
     drop_calendars(&c, &base, &ada, &[&id]);
 }
+
+/// The account's calendar settings (docs/plans/calendar.md, E2 §7): Proton's
+/// calendar user settings on the account; a change keeps what it doesn't
+/// name; the default calendar is one the caller writes to; a calendar's
+/// length for new events is the member's own.
+#[test]
+fn calendar_settings_follow_the_account() {
+    let Ok(base) = std::env::var("KUTUP_LIVE_SERVER") else {
+        eprintln!("KUTUP_LIVE_SERVER not set; skipping");
+        return;
+    };
+    let base = base.trim_end_matches('/').to_string();
+    let c = crate::common::client();
+    let ada = owner(&c, &base);
+    let path = format!("{base}/api/v1/calendar/settings");
+    let get = || -> Value {
+        bearer(c.get(&path), &ada.user.token)
+            .send()
+            .unwrap()
+            .json()
+            .unwrap()
+    };
+    let put = |body: Value| {
+        bearer(c.put(&path), &ada.user.token)
+            .json(&body)
+            .send()
+            .unwrap()
+    };
+    assert_eq!(
+        get(),
+        json!({ "zone": null, "weekStart": null, "hour12": null, "weekNumbers": false,
+                "defaultView": null, "defaultCalendarId": null, "askZone": true })
+    );
+    let r = put(json!({ "zone": "Europe/Istanbul", "weekStart": 1, "hour12": false }));
+    assert_eq!(r.status(), StatusCode::OK);
+    let r = put(json!({ "weekNumbers": true, "defaultView": "month", "askZone": false }));
+    assert_eq!(r.status(), StatusCode::OK);
+    let now = get();
+    assert_eq!(
+        (
+            now["zone"].as_str(),
+            now["weekStart"].as_i64(),
+            now["hour12"].as_bool()
+        ),
+        (Some("Europe/Istanbul"), Some(1), Some(false))
+    );
+    assert_eq!(
+        (
+            now["weekNumbers"].as_bool(),
+            now["defaultView"].as_str(),
+            now["askZone"].as_bool()
+        ),
+        (Some(true), Some("month"), Some(false))
+    );
+    // Clearing the zone keeps the rest.
+    assert_eq!(put(json!({ "zone": null })).status(), StatusCode::OK);
+    assert_eq!(
+        (get()["zone"].clone(), get()["weekStart"].as_i64()),
+        (Value::Null, Some(1))
+    );
+    for bad in [
+        json!({ "weekStart": 7 }),
+        json!({ "defaultView": "year" }),
+        json!({ "zone": "Mars/Olympus" }),
+    ] {
+        assert_eq!(put(bad.clone()).status(), StatusCode::BAD_REQUEST, "{bad}");
+    }
+    // The default calendar: one of Ada's, never someone else's.
+    let (id, _) = made_calendar(&c, &base, &ada, "Work");
+    assert_eq!(
+        put(json!({ "defaultCalendarId": id })).status(),
+        StatusCode::OK
+    );
+    assert_eq!(get()["defaultCalendarId"], json!(id));
+    let bob = owner(&c, &base);
+    let (other, _) = made_calendar(&c, &base, &bob, "Bob's");
+    assert_eq!(
+        put(json!({ "defaultCalendarId": other })).status(),
+        StatusCode::NOT_FOUND
+    );
+    // A calendar's length for new events.
+    let calendar = format!("{base}/api/v1/calendar/calendars/{id}");
+    let set = |minutes: i64| {
+        bearer(c.put(&calendar), &ada.user.token)
+            .json(&json!({ "defaultDuration": minutes }))
+            .send()
+            .unwrap()
+            .status()
+    };
+    assert_eq!(set(45), StatusCode::BAD_REQUEST);
+    assert_eq!(set(90), StatusCode::OK);
+    let list: Value = bearer(
+        c.get(format!("{base}/api/v1/calendar/calendars")),
+        &ada.user.token,
+    )
+    .send()
+    .unwrap()
+    .json()
+    .unwrap();
+    let row = list["calendars"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|calendar| calendar["id"] == json!(id))
+        .unwrap();
+    assert_eq!(row["defaultDuration"], 90);
+    // Deleted, it is no one's default any more.
+    drop_calendars(&c, &base, &ada, &[&id]);
+    assert_eq!(get()["defaultCalendarId"], Value::Null);
+    drop_calendars(&c, &base, &bob, &[&other]);
+}

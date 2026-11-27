@@ -808,6 +808,7 @@ All file content and metadata are encrypted client-side; the server stores only 
         crate::handlers::calendar_reminders::AlarmView,
         crate::handlers::calendar_reminders::Alarms,
         crate::handlers::calendar_reminders::CalendarSettings,
+        crate::handlers::calendar_reminders::CalendarSettingsChange,
         crate::handlers::calendar_reminders::CalendarPushSubscription,
         crate::handlers::calendar::CalendarList,
         crate::handlers::calendar::CalendarCreate,

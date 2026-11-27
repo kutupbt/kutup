@@ -66,6 +66,9 @@
     }
   },
   "calendars": {
+    "duration": "Event duration",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
     "new": "New calendar",
     "newTitle": "New calendar",
     "editTitle": "Calendar",
@@ -131,6 +134,7 @@
     "loadFailed": "Events couldn't be loaded."
   },
   "view": {
+    "weekNumber": "Week {{week}}",
     "today": "Today",
     "previous": "Previous",
     "next": "Next",
@@ -145,16 +149,29 @@
     "moreLabel_one": "{{count}} more event on {{day}}",
     "moreLabel_other": "{{count}} more events on {{day}}"
   },
+  "zonePrompt": {
+    "title": "Time zone changed",
+    "text": "Your system time zone seems to have changed to {{zone}}. Do you want to update your time zone preference?",
+    "dontAsk": "Don't ask again",
+    "keep": "Keep current time zone",
+    "update": "Update"
+  },
   "settings": {
     "title": "Settings",
-    "description": "How calendars are shown here.",
+    "description": "How calendars are shown, on all your devices.",
     "zone": "Time zone",
     "weekStart": "Week starts on",
     "clock": "Clock",
     "clockAuto": "As my language does",
     "clock24": "24-hour",
     "clock12": "12-hour",
-    "thisDevice": "These settings are kept on this device."
+    "defaultView": "Default view",
+    "defaultCalendar": "Default calendar",
+    "weekNumbers": "Show week numbers",
+    "askZone": "Ask to update my time zone",
+    "askZoneHint": "When this device's time zone changes, offer to use it for your calendars.",
+    "account": "These settings follow your account; a time zone chosen here is also this device's.",
+    "saveFailed": "The setting couldn't be saved. Try again."
   },
   "grid": {
     "slot": "{{day}}, {{time}}",

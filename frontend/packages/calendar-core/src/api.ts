@@ -91,6 +91,8 @@ export interface CalendarRow {
   permissions: number
   /** This member's defaults (Proton's DefaultPartDayNotifications and DefaultFullDayNotifications). */
   defaultReminders: DefaultReminders
+  /** A new event's length here, in minutes (30, 60, 90 or 120); absent before E2 §7: 30. */
+  defaultDuration?: number
   /**
    * This member shows others when they're busy from this calendar
    * (docs/plans/calendar-e3.md §4): readable, as the server answers busy
@@ -203,6 +205,8 @@ export interface Calendar {
   /** The settings' version and a newer client's fields, sealed again on a change. */
   settingsRest?: Record<string, unknown>
   defaultReminders: DefaultReminders
+  /** A new event's length here, in minutes (the member's own; Proton's DefaultEventDuration). */
+  defaultDuration: number
   /** Others may see when this member is busy from this calendar (times only; the owner's only). */
   shareBusy: boolean
   /** The owner's app rotates the key (docs/plans/calendar-e3.md, T1). */
@@ -481,6 +485,7 @@ export async function loadCalendars(
         settingsId: id,
         settingsRest: own ? settingsRest(own.value) : undefined,
         defaultReminders: row.defaultReminders,
+        defaultDuration: row.defaultDuration ?? 30,
         shareBusy: row.shareBusy ?? false,
         rotationDue: owned && (row.rotationDue ?? false),
         unlocked: keys.newest,
@@ -690,6 +695,8 @@ export interface CalendarChange {
   defaultReminders?: DefaultReminders
   /** Show others when this member is busy from this calendar. */
   shareBusy?: boolean
+  /** This member's length for new events here: 30, 60, 90 or 120 minutes. */
+  defaultDuration?: number
 }
 
 /**
@@ -716,8 +723,13 @@ export async function updateCalendar(session: Session, account: MailAccount, cal
     )
     await revisionGuard(session).accept(GUARD_SCOPE, calendar.id, revision)
   }
-  if (metadata || change.defaultReminders || change.shareBusy !== undefined) {
-    await api.put(`/calendar/calendars/${calendar.id}`, { metadata, defaultReminders: change.defaultReminders, shareBusy: change.shareBusy })
+  if (metadata || change.defaultReminders || change.shareBusy !== undefined || change.defaultDuration !== undefined) {
+    await api.put(`/calendar/calendars/${calendar.id}`, {
+      metadata,
+      defaultReminders: change.defaultReminders,
+      shareBusy: change.shareBusy,
+      defaultDuration: change.defaultDuration,
+    })
   }
 }
 
@@ -1033,14 +1045,43 @@ export async function loadAlarms(start: string, end: string): Promise<Alarm[]> {
   return alarms
 }
 
+/**
+ * The account's calendar settings (Proton's calendar user settings;
+ * docs/plans/calendar.md, E2 §7), the same on every device.
+ */
+export interface CalendarUserSettings {
+  /** The zone the calendars show in (all-day reminders fire in it); null: UTC. */
+  zone: string | null
+  /** 0 Sunday … 6 Saturday; null: the locale's. */
+  weekStart: number | null
+  /** null: the locale's clock. */
+  hour12: boolean | null
+  weekNumbers: boolean
+  defaultView: 'day' | 'week' | 'month' | null
+  /** Where new events go; null: the first calendar written to. */
+  defaultCalendarId: string | null
+  /** Ask to update the zone when this device's changed (Proton's). */
+  askZone: boolean
+}
+
+export async function loadCalendarSettings(): Promise<CalendarUserSettings> {
+  const { data } = await api.get<CalendarUserSettings>('/calendar/settings')
+  return data
+}
+
+/** Changes the settings named; the others stay as they are. */
+export async function saveCalendarSettings(change: Partial<CalendarUserSettings>): Promise<CalendarUserSettings> {
+  const { data } = await api.put<CalendarUserSettings>('/calendar/settings', change)
+  return data
+}
+
 /** The account's calendar zone (all-day reminders fire in it); null: UTC. */
 export async function loadCalendarZone(): Promise<string | null> {
-  const { data } = await api.get<{ zone: string | null }>('/calendar/settings')
-  return data.zone
+  return (await loadCalendarSettings()).zone
 }
 
 export async function saveCalendarZone(zone: string | null): Promise<void> {
-  await api.put('/calendar/settings', { zone })
+  await saveCalendarSettings({ zone })
 }
 
 /** This browser takes reminder pushes (its `PushSubscription`'s endpoint and keys, base64url). */

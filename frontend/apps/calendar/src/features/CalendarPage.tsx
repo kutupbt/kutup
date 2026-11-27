@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { isShortcutKey } from '@kutup/session/shortcuts'
+import { useNewEventDefaults } from './newEventDefaults'
 import { openShortcuts } from './shortcutsState'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCalendars, useEvents, type Calendar } from '@kutup/calendar-core/api'
-import { addDays, type CivilDate } from '@kutup/calendar-core/time'
+import { addDays, isoWeek, rowWeek, type CivilDate } from '@kutup/calendar-core/time'
 import { localToUtc } from '@kutup/crypto/calendar'
 import { Alert } from '@kutup/ui/components/alert'
 import { Button } from '@kutup/ui/components/button'
@@ -57,6 +58,7 @@ export function CalendarPage() {
     queryFn: () => placeAll(events.data!.events, (event) => colors.get(event.calendarId) ?? '#8080ff', prefs.zone, range.data!.start, range.data!.end),
   })
 
+  const newEvents = useNewEventDefaults()
   // Proton's shortcuts (and D W M): ← → through time, T today, the views,
   // N a new event, ? the list. Off for the account: none of them.
   useEffect(() => {
@@ -73,7 +75,7 @@ export function CalendarPage() {
       else if (key === 'n' && today) {
         // At the next half hour from now in the calendar's zone, as
         // Proton's new event: tomorrow's first once today's last has begun.
-        const next = newEventStart(nowMinutes)
+        const next = newEventStart(nowMinutes, newEvents.duration)
         void openNew(addDays(today, next.dayOffset), next.start, next.end, prefs.zone)
       } else return
       e.preventDefault()
@@ -101,6 +103,11 @@ export function CalendarPage() {
         <h1 className="min-w-0 flex-1 truncate font-display text-lg font-semibold" data-testid="calendar-title">
           {formatTitle(view, date, i18n.language)}
         </h1>
+        {prefs.weekNumbers && view !== 'month' && date ? (
+          <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground" data-testid="calendar-title-week">
+            {t('view.weekNumber', { week: isoWeek(date) })}
+          </span>
+        ) : null}
         <div role="tablist" aria-label={t('view.label')} className="flex rounded-md border border-border p-0.5">
           {VIEWS.map((option) => (
             <button
@@ -174,7 +181,8 @@ function MonthView({
           {formatWeekday(day, i18n.language)}
         </div>
       ))}
-      {days.map((day) => {
+      {days.map((day, index) => {
+        const weekNumber = prefs.weekNumbers && index % 7 === 0 ? rowWeek(days.slice(index, index + 7)) : null
         const here = placed
           .filter((p) => covers(p, day))
           .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start.localeCompare(b.start))
@@ -202,6 +210,11 @@ function MonthView({
             )}
             data-testid={`calendar-day-${day}`}
           >
+            {weekNumber !== null ? (
+              <span className="float-left mt-1 text-[10px] font-medium text-muted-foreground" title={t('view.weekNumber', { week: weekNumber })} data-testid="calendar-week-number">
+                {weekNumber}
+              </span>
+            ) : null}
             <button
               type="button"
               data-day-link

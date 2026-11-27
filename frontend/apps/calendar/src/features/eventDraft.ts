@@ -49,10 +49,16 @@ function hhmm(minutes: number): string {
 }
 
 /** The form a target opens with (its reminders and repeat are read apart). */
-export function draftOf(target: EditorTarget, zone: string, defaultCalendar: string): Omit<Draft, 'reminders' | 'frequency'> {
+export function draftOf(
+  target: EditorTarget,
+  zone: string,
+  defaultCalendar: string,
+  /** A new event's length in the default calendar (E2 §7). */
+  duration = DEFAULT_DURATION_MINUTES,
+): Omit<Draft, 'reminders' | 'frequency'> {
   if (target.kind === 'new') {
     const start = target.minutes ?? 9 * 60
-    const end = target.endMinutes ?? start + DEFAULT_DURATION_MINUTES
+    const end = target.endMinutes ?? start + duration
     const endDate = target.endDate ?? target.date
     return {
       calendarId: target.calendarId ?? defaultCalendar,

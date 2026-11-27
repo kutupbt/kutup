@@ -1,4 +1,5 @@
 import { ShieldAlert } from 'lucide-react'
+import { useNewEventDefaults } from './newEventDefaults'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { addDays, minutesOf, type CivilDate } from '@kutup/calendar-core/time'
@@ -60,6 +61,8 @@ export function TimeGrid({
 }) {
   const { t, i18n } = useTranslation()
   const prefs = useCalendarPrefs()
+  // A click makes an event as long as the default calendar's (E2 §7).
+  const newEvents = useNewEventDefaults()
   const scroller = useRef<HTMLDivElement>(null)
   const columnsRef = useRef<(HTMLDivElement | null)[]>([])
   const cells = useRef(new Map<string, HTMLButtonElement>())
@@ -133,7 +136,7 @@ export function TimeGrid({
           if (g?.kind === 'create') void quickNew(days[g.day], g.start, g.end, prefs.zone, column)
         },
         click: () => {
-          const span = clickSpan(pressSlot)
+          const span = clickSpan(pressSlot, newEvents.duration)
           void quickNew(days[dayIndex], span.start, span.end, prefs.zone, column)
         },
         cancel: () => setGhost(null),
@@ -186,7 +189,7 @@ export function TimeGrid({
     cells.current.get(`${focusDay}-${focus.slot}`)?.focus({ preventScroll: false })
   }, [focusDay, focus.slot])
   const keySpan = (f: typeof focus) => {
-    const span = f.anchor === null ? clickSpan(f.slot * SNAP_MINUTES) : createSpan(f.anchor * SNAP_MINUTES, f.slot * SNAP_MINUTES)
+    const span = f.anchor === null ? clickSpan(f.slot * SNAP_MINUTES, newEvents.duration) : createSpan(f.anchor * SNAP_MINUTES, f.slot * SNAP_MINUTES)
     return span
   }
   const onSlotKey = (event: ReactKeyboardEvent, dayIndex: number, slot: number) => {

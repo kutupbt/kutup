@@ -1,4 +1,5 @@
 import { FeedbackButton } from '@kutup/ui/components/feedback'
+import { ZonePrompt } from '../features/reminders/ZonePrompt'
 import { feedbackServices } from '@kutup/session/feedback'
 import { BookUser, CalendarDays, FileType, FileUp, HardDrive, Images, KeyRound, Link2, Mail as MailIcon, Map as MapIcon, MessagesSquare, Pencil, Plus, Settings2, UserRound, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -31,7 +32,7 @@ import { ImportDialog } from '../features/ics/ImportDialog'
 import { MiniCalendar } from '../features/MiniCalendar'
 import { AlarmWatcher } from '../features/reminders/AlarmWatcher'
 import { refreshPush } from '../features/reminders/push'
-import { useAccountZone } from '../features/reminders/useAccountZone'
+import { useAccountSettings } from '../features/reminders/useAccountSettings'
 import { useEventLink } from '../features/reminders/useEventLink'
 import { usePush } from '../features/reminders/usePush'
 import { openEditor } from '../features/editorState'
@@ -128,7 +129,7 @@ function CalendarRow({ calendar, onEdit, onShare, onReview }: { calendar: Calend
 /** Calendar's frame: new event, the calendars, settings and the shared storage. */
 export function CalendarShell() {
   const { t } = useTranslation()
-  useAccountZone()
+  useAccountSettings()
   usePush()
   useEventLink()
   const upkeep = useKeyUpkeep()
@@ -297,6 +298,7 @@ export function CalendarShell() {
       {exporting ? <ExportDialog calendar={exporting} onClose={() => setExporting(null)} /> : null}
       <SettingsDialog open={settings} onOpenChange={setSettings} />
       <CalendarShortcuts />
+      <ZonePrompt />
       {sharing ? <ShareCalendarDialog calendar={sharing} open onOpenChange={(open) => !open && setSharing(null)} /> : null}
       {reviewing ? (
         <DueRotationDialog

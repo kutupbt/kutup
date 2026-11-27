@@ -94,3 +94,23 @@ export function localeWeekStart(locale: string): number {
   }
   return 1
 }
+
+/**
+ * The ISO 8601 week number of a day (weeks from Monday; week 1 holds the
+ * year's first Thursday), as calendars number weeks (E2 §7).
+ */
+export function isoWeek(date: CivilDate): number {
+  const day = new Date(`${date}T00:00:00Z`)
+  // The Thursday of this ISO week decides the year it belongs to.
+  const weekday = (day.getUTCDay() + 6) % 7
+  day.setUTCDate(day.getUTCDate() - weekday + 3)
+  const firstThursday = new Date(Date.UTC(day.getUTCFullYear(), 0, 4))
+  const firstWeekday = (firstThursday.getUTCDay() + 6) % 7
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstWeekday + 3)
+  return 1 + Math.round((day.getTime() - firstThursday.getTime()) / (7 * 86_400_000))
+}
+
+/** The week number a row of seven days shows: its fourth day's, so any first weekday numbers it alike. */
+export function rowWeek(row: readonly CivilDate[]): number {
+  return isoWeek(row[3] ?? row[0])
+}
