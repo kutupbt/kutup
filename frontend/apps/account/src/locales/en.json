@@ -1083,6 +1083,8 @@
         "calendarInvitationsPerOrganizerHint": "Invitations one person on this server may have in one account's calendar at once; past it, theirs arrive by mail only.",
         "calendarFeedRefreshHours": "Calendar from URL refresh (hours)",
         "calendarFeedRefreshHoursHint": "How often the server fetches each calendar from a URL again.",
+        "calendarRevisionsPage": "Calendar search: changes per request",
+        "calendarRevisionsPageHint": "How many events one request lists when a browser checks which of a calendar's events changed for its search index.",
         "calendarFeedsPerAccount": "Calendars from a URL per account",
         "calendarFeedsPerAccountHint": "How many calendars from a URL one account may add.",
         "calendarFeedMaxBytes": "Largest calendar feed",

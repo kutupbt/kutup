@@ -1243,4 +1243,3 @@ server never learns what was searched or what matched.
 - **Delete local search data** (Settings) removes the index, as Mail's.
 - **Not in this step:** an agenda (list) view of everything; it comes nearly
   free with the index later (calendar-parity "Agenda").
-

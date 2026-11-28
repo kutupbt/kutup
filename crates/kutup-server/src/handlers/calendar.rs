@@ -849,6 +849,9 @@ pub struct EventView {
     pub sequence: i32,
     /// The stored version: a change names it as its `baseRevision`.
     pub revision: i64,
+    /// The shared row's revision: an organizer's change moves it on an
+    /// attendee's copy too (what the search index compares, "Search").
+    pub shared_revision: i64,
     #[serde(with = "time::serde::rfc3339")]
     pub modified_at: time::OffsetDateTime,
     /// The caller's own reminders for it; null: their calendar's defaults.
@@ -913,6 +916,7 @@ pub(crate) struct EventRow {
     range_end_utc: Option<time::OffsetDateTime>,
     sequence: i32,
     revision: i64,
+    shared_revision: i64,
     modified_at: time::OffsetDateTime,
     reminders: Option<serde_json::Value>,
     shared_event_id: Uuid,
@@ -934,6 +938,7 @@ pub(crate) fn event_view_sql(caller: u8) -> String {
         e.calendar_signed, e.calendar_signed_signature,
         e.calendar_encrypted, e.calendar_encrypted_signature,
         se.start_utc, se.end_utc, se.full_day, se.range_end_utc, se.sequence, e.revision,
+        se.revision AS shared_revision,
         GREATEST(e.modified_at, se.modified_at) AS modified_at, r.reminders,
         se.id AS shared_event_id, se.home_calendar_id = e.calendar_id AS home,
         ca.address AS calendar_author_address,
@@ -984,6 +989,7 @@ pub(crate) fn event_view(row: EventRow) -> EventView {
         range_end_utc: row.range_end_utc,
         sequence: row.sequence,
         revision: row.revision,
+        shared_revision: row.shared_revision,
         modified_at: row.modified_at,
         // Stored as checked; one that no longer reads shows as the defaults.
         reminders: row
@@ -1260,6 +1266,67 @@ pub async fn all_events(
     });
     Ok(Json(AllEventsPage {
         events: rows.into_iter().map(event_view).collect(),
+        next: next.flatten(),
+    }))
+}
+
+/// One page of a calendar's event revisions.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RevisionsPage {
+    /// `[id, revision, sharedRevision]` per event, by id: an event whose
+    /// numbers changed is read again; one no longer listed is gone.
+    #[schema(value_type = Vec<Vec<String>>)]
+    pub events: Vec<(Uuid, i64, i64)>,
+    /// Pass as `afterId` for the next page; none when this was the last.
+    pub next: Option<Uuid>,
+}
+
+/// `GET /api/v1/calendar/calendars/{id}/events/revisions` — every event's id
+/// and revisions, paged by id: what the browser's search index compares with
+/// what it holds (docs/plans/calendar.md, "Search"). Nothing the server
+/// doesn't already list.
+#[utoipa::path(
+    get,
+    path = "/api/v1/calendar/calendars/{id}/events/revisions",
+    tag = "calendar",
+    security(("BearerAuth" = [])),
+    params(("id" = Uuid, Path), AllEventsQuery),
+    responses((status = 200, body = RevisionsPage), (status = 403), (status = 404))
+)]
+pub async fn event_revisions(
+    State(state): State<AppState>,
+    user: AuthAccount,
+    Path(id): Path<Uuid>,
+    Query(query): Query<AllEventsQuery>,
+) -> AppResult<Json<RevisionsPage>> {
+    let user_id = trusted_uuid(&user.account_id)?;
+    let page = crate::site_settings::CALENDAR_REVISIONS_PAGE
+        .load(&state.pool)
+        .await?;
+    let limit = query.limit.unwrap_or(page).clamp(1, page);
+    let mut conn = state.pool.acquire().await?;
+    if member_permissions(&mut conn, user_id, id).await? & READ == 0 {
+        return Err(AppError::forbidden("this calendar shows busy times only"));
+    }
+    let mut rows: Vec<(Uuid, i64, i64)> = sqlx::query_as(
+        "SELECT e.id, e.revision, se.revision FROM calendar_events e
+           JOIN calendar_shared_events se ON se.id = e.shared_event_id
+          WHERE e.calendar_id = $1 AND ($2::uuid IS NULL OR e.id > $2)
+          ORDER BY e.id
+          LIMIT $3",
+    )
+    .bind(id)
+    .bind(query.after_id)
+    .bind(limit + 1)
+    .fetch_all(&mut *conn)
+    .await?;
+    let next = (rows.len() as i64 > limit).then(|| {
+        rows.truncate(limit as usize);
+        rows.last().map(|row| row.0)
+    });
+    Ok(Json(RevisionsPage {
+        events: rows,
         next: next.flatten(),
     }))
 }

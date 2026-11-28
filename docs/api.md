@@ -2964,8 +2964,9 @@ start and id, which the client sends back for the next page (the cursor is
 the client's, so an event deleted or moved meanwhile never ends or skips a
 page); one of the two without the other is `400`. An EventView is `{ id,
 calendarId, uid, authorAddress, event: SealedEventV1, startUtc, endUtc,
-fullDay, rangeEndUtc, sequence, revision, modifiedAt, reminders }` (`reminders`:
-the caller's own for it, null for their calendar's defaults); the times are what the server read from the shared signed
+fullDay, rangeEndUtc, sequence, revision, sharedRevision, modifiedAt, reminders }`
+(`sharedRevision`: its shared part's, which an organizer's change raises in
+every copy; `reminders`: the caller's own for it, null for their calendar's defaults); the times are what the server read from the shared signed
 part, which a client checks again when it opens the event. A calendar the
 caller isn't a member of is `404`. A changed occurrence of a series (an
 event with a `RECURRENCE-ID`) is listed in every window that the occurrence
@@ -2988,6 +2989,15 @@ last event's id (send it back as `afterId`) or `null` on the last page.
 What an export opens and writes as one `.ics` file in the browser
 (docs/plans/calendar.md, E2 §6). A member who sees busy times only is
 `403`; a calendar the caller isn't a member of `404`.
+
+### GET /api/v1/calendar/calendars/{id}/events/revisions?afterId=&limit=
+
+What a browser's search index follows (docs/plans/calendar.md, "Search"):
+every event's id with its own revision and its shared part's, ordered by id,
+at most `calendarRevisionsPage` (5000) a page: `{ events: [[id, revision,
+sharedRevision]], next }`, paged as `events/all`. The index reads again the
+events whose numbers changed and drops those no longer listed. A member who
+sees busy times only is `403`; a calendar the caller isn't a member of `404`.
 
 ### POST /api/v1/calendar/calendars/{id}/events/sync
 

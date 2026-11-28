@@ -1009,7 +1009,18 @@ pub const CALENDAR_FEED_BATCH: NumericSetting = NumericSetting {
     unit: SettingUnit::Count,
     per_account: false,
 };
-pub const CALENDAR_SETTINGS: [NumericSetting; 37] = [
+/// Events one page of `events/revisions` lists (ids and revisions only:
+/// what the browser's search index compares with what it holds).
+pub const CALENDAR_REVISIONS_PAGE: NumericSetting = NumericSetting {
+    key: "calendar.revisions_page",
+    field: "calendarRevisionsPage",
+    default: 5_000,
+    min: 100,
+    max: 50_000,
+    unit: SettingUnit::Count,
+    per_account: false,
+};
+pub const CALENDAR_SETTINGS: [NumericSetting; 38] = [
     CALENDARS_PER_ACCOUNT,
     CALENDAR_EVENTS_PER_CALENDAR,
     CALENDAR_SYNC_BATCH,
@@ -1047,6 +1058,7 @@ pub const CALENDAR_SETTINGS: [NumericSetting; 37] = [
     CALENDAR_FEED_MAX_EVENTS,
     CALENDAR_FEED_TIMEOUT_SECONDS,
     CALENDAR_FEED_BATCH,
+    CALENDAR_REVISIONS_PAGE,
 ];
 
 /// How long a Chat link token, and the provisioning socket of the device

@@ -27,6 +27,8 @@ import { openPopover, usePopover } from './popoverState'
 import { holdTouches, pressActive } from './press'
 import { useNarrow } from './narrow'
 import { useCalendarPrefs } from './prefs'
+import { SearchBox } from './search/SearchBox'
+import { useCalendarSearch } from './search/useCalendarSearch'
 import { TimeGrid } from './TimeGrid'
 import { AgendaView } from './AgendaView'
 import { useNowMinutes, useToday } from './today'
@@ -36,6 +38,7 @@ import { shownDays, stepDate, useCalendarLocation, VIEWS } from './viewState'
 export function CalendarPage() {
   const { t, i18n } = useTranslation()
   const prefs = useCalendarPrefs()
+  const search = useCalendarSearch()
   const today = useToday(prefs.zone)
   const nowMinutes = useNowMinutes(prefs.zone)
   const location = useCalendarLocation(today)
@@ -155,6 +158,7 @@ export function CalendarPage() {
             {t('view.weekNumber', { week: isoWeek(date) })}
           </span>
         ) : null}
+        <SearchBox search={search} />
         <div role="tablist" aria-label={t('view.label')} className="hidden rounded-md border border-border p-0.5 md:flex">
           {VIEWS.map((option) => (
             <button

@@ -15,6 +15,7 @@ import { formatWeekday, zoneOptions } from './format'
 import { setPrefs, useCalendarPrefs } from './prefs'
 import { InvitationSettings } from './invitations/InvitationSettings'
 import { NotificationSettings } from './reminders/NotificationSettings'
+import { SearchSettings } from './search/SearchSettings'
 
 /** A Sunday, a Monday … a Saturday, to name the weekdays by. */
 const WEEK = ['2026-10-25', '2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31'] as const
@@ -130,6 +131,7 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
           <p className="text-xs text-muted-foreground">{t('settings.account')}</p>
           <InvitationSettings />
           <NotificationSettings />
+          <SearchSettings />
           <div className="space-y-1.5">
             <Label>{t('shortcutsSetting.title')}</Label>
             <div>

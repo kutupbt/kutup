@@ -24,7 +24,8 @@
     "next": "Sonraki dönem",
     "previous": "Önceki dönem",
     "commander": "Hızlı işlemler",
-    "agenda": "Ajanda görünümü"
+    "agenda": "Ajanda görünümü",
+    "search": "Etkinlik ara"
   },
   "meetings": {
     "label": "Görüntülü toplantı",
@@ -766,5 +767,29 @@
   "agenda": {
     "none_one": "Sonraki {{count}} günde etkinlik yok.",
     "none_other": "Sonraki {{count}} günde etkinlik yok."
+  },
+  "search": {
+    "label": "Etkinlik ara",
+    "placeholder": "Ara",
+    "close": "Aramayı kapat",
+    "off": "Arama, etkinliklerinizi başlık, yer, açıklama ve kişilere göre bulur. Şifreli etkinliklerde arama için Kutup bu tarayıcıda şifreli bir dizin oluşturur.",
+    "turnOn": "Aramayı aç",
+    "turnedOn": "Arama açık. Etkinlikleriniz bu tarayıcıda dizinleniyor.",
+    "turnedOff": "Arama kapalı.",
+    "failed": "Arama değiştirilemedi. Yeniden deneyin.",
+    "building_one": "Dizinleniyor… şimdiye kadar {{count}} etkinlik",
+    "building_other": "Dizinleniyor… şimdiye kadar {{count}} etkinlik",
+    "searching": "Aranıyor…",
+    "none": "Etkinlik bulunamadı.",
+    "untitled": "(Başlıksız)",
+    "settings": {
+      "title": "Arama",
+      "enable": "Etkinlikleri bu tarayıcıda ara",
+      "hint": "Etkinlikleriniz burada, hesap anahtarınızla şifrelenerek dizinlenir. Dizin bu tarayıcıdan hiç çıkmaz.",
+      "ready_one": "{{count}} etkinlik dizinlendi.",
+      "ready_other": "{{count}} etkinlik dizinlendi.",
+      "delete": "Yerel arama verilerini sil",
+      "deleted": "Yerel arama verileri silindi."
+    }
   }
 }

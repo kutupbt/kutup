@@ -24,7 +24,8 @@
     "next": "Next period",
     "previous": "Previous period",
     "commander": "Quick actions",
-    "agenda": "Agenda view"
+    "agenda": "Agenda view",
+    "search": "Search events"
   },
   "meetings": {
     "label": "Video meeting",
@@ -766,5 +767,29 @@
   "agenda": {
     "none_one": "No events in the next {{count}} day.",
     "none_other": "No events in the next {{count}} days."
+  },
+  "search": {
+    "label": "Search events",
+    "placeholder": "Search",
+    "close": "Close search",
+    "off": "Search finds your events by title, place, description and people. To search encrypted events, Kutup builds an encrypted index in this browser.",
+    "turnOn": "Turn on search",
+    "turnedOn": "Search is on. Your events are being indexed in this browser.",
+    "turnedOff": "Search is off.",
+    "failed": "Search could not be changed. Try again.",
+    "building_one": "Indexing… {{count}} event so far",
+    "building_other": "Indexing… {{count}} events so far",
+    "searching": "Searching…",
+    "none": "No events found.",
+    "untitled": "(No title)",
+    "settings": {
+      "title": "Search",
+      "enable": "Search events in this browser",
+      "hint": "Your events are indexed here, encrypted with your account key. The index never leaves this browser.",
+      "ready_one": "{{count}} event indexed.",
+      "ready_other": "{{count}} events indexed.",
+      "delete": "Delete local search data",
+      "deleted": "Local search data deleted."
+    }
   }
 }
