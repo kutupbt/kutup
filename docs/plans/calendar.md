@@ -1210,3 +1210,37 @@ client. The design below is kept for then.
 - **UI.** Calendar's Import dialog gets "Import from Google" beside the file
   picker, shown only with a client id; progress per calendar; the report as
   the file import's.
+
+## Search (proposed 2026-11-28, for approval)
+
+Proton Calendar's search, end to end encrypted as Mail's body search
+([mail-body-search.md](mail-body-search.md)): the server can't read events,
+so the browser keeps an encrypted index and answers searches itself; the
+server never learns what was searched or what matched.
+
+- **What is found.** An event's title, location, description and
+  participants (names and addresses), in every calendar the person reads,
+  past and future; a meeting link isn't indexed. Proton's search result
+  list (date, time, title, calendar colour), opening an event's details.
+- **Engine.** Mail's (`kutup-search`, the `mail-search` WASM): words folded
+  the same way (İ/I/ı/i, accents, case), a query word matches the words it
+  begins, every word must match. The index is a sealed record set in
+  IndexedDB under the account's object-id key (Kutup's browser storage
+  model, research 16), one store per account, its own scope (`calendarSearch`).
+- **Building it.** Proton's: turned on in Settings (off until then; the
+  first search offers it), "Indexing X of Y" with Pause; every event read
+  once through the export's paging (`events/all`) and opened with the
+  calendar key; it carries on after a reload. Large calendars index newest
+  first.
+- **Keeping it current.** A new route, `GET
+  /api/v1/calendar/calendars/{id}/events/revisions` → `{ events: [[id,
+  revision]] }` (paged, ids and numbers only): on opening Calendar and every
+  few minutes the browser compares it with the index and fetches only new or
+  changed events; an id no longer listed is dropped. No tombstones needed,
+  and the server learns nothing it doesn't already have.
+- **Shared calendars.** Indexed like one's own while the member reads them;
+  a calendar left or removed drops its events from the index.
+- **Delete local search data** (Settings) removes the index, as Mail's.
+- **Not in this step:** an agenda (list) view of everything; it comes nearly
+  free with the index later (calendar-parity "Agenda").
+
