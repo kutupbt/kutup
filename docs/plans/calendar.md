@@ -1211,7 +1211,7 @@ client. The design below is kept for then.
   picker, shown only with a client id; progress per calendar; the report as
   the file import's.
 
-## Search (proposed 2026-11-28, for approval)
+## Search (approved 2026-11-28)
 
 Proton Calendar's search, end to end encrypted as Mail's body search
 ([mail-body-search.md](mail-body-search.md)): the server can't read events,
