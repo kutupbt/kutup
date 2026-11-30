@@ -97,7 +97,7 @@ no table. Both are cheapest before the wipe.
 |---|---|---|
 | Face grouping, naming, merging, ignoring people | `new/photos/services/ml/{face,cluster,people}.ts`, `Collections/AllPeople.tsx`, `gallery/PeopleHeader.tsx` | ❌ slice 6 in [`photos.md`](photos.md), deferred until after the native apps. Tags sealed under the file key fit `drive_file_assets`; people as an account record scope: no schema expected |
 | CLIP search ("magic search") | `new/photos/services/ml/clip.ts`, `sidebar/MLSettings.tsx` | ❌ slice 6 |
-| Search bar: name, caption, camera, date, album, file type, place | `apps/photos/src/components/SearchBar.tsx`, `new/photos/services/search/` | ❌ no search in Photos (Drive's search matches names only); the details are all on the device already |
+| Search bar: name, caption, camera, date, album, file type, place | `apps/photos/src/components/SearchBar.tsx`, `new/photos/services/search/` | 🟡 `features/search/`: on the device, every word in the name, caption, camera, kind (photo, video, live, RAW) or date (year, month in this language and English, day); albums by name. Places: the device has coordinates only, no names |
 | Places map of the library | Ente web: maps in the info panel and album map only; mobile `ui/map` | ✅ `places/PlacesPage.tsx`: clustered map, photos in view; maps opt in |
 | Location tags with a radius | `new/photos/services/user-entity/index.ts` (made on mobile) | ❌ |
 | Similar images, OCR | mobile `services/machine_learning/` | ❌ slice 6 |

@@ -25,6 +25,7 @@ import { SettingsPage } from './features/settings/SettingsPage'
 import { TimelinePage } from './features/timeline/TimelinePage'
 import { UploadButton } from './features/upload/UploadButton'
 import { NotFoundPage } from './NotFoundPage'
+import { SearchPage } from './features/search/SearchPage'
 
 // The map (maplibre, about a megabyte) loads only when Places is opened.
 const PlacesPage = lazy(() => import('./features/places/PlacesPage').then((m) => ({ default: m.PlacesPage })))
@@ -80,6 +81,7 @@ function SignedIn() {
             <Route path="/places" element={<Places />} />
             <Route path="/albums" element={<AlbumsPage />} />
             <Route path="/albums/:id" element={<AlbumPage />} />
+            <Route path="/search" element={<SearchPage />} />
             <Route path="/favourites" element={<FavouritesPage />} />
             <Route path="/archive" element={<ArchivePage />} />
             <Route path="/hidden" element={<HiddenPage />} />

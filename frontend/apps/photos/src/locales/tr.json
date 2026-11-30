@@ -347,5 +347,14 @@
       "other": "Bir şeyler ters gitti. Yeniden deneyin.",
       "newerLink": "Bu bağlantı daha yeni bir Kutup gerektiriyor. Bu sunucunun çalıştırdığından daha yeni bir Kutup sürümüyle oluşturulmuş."
     }
+  },
+  "search": {
+    "label": "Fotoğraflarda ara",
+    "placeholder": "Ad, açıklama, kamera, tarih, albüm ile ara",
+    "clear": "Aramayı temizle",
+    "title": "“{{query}}”",
+    "albums": "Bulunan albümler",
+    "noneTitle": "Bir şey bulunamadı",
+    "noneDescription": "Adında, açıklamasında, kamerasında ya da tarihinde bu sözcükler olan fotoğraf yok."
   }
 }

@@ -101,3 +101,33 @@ test('the viewer zooms in and back out', async ({ browser }) => {
   await expect(page.getByTestId('viewer-slideshow')).toHaveAttribute('aria-pressed', 'false', { timeout: 15_000 })
   await context.close()
 })
+
+// Search in Photos (Ente's search bar): on the device, over each photo's
+// name, caption, camera, kind and date; "/" goes to the box, and clearing
+// it goes back.
+test('search finds photos by their words', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('psearch', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles(['beach-kas.png', 'mountain.png'].map((name) => ({ name, mimeType: 'image/png', buffer: PNG })))
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+
+  await page.keyboard.press('/')
+  const box = page.getByTestId('photos-search')
+  await expect(box).toBeFocused()
+  await box.fill('KAŞ')
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/search')
+  await expect(page.getByRole('button', { name: /^beach-kas\.png,/ })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: /^mountain\.png,/ })).toHaveCount(0)
+  await box.fill('photo mountain')
+  await expect(page.getByRole('button', { name: /^mountain\.png,/ })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: /^beach-kas\.png,/ })).toHaveCount(0)
+  await box.fill('')
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/')
+  await context.close()
+})

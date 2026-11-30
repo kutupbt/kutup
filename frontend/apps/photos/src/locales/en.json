@@ -347,5 +347,14 @@
       "other": "Something went wrong. Try again.",
       "newerLink": "This link needs a newer Kutup. It was made by a newer version of Kutup than this server runs."
     }
+  },
+  "search": {
+    "label": "Search photos",
+    "placeholder": "Search by name, caption, camera, date, album",
+    "clear": "Clear the search",
+    "title": "“{{query}}”",
+    "albums": "Albums found",
+    "noneTitle": "Nothing found",
+    "noneDescription": "No photo here has those words in its name, caption, camera or date."
   }
 }
