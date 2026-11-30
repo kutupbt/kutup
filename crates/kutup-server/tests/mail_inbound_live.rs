@@ -7224,11 +7224,22 @@ Date: Mon, 19 Oct 2026 10:00:00 +0000\r\nMessage-ID: <opause-{tag}@sender.test>\
 
 /// Publishes `records` as the zone `origin` for the gate's DNS server
 /// (CoreDNS's `auto` plugin rereads the directory every second).
+///
+/// CoreDNS loads a zone again only when its SOA serial grows, so every
+/// write takes a serial above the last one: two writes in the same second
+/// with the clock's seconds as serial kept serving the first (the DKIM TXT
+/// never seen, docs/research/24).
 fn write_zone(dir: &str, origin: &str, records: &[String]) {
-    let serial = std::time::SystemTime::now()
+    static LAST: std::sync::Mutex<u64> = std::sync::Mutex::new(0);
+    let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs();
+    let serial = {
+        let mut last = LAST.lock().unwrap();
+        *last = now.max(*last + 1);
+        *last
+    };
     let mut zone = format!(
         "$ORIGIN {origin}.\n$TTL 1\n@ IN SOA ns.{origin}. admin.{origin}. {serial} 1 1 1 1\n@ IN NS ns.{origin}.\nns IN A 127.0.0.1\n"
     );

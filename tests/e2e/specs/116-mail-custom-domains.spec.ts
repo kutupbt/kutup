@@ -20,10 +20,17 @@ import { appUrl, newAccount, registerAccount, signInAsAdmin } from '../fixtures/
 
 const PASSWORD = 'Deneme123*MailDomainsPassword'
 
-/** Writes `<origin>.zone` for the stack's CoreDNS (reread every second). */
+let lastSerial = 0
+
+/**
+ * Writes `<origin>.zone` for the stack's CoreDNS (reread every second). It
+ * loads a zone again only when the SOA serial grows, so each write takes a
+ * serial above the last: two writes in one second must both be seen.
+ */
 function writeZone(origin: string, records: string[]) {
   const dir = process.env.KUTUP_MAIL_DNS_DIR!
-  const serial = Math.floor(Date.now() / 1000)
+  const serial = Math.max(Math.floor(Date.now() / 1000), lastSerial + 1)
+  lastSerial = serial
   const zone = [
     `$ORIGIN ${origin}.`,
     '$TTL 1',
