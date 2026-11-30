@@ -108,7 +108,7 @@ no table. Both are cheapest before the wipe.
 |---|---|---|
 | Viewer: previous, next, keyboard, download, favourite | `gallery/components/viewer/FileViewer.tsx` (PhotoSwipe) | ✅ `viewer/PhotoViewer.tsx`: ← →, Esc, `i` for details |
 | Zoom, pinch, pan, full screen | `photoswipe.ts` | ✅ `viewer/ZoomStage.tsx`: wheel and pinch around the pointer, double click 2.5×, drag to pan, + − 0; full screen by button or `f` |
-| Trash, archive, add to album from the viewer | `FileViewer.tsx` | ❌ only from the selection bar |
+| Trash, archive, add to album from the viewer | `FileViewer.tsx` | ✅ the viewer's menu: add to album (own photos), archive, hide, move to trash |
 | Copy as PNG, shortcuts help | `FileViewer.tsx` | ✅ the viewer's menu: Copy as PNG (`viewer/copyPng.ts`), Keyboard shortcuts (`?`), the letters off with the account's switch |
 | Live photo playback | `FileViewer.tsx` | ✅ |
 | Video: streaming playback | `gallery/utils/hls.ts` (HLS streams made by desktop or mobile) | 🟡 Drive's range playback of the original (`drive-core/playback.ts`), a size cap per tab; no transcoded stream (**schema** if it becomes a thumbnail variant: the `drive_file_thumbnails` CHECK allows `sm`, `lg` only) |

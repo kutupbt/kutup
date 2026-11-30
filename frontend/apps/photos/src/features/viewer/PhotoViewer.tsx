@@ -1,4 +1,4 @@
-import { Aperture, Archive, ArchiveRestore, ChevronLeft, ChevronRight, Copy, Download, Eye, EyeOff, Heart, Info, Keyboard, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
+import { Aperture, Archive, ArchiveRestore, BookImage, ChevronLeft, ChevronRight, Copy, Download, Eye, EyeOff, Heart, Info, Keyboard, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -23,6 +23,7 @@ import { Spinner } from '@kutup/ui/components/states'
 import { cn } from '@kutup/ui/lib/cn'
 import { formatTaken } from '../library/format'
 import { ZoomStage } from './ZoomStage'
+import { AddToAlbumDialog } from '../albums/AddToAlbumDialog'
 import { canCopyImages, copyAsPng } from './copyPng'
 import { mayWrite } from '../library/catchUp'
 import { filesOf, type Photo } from '../library/library'
@@ -365,6 +366,8 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
   }
   // The viewer's keys, listed (`?`).
   const [shortcuts, setShortcuts] = useState(false)
+  // Add to album from the viewer (Ente's), as the selection bar does: own photos only.
+  const [adding, setAdding] = useState(false)
   const lettersOn = useShortcutsEnabled()
 
   // Full screen (Ente's): the viewer itself, `f` or the button; Escape leaves it first.
@@ -504,6 +507,12 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
                   {t('viewer.copyPng')}
                 </DropdownMenuItem>
               ) : null}
+              {photo.folder.source === 'owned' ? (
+                <DropdownMenuItem onSelect={() => setAdding(true)} data-testid="viewer-add-to-album">
+                  <BookImage />
+                  {t('albums.addTo')}
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem onSelect={() => setShortcuts(true)}>
                 <Keyboard />
                 {t('viewer.shortcuts')}
@@ -558,6 +567,7 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
         <InfoPanel photo={photo} onClose={toggleInfo} onEdit={mayWrite(photo.folder, photo.file, session.accountId) ? () => setEditing(true) : undefined} />
       ) : null}
       <EditDetailsDialog photo={photo} open={editing} onClose={() => setEditing(false)} />
+      <AddToAlbumDialog photos={[photo]} open={adding} onClose={() => setAdding(false)} onAdded={() => setAdding(false)} />
       <ShortcutsDialog
         open={shortcuts}
         onOpenChange={setShortcuts}
