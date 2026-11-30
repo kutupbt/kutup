@@ -23,7 +23,8 @@
     "month": "Month view",
     "next": "Next period",
     "previous": "Previous period",
-    "commander": "Quick actions"
+    "commander": "Quick actions",
+    "agenda": "Agenda view"
   },
   "meetings": {
     "label": "Video meeting",
@@ -157,7 +158,8 @@
     "openDay": "Open {{day}}",
     "newOn": "New event on {{day}}",
     "moreLabel_one": "{{count}} more event on {{day}}",
-    "moreLabel_other": "{{count}} more events on {{day}}"
+    "moreLabel_other": "{{count}} more events on {{day}}",
+    "agenda": "Agenda"
   },
   "zonePrompt": {
     "title": "Time zone changed",
@@ -760,5 +762,9 @@
     "none": "No holiday calendars are offered on this server.",
     "loadFailed": "The holiday calendars couldn't be loaded.",
     "addFailed": "The holiday calendar couldn't be added."
+  },
+  "agenda": {
+    "none_one": "No events in the next {{count}} day.",
+    "none_other": "No events in the next {{count}} days."
   }
 }

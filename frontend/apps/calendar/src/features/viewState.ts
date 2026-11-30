@@ -6,8 +6,11 @@ import { addDays, daysBetween, isCivilDate, startOfWeek, step, viewDays, type Ci
 // as Proton keeps its view, date and custom range (`VIEWS.CUSTOM`: a range
 // of days shown as a week, or of weeks shown as a month).
 
-export type View = 'day' | 'week' | 'month'
-export const VIEWS: readonly View[] = ['day', 'week', 'month']
+export type View = 'day' | 'week' | 'month' | 'agenda'
+export const VIEWS: readonly View[] = ['day', 'week', 'month', 'agenda']
+
+/** The agenda's span (calendar.md §13, Kutup's own view): the next days' events as a list. */
+export const AGENDA_DAYS = 30
 
 /** Proton's largest custom range: six more weeks than the first (its month grid's six rows). */
 const MAX_WEEKS = 5
@@ -21,6 +24,7 @@ export interface CalendarLocation {
 
 /** The days a view shows, with its custom range (Proton's `getDateRange`). */
 export function shownDays(view: View, date: CivilDate, range: number, weekStart: number): CivilDate[] {
+  if (view === 'agenda') return Array.from({ length: AGENDA_DAYS }, (_, i) => addDays(date, i))
   if (range > 0 && view === 'week') return Array.from({ length: range + 1 }, (_, i) => addDays(date, i))
   if (range > 0 && view === 'month') {
     const first = startOfWeek(date, weekStart)
@@ -31,6 +35,7 @@ export function shownDays(view: View, date: CivilDate, range: number, weekStart:
 
 /** Where the arrows go (Proton's `getDateDiff`): a custom range steps by its own length. */
 export function stepDate(view: View, date: CivilDate, range: number, by: -1 | 1): CivilDate {
+  if (view === 'agenda') return addDays(date, by * AGENDA_DAYS)
   if (range > 0 && view === 'week') return addDays(date, by * (range + 1))
   if (range > 0 && view === 'month') return addDays(date, by * (range + 1) * 7)
   return step(view, date, by)
@@ -58,7 +63,7 @@ export function useCalendarLocation(today: CivilDate | undefined): CalendarLocat
   const requested = params.get('date')
   const date = requested && isCivilDate(requested) ? requested : today
   const asked = Number(params.get('range'))
-  const range = view !== 'day' && Number.isInteger(asked) && asked > 0 && asked <= (view === 'week' ? 6 : MAX_WEEKS) ? asked : 0
+  const range = (view === 'week' || view === 'month') && Number.isInteger(asked) && asked > 0 && asked <= (view === 'week' ? 6 : MAX_WEEKS) ? asked : 0
   const go = (next: { view?: View; date?: CivilDate; range?: number }) =>
     setParams((now) => {
       const p = new URLSearchParams(now)

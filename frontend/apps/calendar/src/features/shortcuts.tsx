@@ -26,6 +26,7 @@ export function CalendarShortcuts() {
         { name: t('keys.day'), keys: ['D', '1'] },
         { name: t('keys.week'), keys: ['W', '2'] },
         { name: t('keys.month'), keys: ['M', '3'] },
+        { name: t('keys.agenda'), keys: ['A', '4'] },
         { name: t('keys.next'), keys: ['→'] },
         { name: t('keys.previous'), keys: ['←'] },
       ],

@@ -32,7 +32,7 @@ export function formatDayNumber(date: CivilDate, locale: string): string {
 }
 
 /** The toolbar's title: "October 2026", or a day. */
-export function formatTitle(view: 'day' | 'week' | 'month', date: CivilDate, locale: string): string {
+export function formatTitle(view: 'day' | 'week' | 'month' | 'agenda', date: CivilDate, locale: string): string {
   if (view === 'day') {
     return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(asUtc(date))
   }

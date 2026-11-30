@@ -4,7 +4,7 @@ import { Commander } from '@kutup/ui/components/commander'
 import type { CommanderItem } from '@kutup/ui/lib/commanderItems'
 import { useNewEventDefaults } from './newEventDefaults'
 import { openShortcuts } from './shortcutsState'
-import { Calendar as MonthIcon, CalendarCheck, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { Calendar as MonthIcon, List as ListIcon, CalendarCheck, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCalendars, useEvents, type Calendar } from '@kutup/calendar-core/api'
@@ -28,6 +28,7 @@ import { holdTouches, pressActive } from './press'
 import { useNarrow } from './narrow'
 import { useCalendarPrefs } from './prefs'
 import { TimeGrid } from './TimeGrid'
+import { AgendaView } from './AgendaView'
 import { useNowMinutes, useToday } from './today'
 import { shownDays, stepDate, useCalendarLocation, VIEWS } from './viewState'
 
@@ -85,6 +86,7 @@ export function CalendarPage() {
         { id: 'day', label: t('keys.day'), icon: CalendarDays, keys: ['D'], action: () => go({ view: 'day', range: 0 }) },
         { id: 'week', label: t('keys.week'), icon: CalendarRange, keys: ['W'], action: () => go({ view: 'week', range: 0 }) },
         { id: 'month', label: t('keys.month'), icon: MonthIcon, keys: ['M'], action: () => go({ view: 'month', range: 0 }) },
+        { id: 'agenda', label: t('keys.agenda'), icon: ListIcon, keys: ['A'], action: () => go({ view: 'agenda', range: 0 }) },
         { id: 'next', label: t('keys.next'), icon: ChevronRight, keys: ['→'], action: () => go({ date: stepDate(view, date, customRange, 1) }) },
         { id: 'previous', label: t('keys.previous'), icon: ChevronLeft, keys: ['←'], action: () => go({ date: stepDate(view, date, customRange, -1) }) },
       ]
@@ -104,6 +106,7 @@ export function CalendarPage() {
       else if (key === '1' || key === 'd') go({ view: 'day', range: 0 })
       else if (key === '2' || key === 'w') go({ view: 'week', range: 0 })
       else if (key === '3' || key === 'm') go({ view: 'month', range: 0 })
+      else if (key === '4' || key === 'a') go({ view: 'agenda', range: 0 })
       else if (key === '?') openShortcuts()
       else if (key === 'n' && today) newEventNow()
       else return
@@ -177,6 +180,8 @@ export function CalendarPage() {
       {events.isError ? <Alert variant="error" className="m-3">{apiErrorMessage(events.error, t('events.loadFailed'))}</Alert> : null}
       {calendars.data.calendars.length === 0 ? (
         <p className="p-6 text-sm text-muted-foreground">{t('calendars.none')}</p>
+      ) : view === 'agenda' ? (
+        <AgendaView days={days} today={today} placed={placed.data ?? []} onOpenDay={openDay} />
       ) : view === 'month' ? (
         <MonthView days={days} month={customRange > 0 ? null : date.slice(0, 7)} today={today} placed={placed.data ?? []} onOpenDay={openDay} />
       ) : (
