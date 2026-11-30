@@ -48,7 +48,8 @@ test('calendar settings follow the account; a changed time zone is asked about o
     el.scrollTop = 8 * 48
   })
   await page.getByTestId('calendar-slot-2026-12-03-18').click()
-  await expect(page.getByTestId('create-popover-when')).toContainText('09:00 – 10:00')
+  // The new event lasts the calendar's hour, in this browser's clock ("9:00 AM" or "09:00").
+  await expect(page.getByTestId('create-popover-when')).toContainText(/\b0?9:00(\sAM)? – 10:00/)
   await page.keyboard.press('Escape')
   await first.close()
 
