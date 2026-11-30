@@ -121,8 +121,11 @@
       "info": "Ayrıntılar",
       "fullScreen": "Tam ekran",
       "zoom": "Yakınlaştır, uzaklaştır, tamamı",
-      "help": "Klavye kısayollarını göster"
-    }
+      "help": "Klavye kısayollarını göster",
+      "slideshow": "Slayt gösterisini başlat veya durdur"
+    },
+    "slideshow": "Slayt gösterisi",
+    "stopSlideshow": "Slayt gösterisini durdur"
   },
   "info": {
     "taken": "Çekildiği zaman",

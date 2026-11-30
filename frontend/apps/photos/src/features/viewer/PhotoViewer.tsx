@@ -1,4 +1,4 @@
-import { Aperture, Archive, ArchiveRestore, BookImage, ChevronLeft, ChevronRight, Copy, Download, Eye, EyeOff, Heart, Info, Keyboard, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
+import { Aperture, Archive, ArchiveRestore, BookImage, ChevronLeft, Pause, Play, ChevronRight, Copy, Download, Eye, EyeOff, Heart, Info, Keyboard, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -309,6 +309,9 @@ interface Props {
   onClose: () => void
 }
 
+/** How long a slideshow shows each photo. */
+const SLIDE_MS = 5000
+
 /** A photo or video full screen: arrows, swipes and keys go between them; `i` shows its details. */
 export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
   const { t, i18n } = useTranslation()
@@ -366,6 +369,18 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
   }
   // The viewer's keys, listed (`?`).
   const [shortcuts, setShortcuts] = useState(false)
+  // A slideshow (Ente's mobile): the next photo every few seconds, until
+  // the last, a key, or the button stops it.
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!playing) return
+    if (!next) {
+      setPlaying(false)
+      return
+    }
+    const timer = window.setTimeout(() => onNavigate(next), SLIDE_MS)
+    return () => window.clearTimeout(timer)
+  }, [playing, next, onNavigate])
   // Add to album from the viewer (Ente's), as the selection bar does: own photos only.
   const [adding, setAdding] = useState(false)
   const lettersOn = useShortcutsEnabled()
@@ -391,6 +406,13 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
       if (e.key === 'Escape' && document.fullscreenElement) return
       // Letters are shortcuts, off with the account's switch; arrows and Escape always work.
       const letters = shortcutsEnabled()
+      // Any key but the full-screen one ends a slideshow; Space starts or stops it.
+      if (e.key === ' ' && letters) {
+        e.preventDefault()
+        setPlaying((on) => !on)
+        return
+      }
+      if (e.key !== 'f') setPlaying(false)
       if (e.key === 'f' && letters) toggleFull()
       else if (e.key === '?' && letters) setShortcuts(true)
       else if (e.key === 'Escape') onClose()
@@ -458,6 +480,19 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
           >
             <Heart className={favourite ? 'fill-current' : undefined} />
           </Button>
+          {photos.length > 1 ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/15 hover:text-white"
+              aria-label={playing ? t('viewer.stopSlideshow') : t('viewer.slideshow')}
+              aria-pressed={playing}
+              onClick={() => setPlaying((on) => !on)}
+              data-testid="viewer-slideshow"
+            >
+              {playing ? <Pause /> : <Play />}
+            </Button>
+          ) : null}
           {document.fullscreenEnabled ? (
             <Button
               variant="ghost"
@@ -586,6 +621,7 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
             shortcuts: [
               { name: t('viewer.keys.info'), keys: ['I'] },
               { name: t('viewer.keys.fullScreen'), keys: ['F'] },
+              { name: t('viewer.keys.slideshow'), keys: ['Space'] },
               { name: t('viewer.keys.zoom'), keys: ['+', '−', '0'] },
               { name: t('viewer.keys.help'), keys: ['?'] },
             ],

@@ -91,5 +91,13 @@ test('the viewer zooms in and back out', async ({ browser }) => {
   await page.keyboard.press('Escape')
   await expect(keys).toBeHidden()
   await expect(stage).toBeVisible()
+
+  // A slideshow goes on by itself and stops at the last photo.
+  await page.keyboard.press('ArrowLeft')
+  const shown = page.locator('img[data-viewer-image]')
+  await expect(shown).toHaveAttribute('alt', 'one.png', { timeout: 30_000 })
+  await page.getByTestId('viewer-slideshow').click()
+  await expect(shown).toHaveAttribute('alt', 'two.png', { timeout: 15_000 })
+  await expect(page.getByTestId('viewer-slideshow')).toHaveAttribute('aria-pressed', 'false', { timeout: 15_000 })
   await context.close()
 })

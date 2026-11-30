@@ -121,8 +121,11 @@
       "info": "Details",
       "fullScreen": "Full screen",
       "zoom": "Zoom in, out, whole",
-      "help": "Show keyboard shortcuts"
-    }
+      "help": "Show keyboard shortcuts",
+      "slideshow": "Start or stop a slideshow"
+    },
+    "slideshow": "Slideshow",
+    "stopSlideshow": "Stop the slideshow"
   },
   "info": {
     "taken": "Taken",

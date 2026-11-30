@@ -117,7 +117,7 @@ no table. Both are cheapest before the wipe.
 | Edit date, place, caption | `FileDateTimePicker.tsx`, `EditLocationDialog.tsx` | ✅ one photo (`viewer/EditDetailsDialog.tsx`), place picked on the map |
 | Fix dates or places of many photos | `apps/photos/src/components/FixCreationTime.tsx`, selection → `EditLocationDialog` | ❌ |
 | Image editor: crop, rotate, flip, adjustments, saved as a copy | `new/photos/components/ImageEditorOverlay.tsx` | ❌ |
-| Slideshow | Cast only on web; mobile `ui/viewer/album_slideshow` | ❌ |
+| Slideshow | Cast only on web; mobile `ui/viewer/album_slideshow` | ✅ the viewer's play button or Space: the next photo every 5 s, stopping at the last or on a key |
 
 ## Trash
 
