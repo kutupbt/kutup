@@ -107,7 +107,7 @@ no table. Both are cheapest before the wipe.
 | Feature | Ente (Proton) | Kutup |
 |---|---|---|
 | Viewer: previous, next, keyboard, download, favourite | `gallery/components/viewer/FileViewer.tsx` (PhotoSwipe) | ✅ `viewer/PhotoViewer.tsx`: ← →, Esc, `i` for details |
-| Zoom, pinch, pan, full screen | `photoswipe.ts` | ❌ |
+| Zoom, pinch, pan, full screen | `photoswipe.ts` | ✅ `viewer/ZoomStage.tsx`: wheel and pinch around the pointer, double click 2.5×, drag to pan, + − 0; full screen by button or `f` |
 | Trash, archive, add to album from the viewer | `FileViewer.tsx` | ❌ only from the selection bar |
 | Copy as PNG, shortcuts help | `FileViewer.tsx` | ❌ |
 | Live photo playback | `FileViewer.tsx` | ✅ |

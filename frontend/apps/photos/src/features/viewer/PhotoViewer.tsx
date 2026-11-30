@@ -1,4 +1,4 @@
-import { Aperture, Archive, ArchiveRestore, ChevronLeft, ChevronRight, Download, Eye, EyeOff, Heart, Info, MoreVertical, Trash2, X } from 'lucide-react'
+import { Aperture, Archive, ArchiveRestore, ChevronLeft, ChevronRight, Download, Eye, EyeOff, Heart, Info, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -20,6 +20,7 @@ import { Button } from '@kutup/ui/components/button'
 import { Spinner } from '@kutup/ui/components/states'
 import { cn } from '@kutup/ui/lib/cn'
 import { formatTaken } from '../library/format'
+import { ZoomStage } from './ZoomStage'
 import { mayWrite } from '../library/catchUp'
 import { filesOf, type Photo } from '../library/library'
 import { useLibraryContext } from '../library/libraryContext'
@@ -268,17 +269,19 @@ function Picture({ photo }: { photo: Photo }) {
   return (
     <div className="relative flex size-full items-center justify-center">
       {photo.live ? <LivePlayer video={photo.live} /> : null}
-      {!shown && preview ? <img src={preview} alt="" className="max-h-full max-w-full object-contain" draggable={false} /> : null}
-      {shown ? (
-        <img
-          key={`${photo.id}:${converted ? 'converted' : 'original'}`}
-          src={shown}
-          alt={photo.file.name ?? ''}
-          draggable={false}
-          onError={() => (converted ? setConverted(null) : setUndrawable(true))}
-          className="max-h-full max-w-full object-contain"
-        />
-      ) : null}
+      <ZoomStage resetKey={photo.id}>
+        {!shown && preview ? <img src={preview} alt="" className="max-h-full max-w-full object-contain" draggable={false} /> : null}
+        {shown ? (
+          <img
+            key={`${photo.id}:${converted ? 'converted' : 'original'}`}
+            src={shown}
+            alt={photo.file.name ?? ''}
+            draggable={false}
+            onError={() => (converted ? setConverted(null) : setUndrawable(true))}
+            className="max-h-full max-w-full object-contain"
+          />
+        ) : null}
+      </ZoomStage>
       {(original.state === 'loading' && !preview) || converting ? (
         <span className="absolute bottom-4 flex items-center gap-2 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white/85">
           <Spinner label={converting ? t('viewer.converting') : t('viewer.loading')} className="text-white" />
@@ -345,10 +348,25 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
     })
   }, [])
 
+  // Full screen (Ente's): the viewer itself, `f` or the button; Escape leaves it first.
+  const [full, setFull] = useState(false)
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === root.current)
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+  const toggleFull = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+    else void root.current?.requestFullscreen().catch(() => undefined)
+  }, [])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === 'Escape') onClose()
+      // In full screen the browser takes Escape to leave it; the viewer stays.
+      if (e.key === 'Escape' && document.fullscreenElement) return
+      if (e.key === 'f') toggleFull()
+      else if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowLeft' && prev) onNavigate(prev)
       else if (e.key === 'ArrowRight' && next) onNavigate(next)
       else if (e.key === 'i') toggleInfo()
@@ -357,7 +375,7 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [prev, next, onNavigate, onClose, toggleInfo])
+  }, [prev, next, onNavigate, onClose, toggleInfo, toggleFull])
 
   // The page behind stays where it was.
   useEffect(() => {
@@ -413,6 +431,19 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
           >
             <Heart className={favourite ? 'fill-current' : undefined} />
           </Button>
+          {document.fullscreenEnabled ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/15 hover:text-white"
+              aria-label={full ? t('viewer.exitFullScreen') : t('viewer.fullScreen')}
+              aria-pressed={full}
+              onClick={toggleFull}
+              data-testid="viewer-full-screen"
+            >
+              {full ? <Minimize /> : <Maximize />}
+            </Button>
+          ) : null}
           <Button
             variant="ghost"
             size="icon"

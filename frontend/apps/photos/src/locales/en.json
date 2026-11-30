@@ -106,7 +106,9 @@
     "cannotPlay": "This browser cannot play this video. Download it to watch it.",
     "live": "Live",
     "liveLoading": "Loading…",
-    "livePlaying": "Live photo playing"
+    "livePlaying": "Live photo playing",
+    "fullScreen": "Full screen",
+    "exitFullScreen": "Exit full screen"
   },
   "info": {
     "taken": "Taken",

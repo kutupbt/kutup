@@ -106,7 +106,9 @@
     "cannotPlay": "Bu tarayıcı bu videoyu oynatamıyor. İzlemek için indirin.",
     "live": "Canlı",
     "liveLoading": "Yükleniyor…",
-    "livePlaying": "Canlı fotoğraf oynatılıyor"
+    "livePlaying": "Canlı fotoğraf oynatılıyor",
+    "fullScreen": "Tam ekran",
+    "exitFullScreen": "Tam ekrandan çık"
   },
   "info": {
     "taken": "Çekildiği zaman",
