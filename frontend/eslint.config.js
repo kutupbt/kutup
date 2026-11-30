@@ -150,8 +150,8 @@ const driveScreenImports = [
         message: 'The Drive screens read their data through @kutup/drive-source (useDriveSource); Kutup\'s own code belongs in apps/drive/src/source (docs/plans/drive-source.md).',
       },
       {
-        group: ['@kutup/session/store', '@kutup/session/apps'],
-        message: 'The Drive screens read the session through @kutup/drive-source (useSessionSource: accountId, shortcuts, newPasswordUrl); Kutup\'s session code belongs in apps/drive/src/source (docs/plans/drive-source.md, PR 2).',
+        group: ['@kutup/session/store', '@kutup/session/apps', '@kutup/session/client'],
+        message: 'The Drive screens read the session through @kutup/drive-source (useSessionSource: accountId, shortcuts, newPasswordUrl) and the server only through useDriveSource; Kutup\'s session code belongs in apps/drive/src/source (docs/plans/drive-source.md, PR 2).',
       },
     ],
   },

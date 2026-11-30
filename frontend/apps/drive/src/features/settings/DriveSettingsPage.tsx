@@ -1,13 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import api from '@kutup/session/client'
 import { Alert } from '@kutup/ui/components/alert'
 import { Checkbox } from '@kutup/ui/components/checkbox'
 import { PageBody, PageHeader, Section } from '@kutup/ui/components/page'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kutup/ui/components/select'
 import { Skeleton } from '@kutup/ui/components/skeleton'
-import { useSessionSource } from '@kutup/drive-source/context'
+import { useDriveSource, useSessionSource } from '@kutup/drive-source/context'
 import { ShortcutsSwitch } from '@kutup/ui/components/shortcuts-dialog'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
 import { cn } from '@kutup/ui/lib/cn'
@@ -23,27 +21,13 @@ const NAMED_RETENTION_DAYS: ReadonlySet<number> = new Set([7, 30, 90, 180, 365, 
  */
 export function DriveSettingsPage() {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
-  const me = useQuery({
-    queryKey: ['me'],
-    queryFn: async () =>
-      (await api.get<{ versionRetentionDays: number; versionRetentionChoices: number[] }>('/account')).data,
-  })
-  // The periods the administrators offer (drive.version_retention_choices),
-  // with the account's own when it was taken off the list since.
-  const choices = me.data
-    ? [...new Set([...me.data.versionRetentionChoices, me.data.versionRetentionDays])].sort((a, b) => a - b)
-    : []
+  const source = useDriveSource()
+  const retention = source.useVersionRetention()
+  const setRetention = source.useSetVersionRetention()
   const retentionLabel = (days: number) =>
     NAMED_RETENTION_DAYS.has(days)
       ? t(`settings.versions.retention.d${days}`)
       : t('settings.versions.retention.days', { count: days })
-  const retention = useMutation({
-    mutationFn: async (days: number) => {
-      await api.patch('/account', { versionRetentionDays: days })
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
-  })
   const [view, setView] = useState<DefaultView>(readDefaultView)
   const change = (patch: Partial<DefaultView>) => {
     writeDefaultView(patch)
@@ -56,35 +40,37 @@ export function DriveSettingsPage() {
     <PageBody width="prose">
       <PageHeader title={t('settings.title')} description={t('settings.description')} />
 
-      <Section title={t('settings.versions.title')} description={t('settings.versions.description')}>
-        <div className="flex flex-wrap items-center gap-3">
-          <span id="version-retention" className="text-sm">{t('settings.versions.keep')}</span>
-          {me.data ? (
-            <Select
-              value={String(me.data.versionRetentionDays)}
-              onValueChange={(value) => retention.mutate(Number(value))}
-              disabled={retention.isPending}
-            >
-              <SelectTrigger aria-labelledby="version-retention" className="w-44" data-testid="drive-version-retention">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {choices.map((days) => (
-                  <SelectItem key={days} value={String(days)}>
-                    {retentionLabel(days)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <Skeleton className="h-9 w-44" />
-          )}
-        </div>
-        {retention.isError ? (
-          <Alert variant="error">{apiErrorMessage(retention.error, t('settings.versions.failed'))}</Alert>
-        ) : null}
-        {me.isError ? <Alert variant="error">{apiErrorMessage(me.error, t('common.tryAgain'))}</Alert> : null}
-      </Section>
+      {retention ? (
+        <Section title={t('settings.versions.title')} description={t('settings.versions.description')}>
+          <div className="flex flex-wrap items-center gap-3">
+            <span id="version-retention" className="text-sm">{t('settings.versions.keep')}</span>
+            {retention.data ? (
+              <Select
+                value={String(retention.data.days)}
+                onValueChange={(value) => setRetention.mutate(Number(value))}
+                disabled={setRetention.isPending}
+              >
+                <SelectTrigger aria-labelledby="version-retention" className="w-44" data-testid="drive-version-retention">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {retention.data.choices.map((days) => (
+                    <SelectItem key={days} value={String(days)}>
+                      {retentionLabel(days)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Skeleton className="h-9 w-44" />
+            )}
+          </div>
+          {setRetention.isError ? (
+            <Alert variant="error">{apiErrorMessage(setRetention.error, t('settings.versions.failed'))}</Alert>
+          ) : null}
+          {retention.isError ? <Alert variant="error">{apiErrorMessage(retention.error, t('common.tryAgain'))}</Alert> : null}
+        </Section>
+      ) : null}
 
       <Section title={t('settings.view.title')} description={t('settings.view.description')}>
         <div className="flex gap-2" role="radiogroup" aria-label={t('settings.view.title')}>

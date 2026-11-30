@@ -246,10 +246,15 @@ the version-retention setter on `DriveSource`.
    id, the shortcuts preference and the vault link from it; the New menu shows
    "New password vault" only with the capability. The lint rule now also keeps
    `@kutup/session/store`, `@kutup/session/apps` and the shortcuts preference
-   out of the screens (`@kutup/session/client` until step 2, `isShortcutKey`
-   until step 4).
-2. **Retention:** the setter and the choices on `useVersionRetention()`; the
-   settings page stops calling `api('/account')`.
+   out of the screens (`isShortcutKey` until step 4).
+2. **Retention** (done): `useVersionRetention()` returns the query
+   (`UseQueryResult<VersionRetention>`: days, and the choices with the current
+   one, sorted) or null where a source has no such setting;
+   `useSetVersionRetention()` is the change (a mutation hook). Kutup's keeps
+   today's query (key `['me']`, `GET /account`, the choices merged as before)
+   and `PATCH /account`. The settings page uses them, shows nothing about
+   versions without the setting, and no screen calls the server directly any
+   more (the lint rule now also forbids `@kutup/session/client`).
 3. **Public source:** `PublicSource`, Kutup's from `editors/public/share`.
 4. **Package move:** `@kutup/drive-screens` with `DriveFrame`, the routes, the
    public page and the string namespace.

@@ -372,8 +372,8 @@ function AuthorName({ entry }: { entry: HistoryEntryView }) {
 function RetentionBanner() {
   const { t } = useTranslation()
   const retention = useDriveSource().useVersionRetention()
-  if (!retention) return null
-  const days = retention.days
+  if (!retention?.data) return null
+  const days = retention.data.days
   const period = NAMED_RETENTION_DAYS.has(days) ? t(`settings.versions.retention.d${days}`) : t('settings.versions.retention.days', { count: days })
   return (
     <div className="flex items-center justify-between gap-3 rounded-md bg-muted/60 px-3 py-2" data-testid="version-retention">
