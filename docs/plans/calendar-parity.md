@@ -29,7 +29,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 
 | Area | ✅ | 🟡 | ❌ |
 |---|---|---|---|
-| Views and navigation | 10 | 0 | 4 |
+| Views and navigation | 12 | 0 | 2 |
 | Creating and moving on the grid | 10 | 0 | 0 |
 | The event editor | 8 | 1 | 1 |
 | Recurrence | 5 | 0 | 0 |
@@ -45,7 +45,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Search and shortcuts | 1 | 1 | 1 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 3 | 1 | 1 |
-| **All** | **88** | **5** | **13** |
+| **All** | **90** | **5** | **11** |
 
 ## Views and navigation
 
@@ -62,8 +62,8 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Week numbers | `pcc/settings/CalendarLayoutSection.tsx` "Show week numbers" | ✅ | account setting (`weekNumbers`): on each month row, beside the day and week title, and in the mini calendar ([calendar.md, E2 §7](calendar.md)) |
 | Default view | `pcc/settings/ViewPreferenceSelector.tsx` | ✅ | account setting (`defaultView`): where Calendar opens |
 | Agenda (list) view | `VIEWS.AGENDA` (commented out in `ViewSelector.tsx`; search results are the only list) | ❌ | Kutup's own aim (calendar.md §13), not Proton's; comes nearly free with search |
-| Print the shown range | `cal/containers/calendar/CalendarContainerView.tsx` (`only-print`: the zone and the shown calendars above the grid) | ❌ | no print styles; not planned |
-| Today's date in the tab's icon | `cal/hooks/useCalendarFavicon.ts` | ❌ | not planned |
+| Print the shown range | `cal/containers/calendar/CalendarContainerView.tsx` (`only-print`: the zone and the shown calendars above the grid) | ✅ | the browser's print: no sidebar, header or toolbar; a head with the range, the zone and the shown calendars; the whole day (`features/CalendarPage.tsx`, spec 236) |
+| Today's date in the tab's icon | `cal/hooks/useCalendarFavicon.ts` | ✅ | `features/favicon.ts`: drawn in the page (no 31 files), in the calendar's zone, changing at midnight |
 | Collapse the sidebar | `cal/containers/calendar/CalendarSidebarCollapsedButton.tsx` | ❌ | the shared `AppShell` sidebar is fixed on wide screens; not planned |
 | Year view | `VIEWS.YEAR` (commented out) | ➖ | Proton doesn't offer it |
 

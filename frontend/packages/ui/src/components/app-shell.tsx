@@ -74,7 +74,7 @@ export function AppShell(props: AppShellProps) {
 
   return (
     <div className="flex min-h-svh bg-background">
-      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 border-r border-chrome-border bg-chrome text-chrome-foreground md:block">
+      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 border-r border-chrome-border bg-chrome text-chrome-foreground md:block print:hidden">
         <SidebarContent {...props} />
       </aside>
 
@@ -104,7 +104,7 @@ export function AppShell(props: AppShellProps) {
       </DialogPrimitive.Root>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-sm md:px-6">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-sm md:px-6 print:hidden">
           <Button
             variant="ghost"
             size="icon"

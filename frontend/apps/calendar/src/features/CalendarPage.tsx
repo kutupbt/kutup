@@ -89,8 +89,23 @@ export function CalendarPage() {
 
   const unreadable = (calendars.data.unreadable ?? 0) + (events.data?.unreadable ?? 0)
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
+    <div className="flex h-full min-h-0 flex-col print:h-auto">
+      {/* Printed above the grid (Proton's only-print): the zone, the shown calendars, the range. */}
+      <div className="hidden space-y-1 px-4 pb-2 text-sm print:block" data-testid="calendar-print-head">
+        <p className="font-display text-lg font-semibold">{formatTitle(view, date, i18n.language)}</p>
+        <p className="text-muted-foreground">{prefs.zone.replaceAll('_', ' ')}</p>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+          {calendars.data.calendars
+            .filter((calendar) => calendar.display)
+            .map((calendar) => (
+              <li key={calendar.id} className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full [print-color-adjust:exact]" style={{ background: calendar.color }} aria-hidden />
+                {calendar.name}
+              </li>
+            ))}
+        </ul>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 print:hidden">
         <Button variant="outline" size="sm" onClick={() => today && go({ date: today, range: 0 })} data-testid="calendar-today">
           {t('view.today')}
         </Button>
