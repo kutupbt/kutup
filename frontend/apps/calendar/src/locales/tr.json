@@ -745,6 +745,7 @@
       "saved": "Tercih kaydedildi",
       "failed": "Tercih kaydedilemedi."
     },
-    "singleEdits": "Bu serinin tek başına değiştirilmiş tekrarları var: bu seriye davet henüz desteklenmiyor."
+    "singleEdits": "Bu serinin tek başına değiştirilmiş tekrarları var: bu seriye davet henüz desteklenmiyor.",
+    "busyOf": "{{email}} meşgul"
   }
 }

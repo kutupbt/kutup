@@ -38,14 +38,14 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Calendars | 8 | 1 | 0 |
 | Settings | 5 | 0 | 1 |
 | Sharing: members and links | 11 | 0 | 2 |
-| Busy/free | 3 | 0 | 1 |
+| Busy/free | 4 | 0 | 0 |
 | Invitations | 10 | 0 | 0 |
 | Import, export and other calendars | 3 | 0 | 1 |
 | Video calls | 1 | 0 | 0 |
 | Search and shortcuts | 2 | 0 | 1 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 4 | 0 | 1 |
-| **All** | **95** | **1** | **10** |
+| **All** | **96** | **1** | **9** |
 
 ## Views and navigation
 
@@ -180,7 +180,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | "Show others when I'm busy" per calendar | `pcc/calendarModal/BusySlotsCheckbox.tsx` | ✅ | `busy.share` (E3e) |
 | Only the organization may ask; times only | `busy-schedule` API | ✅ | `crates/kutup-server/src/calendar_busy.rs` |
 | Others' busy times beside an event's participants | `cal/components/eventModal/rows/BusyParticipantRow.tsx`, `cal/hooks/useBusySlots.ts` | ✅ | E4c: "Show busy times" per participant, "Availability unknown" (`accessible`), at most `calendar.busy_shown_max` |
-| Their busy blocks drawn on the grid while planning | `cal/store/busySlots` | ❌ | shown as a line under each participant instead; on the roadmap |
+| Their busy blocks drawn on the grid while planning | `cal/store/busySlots` | ✅ | "Show busy times" on a participant draws their busy blocks on the day and week grid behind the editor, a colour per guest, all-day ones in the all-day row (`features/invitations/busyShown.ts`, `useBusyOnGrid.ts`) |
 
 ## Invitations
 

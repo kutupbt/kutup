@@ -745,6 +745,7 @@
       "saved": "Preference saved",
       "failed": "The preference wasn't saved."
     },
-    "singleEdits": "This series has occurrences changed on their own: invitations to it are not supported yet."
+    "singleEdits": "This series has occurrences changed on their own: invitations to it are not supported yet.",
+    "busyOf": "{{email}} is busy"
   }
 }

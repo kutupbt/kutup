@@ -1130,6 +1130,16 @@ column headed by its offset (`GMT+9`, `GMT+3`). One shift for the whole view,
 read at noon of its first day, as Proton's
 `getNoonDateForTimeZoneOffset`: a DST change inside the shown week moves
 neither column. The month view has no hours, so no column.
+
+### Guests' busy times on the grid (2026-11-30)
+
+Proton's busy slots (`store/busySlots`), copied: "Show busy times" on a
+participant in the editor (at most `busyShownMax` at once, as before) now
+also draws that guest's busy blocks on the day and week grid behind the
+editor, hatched in a colour of their own (the participant's row shows it),
+all-day ones as a strip in the all-day row. They come from the same
+`GET /api/v1/calendar/busy` as the row, for the days on screen, in the
+view's zone. Removing the guest, or closing the editor, takes them away.
 ### E5b: import from Google (D-3: in the browser)
 
 OAuth with PKCE in the browser, Google's Calendar API read from there, every

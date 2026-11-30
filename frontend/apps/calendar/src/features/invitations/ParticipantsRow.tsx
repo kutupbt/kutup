@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { loadAvailability } from '@kutup/calendar-core/busy'
 import { canonicalEmail, isAddress } from '@kutup/calendar-core/invitations'
 import { ContactSuggestInput } from '@kutup/contacts-core/ui/ContactSuggestInput'
 import type { Attendee } from '@kutup/crypto/calendar'
 import { Button } from '@kutup/ui/components/button'
+import { keepBusy, toggleBusy, useShownBusy } from './busyShown'
 
 /**
  * Proton's participants row (`RowParticipants`, `ParticipantRow`,
@@ -35,7 +36,11 @@ export function ParticipantsRow({
   const { t } = useTranslation()
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [shown, setShown] = useState<string[]>([])
+  // Whose busy times show, here and on the grid behind (Proton's busy slots).
+  const shownBusy = useShownBusy()
+  const shown = shownBusy.map((s) => s.email)
+  const emails = participants.map((p) => p.email).join('\n')
+  useEffect(() => keepBusy(emails ? emails.split('\n') : []), [emails])
 
   const add = (raw: string, name?: string | null) => {
     const email = canonicalEmail(raw)
@@ -89,6 +94,14 @@ export function ParticipantsRow({
             return (
               <li key={participant.email} className="rounded-md border px-2 py-1.5 text-sm" data-testid="event-participant">
                 <div className="flex items-center gap-2">
+                  {showing ? (
+                    <span
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ background: shownBusy.find((s) => s.email === participant.email)?.color }}
+                      aria-hidden
+                      data-testid="event-participant-busy-color"
+                    />
+                  ) : null}
                   <div className="min-w-0 flex-1">
                     <div className="truncate">{participant.name || participant.email}</div>
                     {participant.name ? <div className="truncate text-xs text-muted-foreground">{participant.email}</div> : null}
@@ -100,7 +113,8 @@ export function ParticipantsRow({
                       size="sm"
                       variant="ghost"
                       disabled={!showing && shown.length >= busyShownMax}
-                      onClick={() => setShown((list) => (showing ? list.filter((e) => e !== participant.email) : [...list, participant.email]))}
+                      onClick={() => toggleBusy(participant.email)}
+                      data-testid="event-participant-busy-toggle"
                     >
                       {showing ? t('invitations.hideBusy') : t('invitations.showBusy')}
                     </Button>
