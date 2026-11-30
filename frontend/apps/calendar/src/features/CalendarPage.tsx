@@ -25,6 +25,7 @@ import { openMoved, openNew } from './moves'
 import { covers, placeAll, type Placed } from './placement'
 import { openPopover, usePopover } from './popoverState'
 import { holdTouches, pressActive } from './press'
+import { useNarrow } from './narrow'
 import { useCalendarPrefs } from './prefs'
 import { TimeGrid } from './TimeGrid'
 import { useNowMinutes, useToday } from './today'
@@ -36,7 +37,12 @@ export function CalendarPage() {
   const prefs = useCalendarPrefs()
   const today = useToday(prefs.zone)
   const nowMinutes = useNowMinutes(prefs.zone)
-  const { view, date, range: customRange, go } = useCalendarLocation(today)
+  const location = useCalendarLocation(today)
+  const { date, go } = location
+  // Week and month are for wider screens (Proton's): a phone shows one day.
+  const narrow = useNarrow()
+  const view = narrow ? 'day' : location.view
+  const customRange = narrow ? 0 : location.range
 
   const days = useMemo(() => (date ? shownDays(view, date, customRange, prefs.weekStart) : []), [view, date, customRange, prefs.weekStart])
   // Proton's `handleClickDateWeekView`: a day's header opens that day.
@@ -146,7 +152,7 @@ export function CalendarPage() {
             {t('view.weekNumber', { week: isoWeek(date) })}
           </span>
         ) : null}
-        <div role="tablist" aria-label={t('view.label')} className="flex rounded-md border border-border p-0.5">
+        <div role="tablist" aria-label={t('view.label')} className="hidden rounded-md border border-border p-0.5 md:flex">
           {VIEWS.map((option) => (
             <button
               key={option}

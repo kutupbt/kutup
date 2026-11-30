@@ -44,8 +44,8 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Video calls | 1 | 0 | 0 |
 | Search and shortcuts | 2 | 0 | 1 |
 | Booking pages | 0 | 0 | 1 |
-| Other apps and platforms | 3 | 1 | 1 |
-| **All** | **94** | **2** | **10** |
+| Other apps and platforms | 4 | 0 | 1 |
+| **All** | **95** | **1** | **10** |
 
 ## Views and navigation
 
@@ -238,7 +238,7 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 |---|---|---|---|
 | English and Turkish | many languages | ✅ | `locales/en.json`, `tr.json` |
 | Reminder and link pages only open Calendar's own pages | — | ✅ | the service worker's checks (calendar.md E2b-3) |
-| Narrow screens | "Week and month views only apply to desktop" (`CalendarLayoutSection.tsx`) | 🟡 | the sidebar becomes a sheet (`frontend/packages/ui/src/components/app-shell.tsx`); the week and month grids are not adapted |
+| Narrow screens | "Week and month views only apply to desktop" (`CalendarLayoutSection.tsx`) | ✅ | as Proton: below `md` one day at a time (`features/narrow.ts`), the view tabs hidden; the sidebar becomes a sheet (`AppShell`) |
 | Calendar beside Mail and Drive (side panel) | `cal/helpers/drawer.ts`, `VIEWS.MAIL`, `VIEWS.DRIVE` | ❌ | not planned |
 | Open an event from Mail | `cal/hooks/useOpenEventsFromMail.tsx` | ✅ | E4d: "Open in Calendar" opens its day |
 | Offline | none | ➖ | as Proton; [`../research/16-browser-storage-architecture.md`](../research/16-browser-storage-architecture.md) if ever |

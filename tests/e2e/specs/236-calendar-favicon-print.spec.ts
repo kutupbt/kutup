@@ -72,3 +72,22 @@ test('the sidebar folds to a rail and stays folded after a reload', async ({ bro
   await expect(page.getByTestId('shell-rail')).toHaveCount(0)
   await context.close()
 })
+
+// Proton's narrow screens: week and month are for wider ones, so a phone
+// shows one day, and → steps a day.
+test('a phone shows one day at a time', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  await context.addInitScript(() => {
+    localStorage.setItem('kutup.calendar.notificationBannerDismissed', '1')
+  })
+  await registerAccount(context, newAccount('calphone', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('calendar', '/?view=week&date=2026-12-03'))
+  await expect(page.getByTestId('calendar-week')).toBeVisible({ timeout: 120_000 })
+  await expect(page.getByTestId('calendar-view-week')).toBeHidden()
+  await expect(page.getByTestId('calendar-week').locator('[data-day]')).toHaveCount(1)
+  await page.getByTestId('calendar-next').click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('date')).toBe('2026-12-04')
+  await context.close()
+})
