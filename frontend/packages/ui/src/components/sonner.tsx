@@ -29,6 +29,10 @@ export function Toaster() {
     <Sonner
       theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
       position="bottom-right"
+      // A modal dialog makes the page under it inert to the pointer (Radix
+      // sets `pointer-events: none` on the body); a toast shown over one, with
+      // an action ("Turn off auto-add"), must still take the click.
+      style={{ pointerEvents: 'auto' }}
       // The tokens, so a toast belongs to the same surface as the cards behind
       // it in both themes.
       toastOptions={{

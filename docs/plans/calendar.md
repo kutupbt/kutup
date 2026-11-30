@@ -1101,6 +1101,24 @@ is a repeating event.
   the hand-over unit tests; browser spec 230 (needs the call server, as
   spec 41).
 
+
+### Meetings added with guests (2026-11-30)
+
+Proton's "Auto-add Meet links" (`shouldAutoAddMeetingLink`,
+`useAutoAddMeetLinkNotification`), copied:
+
+- When an event goes from no guests to its first, the editor adds a Kutup
+  meeting, unless the event has a link already (any link: Proton leaves a
+  Zoom link as it is), the account turned it off, or the server hosts no
+  meetings. A duplicate drops its guests (as Proton's), so it adds none.
+- The account setting `autoMeeting` (`calendar_account_settings`) is
+  `notify` at first, as Proton's default (`Provider: Meet,
+  DisplayNotification: 1`): the first meeting added says so, "We added a
+  Kutup meeting to this event", with "Turn off auto-add" (one minute), and
+  sets `on`. Settings → invitations has the switch (`on` / `off`).
+- A toast's action over the open editor takes the click and leaves the
+  editor open (`DialogContent` ignores clicks inside the toaster; the
+  toaster takes pointer events under a modal).
 ### E5b: import from Google (D-3: in the browser)
 
 OAuth with PKCE in the browser, Google's Calendar API read from there, every

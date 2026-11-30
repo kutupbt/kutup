@@ -36,7 +36,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Reminders and notifications | 6 | 0 | 0 |
 | Time zones | 3 | 1 | 1 |
 | Calendars | 8 | 1 | 0 |
-| Settings | 4 | 0 | 2 |
+| Settings | 5 | 0 | 1 |
 | Sharing: members and links | 11 | 0 | 2 |
 | Busy/free | 3 | 0 | 1 |
 | Invitations | 10 | 0 | 0 |
@@ -45,7 +45,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Search and shortcuts | 1 | 1 | 1 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 3 | 1 | 1 |
-| **All** | **86** | **5** | **15** |
+| **All** | **87** | **5** | **14** |
 
 ## Views and navigation
 
@@ -150,7 +150,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Week start, clock (12/24 h) | `pcc/settings/WeekStartSelector.tsx`, account time format | ✅ | account settings (`weekStart`, `hour12`), the same on every device |
 | Invitation language ("Send in") | `pcc/settings/InviteLocaleSelector.tsx`, `CalendarInvitationsSection.tsx` | ✅ | E4: `features/invitations/InvitationSettings.tsx`, on the account (`calendar_invite_settings`) |
 | "Add to calendar and mark as pending" for received invitations | `CalendarInvitationsSection.tsx` | ✅ | E4: on the account, on by default; Kutup invitations adopted at once (`useAutoAdd`), outside ones added when Mail shows them |
-| Auto-add video links to invitations | `CalendarInvitationsSection.tsx` "Auto-add Meet links" | ❌ | with E5's Chat meetings |
+| Auto-add video links to invitations | `CalendarInvitationsSection.tsx` "Auto-add Meet links" | ✅ | `features/meetings/MeetingRow.tsx`: the first guest brings a Kutup meeting; said once, with "Turn off auto-add"; `autoMeeting` account setting ([calendar.md](calendar.md)) |
 | "Show others when I'm busy" default for new calendars | `CalendarEventDefaultsSection.tsx` | ❌ | left out of E3 on purpose (roadmap); not planned |
 | Keyboard shortcuts on or off | `pcc/settings/CalendarOtherPreferencesSection.tsx` | ✅ | one account switch for every app (`account_ui_preferences.shortcuts`, #459): `?` and Settings show it |
 | Quick settings drawer | `cal/components/drawer/CalendarQuickSettings.tsx` | ➖ | the Settings dialog holds the same |

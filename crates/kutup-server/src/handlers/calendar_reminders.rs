@@ -146,6 +146,9 @@ pub struct CalendarSettings {
     pub default_calendar_id: Option<Uuid>,
     /// Ask to update the zone when the device's changed (Proton's).
     pub ask_zone: bool,
+    /// A Kutup meeting added with an event's first guest (Proton's
+    /// AutoAddConferenceLink): `notify` (and say so once), `on` or `off`.
+    pub auto_meeting: String,
 }
 
 /// A change to the settings: a field left out stays as it is; `null`
@@ -172,6 +175,8 @@ pub struct CalendarSettingsChange {
     pub default_calendar_id: Option<Option<Uuid>>,
     #[serde(default)]
     pub ask_zone: Option<bool>,
+    #[serde(default)]
+    pub auto_meeting: Option<String>,
 }
 
 type SettingsRow = (
@@ -182,6 +187,7 @@ type SettingsRow = (
     Option<String>,
     Option<Uuid>,
     bool,
+    String,
 );
 
 async fn load_settings<'e, E: sqlx::PgExecutor<'e>>(
@@ -189,14 +195,32 @@ async fn load_settings<'e, E: sqlx::PgExecutor<'e>>(
     user_id: Uuid,
 ) -> AppResult<CalendarSettings> {
     let row: Option<SettingsRow> = sqlx::query_as(
-        "SELECT zone, week_start, hour12, week_numbers, default_view, default_calendar_id, ask_zone
+        "SELECT zone, week_start, hour12, week_numbers, default_view, default_calendar_id, ask_zone,
+                auto_meeting
            FROM calendar_account_settings WHERE account_id = $1",
     )
     .bind(user_id)
     .fetch_optional(executor)
     .await?;
-    let (zone, week_start, hour12, week_numbers, default_view, default_calendar_id, ask_zone) =
-        row.unwrap_or((None, None, None, false, None, None, true));
+    let (
+        zone,
+        week_start,
+        hour12,
+        week_numbers,
+        default_view,
+        default_calendar_id,
+        ask_zone,
+        auto_meeting,
+    ) = row.unwrap_or((
+        None,
+        None,
+        None,
+        false,
+        None,
+        None,
+        true,
+        "notify".to_owned(),
+    ));
     Ok(CalendarSettings {
         zone,
         week_start,
@@ -205,6 +229,7 @@ async fn load_settings<'e, E: sqlx::PgExecutor<'e>>(
         default_view,
         default_calendar_id,
         ask_zone,
+        auto_meeting,
     })
 }
 
@@ -267,6 +292,13 @@ pub async fn put_settings(
             ));
         }
     }
+    if let Some(auto) = &input.auto_meeting {
+        if !["notify", "on", "off"].contains(&auto.as_str()) {
+            return Err(AppError::bad_request(
+                "adding meetings is notify, on or off",
+            ));
+        }
+    }
     let mut tx = state.pool.begin().await?;
     if let Some(Some(calendar)) = input.default_calendar_id {
         let permissions =
@@ -294,16 +326,17 @@ pub async fn put_settings(
             .default_calendar_id
             .unwrap_or(current.default_calendar_id),
         ask_zone: input.ask_zone.unwrap_or(current.ask_zone),
+        auto_meeting: input.auto_meeting.unwrap_or(current.auto_meeting),
     };
     sqlx::query(
         "INSERT INTO calendar_account_settings (account_id, zone, week_start, hour12, week_numbers,
-             default_view, default_calendar_id, ask_zone)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+             default_view, default_calendar_id, ask_zone, auto_meeting)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          ON CONFLICT (account_id) DO UPDATE SET zone = EXCLUDED.zone,
              week_start = EXCLUDED.week_start, hour12 = EXCLUDED.hour12,
              week_numbers = EXCLUDED.week_numbers, default_view = EXCLUDED.default_view,
              default_calendar_id = EXCLUDED.default_calendar_id, ask_zone = EXCLUDED.ask_zone,
-             updated_at = now()",
+             auto_meeting = EXCLUDED.auto_meeting, updated_at = now()",
     )
     .bind(user_id)
     .bind(&next.zone)
@@ -313,6 +346,7 @@ pub async fn put_settings(
     .bind(&next.default_view)
     .bind(next.default_calendar_id)
     .bind(next.ask_zone)
+    .bind(&next.auto_meeting)
     .execute(&mut *tx)
     .await?;
     // The caller's all-day alarms fire in the new zone: the job recomputes

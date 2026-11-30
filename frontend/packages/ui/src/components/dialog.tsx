@@ -23,7 +23,7 @@ export const DialogClose = DialogPrimitive.Close
 export const DialogContent = forwardRef<
   ElementRef<typeof DialogPrimitive.Content>,
   ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(function DialogContent({ className, children, ...props }, ref) {
+>(function DialogContent({ className, children, onInteractOutside, ...props }, ref) {
   const { t } = useTranslation()
   return (
     <DialogPrimitive.Portal>
@@ -47,6 +47,12 @@ export const DialogContent = forwardRef<
           'focus:outline-none',
           className,
         )}
+        // A toast's action (or its close) is not a click outside: the
+        // dialog under it stays open.
+        onInteractOutside={(event) => {
+          if (event.target instanceof Element && event.target.closest('[data-sonner-toaster]')) event.preventDefault()
+          onInteractOutside?.(event)
+        }}
         {...props}
       >
         {children}

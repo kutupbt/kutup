@@ -34,7 +34,13 @@
     "copied": "Meeting link copied",
     "copyFailed": "The link couldn't be copied.",
     "remove": "Remove the meeting from this event",
-    "untitled": "Meeting"
+    "untitled": "Meeting",
+    "autoAdded": "We added a Kutup meeting to this event.",
+    "autoAddOff": "Turn off auto-add",
+    "autoAddTurnedOff": "Kutup meetings are no longer added automatically.",
+    "autoAddFailed": "The setting could not be saved. Try again.",
+    "autoSetting": "Add a Kutup meeting when I invite guests",
+    "autoSettingHint": "An event gets a meeting link when its first guest is added, unless it already has one."
   },
   "feeds": {
     "new": "Add calendar from URL",

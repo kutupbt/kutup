@@ -1,14 +1,17 @@
 import { Copy, Video, X } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { loadCalendarSettings } from '@kutup/calendar-core/api'
 import { isKutupMeeting, makeMeeting, meetingsAvailable } from '@kutup/calendar-core/meetings'
 import { useRequiredSession } from '@kutup/session/store'
 import { Button } from '@kutup/ui/components/button'
 import { Label } from '@kutup/ui/components/label'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
 import type { Draft } from '../eventDraft'
+import { useSaveSettings } from '../reminders/useAccountSettings'
+import { shouldAddMeeting } from './autoMeeting'
 import { draftMeetingInfo } from './draftMeeting'
 
 /**
@@ -17,23 +20,64 @@ import { draftMeetingInfo } from './draftMeeting'
  * its link, Join, Copy and Remove. Removing it from the event leaves the
  * meeting in Chat's list.
  */
-export function MeetingRow({ draft, weekStart, onChange }: { draft: Draft; weekStart: number; onChange: (conference: string | null) => void }) {
+export function MeetingRow({
+  draft,
+  weekStart,
+  onChange,
+  firstGuest,
+}: {
+  draft: Draft
+  weekStart: number
+  onChange: (conference: string | null) => void
+  /** Counts each time the event went from no guests to some (Proton's auto-add trigger). */
+  firstGuest: number
+}) {
   const { t } = useTranslation()
   const session = useRequiredSession()
   const [busy, setBusy] = useState(false)
   // A server without a call server hosts no meetings: nothing to add then.
   const available = useQuery({ queryKey: ['calendar', 'meetingsAvailable'], queryFn: meetingsAvailable, staleTime: 5 * 60_000 })
-  const add = async () => {
+  const settings = useQuery({ queryKey: ['calendar', 'settings'], queryFn: loadCalendarSettings, staleTime: 5 * 60_000 })
+  const saveSettings = useSaveSettings()
+  const add = async (): Promise<boolean> => {
     setBusy(true)
     try {
       const meeting = await makeMeeting(session, await draftMeetingInfo(draft, weekStart, t('meetings.untitled')))
       onChange(meeting.url)
+      return true
     } catch (error) {
       toast.error(apiErrorMessage(error, t('meetings.addFailed')))
+      return false
     } finally {
       setBusy(false)
     }
   }
+  // Proton's auto-add: the first guest brings a meeting, unless the event
+  // has a link already or the account turned it off. The first time, it
+  // says so, with "Turn off auto-add"; after that, quietly.
+  const handled = useRef(firstGuest)
+  useEffect(() => {
+    if (firstGuest === handled.current) return
+    handled.current = firstGuest
+    const auto = settings.data?.autoMeeting
+    if (busy || !shouldAddMeeting({ auto, available: available.data, link: draft.conference })) return
+    void add().then((added) => {
+      if (!added || auto !== 'notify') return
+      void saveSettings({ autoMeeting: 'on' }).catch(() => undefined)
+      toast(t('meetings.autoAdded'), {
+        duration: 60_000,
+        action: {
+          label: t('meetings.autoAddOff'),
+          onClick: () =>
+            void saveSettings({ autoMeeting: 'off' }).then(
+              () => toast.success(t('meetings.autoAddTurnedOff')),
+              () => toast.error(t('meetings.autoAddFailed')),
+            ),
+        },
+      })
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per first guest
+  }, [firstGuest])
   const link = draft.conference
   if (!link && available.data !== true) return null
   return (
