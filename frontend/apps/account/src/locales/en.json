@@ -2085,6 +2085,18 @@
         "cli": "Command line (kutup)",
         "mail-bridge": "Mail bridge"
       }
+    },
+    "holidays": {
+      "title": "Holiday calendars",
+      "hint": "What Calendar offers under \"Add holiday calendar\": a country, the language of its names, the calendar's name and a public .ics address the server fetches. Calendars already added keep their address.",
+      "country": "Country (ISO code)",
+      "language": "Language",
+      "name": "Name",
+      "url": ".ics address",
+      "add": "Add a holiday calendar",
+      "remove": "Remove",
+      "saved": "Holiday calendars saved.",
+      "saveFailed": "The holiday calendars couldn't be saved."
     }
   },
   "groupMembership": {

@@ -747,5 +747,18 @@
     },
     "singleEdits": "Bu serinin tek başına değiştirilmiş tekrarları var: bu seriye davet henüz desteklenmiyor.",
     "busyOf": "{{email}} meşgul"
+  },
+  "holidays": {
+    "open": "Tatil takvimi ekle",
+    "title": "Tatil takvimi ekle",
+    "description": "Bir ülkenin resmî tatilleri; sunucu güncel tutar.",
+    "country": "Ülke",
+    "language": "Dil",
+    "add": "Ekle",
+    "added": "{{name}} eklendi.",
+    "already": "Bu tatil takvimi zaten ekli.",
+    "none": "Bu sunucuda tatil takvimi sunulmuyor.",
+    "loadFailed": "Tatil takvimleri yüklenemedi.",
+    "addFailed": "Tatil takvimi eklenemedi."
   }
 }

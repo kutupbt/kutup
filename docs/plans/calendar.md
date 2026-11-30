@@ -197,7 +197,9 @@ widgets in Mail. English and Turkish.
   registers (and Google's verification for the calendar scope);
   self-hosting.md documents the registration, and the import is off where
   none is configured.
-- **D-4: holiday calendars come later**, in a phase after E5.
+- **D-4: holiday calendars come later**, in a phase after E5. Built
+  2026-11-30 (see "Holiday calendars" below): the user chose an
+  administrator's directory of feeds over server-computed holidays.
 - **Confirmed:** event times, time zones, all-day, recurrence, exceptions
   and reminders stay readable by the server, as Proton's (needed for
   reminders, busy/free and time-window queries); titles, descriptions,
@@ -1140,6 +1142,23 @@ editor, hatched in a colour of their own (the participant's row shows it),
 all-day ones as a strip in the all-day row. They come from the same
 `GET /api/v1/calendar/busy` as the row, for the days on screen, in the
 view's zone. Removing the guest, or closing the editor, takes them away.
+
+### Holiday calendars (D-4, 2026-11-30)
+
+Proton serves its own holiday calendars; a self-hosted server can't, so the
+user chose (2026-11-30) an administrator's directory of public `.ics` feeds:
+
+- `calendar_holiday_sources` (country ISO 3166-1, the language of its
+  names, the calendar's name, the address), seeded with Google's public
+  holiday calendars for 16 country/language pairs; Administration → Server
+  settings → Holiday calendars edits it (`PUT /api/v1/admin/calendar/holidays`,
+  the whole list, audited `calendar.updateHolidays`). An address is checked
+  as a feed's is (public https, `webcal://` taken as https).
+- Calendar → "Add holiday calendar": the browser's country in its language
+  first, then any country and language on offer; the one added is a
+  calendar from a URL (E5a), so the server fetches and refreshes it, the
+  name sealed like any calendar's. One already added is said so.
+- Calendars already added keep their address when the directory changes.
 ### E5b: import from Google (D-3: in the browser)
 
 OAuth with PKCE in the browser, Google's Calendar API read from there, every

@@ -1917,3 +1917,118 @@ fn calendar_settings_follow_the_account() {
     assert_eq!(get()["defaultCalendarId"], Value::Null);
     drop_calendars(&c, &base, &bob, &[&other]);
 }
+
+/// Holiday calendars on offer (docs/plans/calendar.md, D-4): seeded, read by
+/// anyone signed in, replaced by an administrator only, each entry checked
+/// as a feed's address is.
+#[test]
+fn holiday_calendars_are_the_administrators_list() {
+    let (Ok(base), Ok(admin)) = (
+        std::env::var("KUTUP_LIVE_SERVER"),
+        std::env::var("KUTUP_LIVE_ADMIN"),
+    ) else {
+        eprintln!("KUTUP_LIVE_SERVER / KUTUP_LIVE_ADMIN not set; skipping");
+        return;
+    };
+    let base = base.trim_end_matches('/').to_string();
+    let c = crate::common::client();
+    let (name, password) = admin.split_once(':').unwrap();
+    let admin_token = admin_token(&c, &base, password, name);
+    let ada = owner(&c, &base);
+    let read = |token: &str| -> Value {
+        let r = bearer(c.get(format!("{base}/api/v1/calendar/holidays")), token)
+            .send()
+            .unwrap();
+        assert_eq!(r.status(), StatusCode::OK);
+        r.json().unwrap()
+    };
+    let seeded = read(&ada.user.token);
+    let tr = seeded["holidays"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|h| h["country"] == "TR" && h["language"] == "tr")
+        .expect("Türkiye's holidays are seeded");
+    assert!(tr["url"].as_str().unwrap().starts_with("https://"));
+
+    let put = |token: &str, body: Value| {
+        bearer(
+            c.put(format!("{base}/api/v1/admin/calendar/holidays")),
+            token,
+        )
+        .json(&body)
+        .send()
+        .unwrap()
+    };
+    let entry = |country: &str, language: &str, url: &str| json!({ "country": country, "language": language, "name": "Holidays", "url": url });
+    // Not an administrator: refused.
+    assert_eq!(
+        put(&ada.user.token, json!({ "holidays": [] })).status(),
+        StatusCode::FORBIDDEN
+    );
+    // Malformed entries: refused, the list unchanged.
+    for bad in [
+        json!({ "holidays": [entry("TUR", "tr", "https://holidays.example/tr.ics")] }),
+        json!({ "holidays": [entry("TR", "turkish", "https://holidays.example/tr.ics")] }),
+        json!({ "holidays": [entry("TR", "tr", "http://holidays.example/tr.ics")] }),
+        json!({ "holidays": [entry("TR", "tr", "https://127.0.0.1/tr.ics")] }),
+        json!({ "holidays": [entry("TR", "tr", "https://a.example/1.ics"), entry("tr", "TR", "https://a.example/2.ics")] }),
+    ] {
+        assert_eq!(
+            put(&admin_token, bad.clone()).status(),
+            StatusCode::BAD_REQUEST,
+            "{bad}"
+        );
+    }
+    assert_eq!(read(&ada.user.token), seeded);
+
+    // Replaced (webcal:// taken as https), in order; then put back.
+    let r = put(
+        &admin_token,
+        json!({ "holidays": [entry("de", "DE", "webcal://holidays.example/de.ics"), entry("TR", "en", "https://holidays.example/tr.ics")] }),
+    );
+    assert_eq!(
+        r.status(),
+        StatusCode::OK,
+        "{}",
+        r.text().unwrap_or_default()
+    );
+    let now = read(&ada.user.token);
+    let listed: Vec<(String, String, String)> = now["holidays"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| {
+            (
+                h["country"].as_str().unwrap().to_owned(),
+                h["language"].as_str().unwrap().to_owned(),
+                h["url"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        listed,
+        vec![
+            (
+                "DE".into(),
+                "de".into(),
+                "https://holidays.example/de.ics".into()
+            ),
+            (
+                "TR".into(),
+                "en".into(),
+                "https://holidays.example/tr.ics".into()
+            ),
+        ]
+    );
+    let back: Vec<Value> = seeded["holidays"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| json!({ "country": h["country"], "language": h["language"], "name": h["name"], "url": h["url"] }))
+        .collect();
+    assert_eq!(
+        put(&admin_token, json!({ "holidays": back })).status(),
+        StatusCode::OK
+    );
+}

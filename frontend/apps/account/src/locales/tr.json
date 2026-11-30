@@ -2085,6 +2085,18 @@
         "cli": "Komut satırı (kutup)",
         "mail-bridge": "Posta köprüsü"
       }
+    },
+    "holidays": {
+      "title": "Tatil takvimleri",
+      "hint": "Takvim’in \"Tatil takvimi ekle\" altında sunduğu takvimler: bir ülke, adlarının dili, takvimin adı ve sunucunun çektiği herkese açık bir .ics adresi. Daha önce eklenen takvimler kendi adreslerini korur.",
+      "country": "Ülke (ISO kodu)",
+      "language": "Dil",
+      "name": "Ad",
+      "url": ".ics adresi",
+      "add": "Tatil takvimi ekle",
+      "remove": "Kaldır",
+      "saved": "Tatil takvimleri kaydedildi.",
+      "saveFailed": "Tatil takvimleri kaydedilemedi."
     }
   },
   "groupMembership": {

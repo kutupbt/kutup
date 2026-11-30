@@ -40,12 +40,12 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Sharing: members and links | 11 | 0 | 2 |
 | Busy/free | 4 | 0 | 0 |
 | Invitations | 10 | 0 | 0 |
-| Import, export and other calendars | 3 | 0 | 1 |
+| Import, export and other calendars | 4 | 0 | 0 |
 | Video calls | 1 | 0 | 0 |
 | Search and shortcuts | 2 | 0 | 1 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 4 | 0 | 1 |
-| **All** | **96** | **1** | **9** |
+| **All** | **97** | **1** | **8** |
 
 ## Views and navigation
 
@@ -208,7 +208,7 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 | `.ics` export | `pcc/exportModal/`, `pcc/settings/CalendarExportSection.tsx` | ✅ | E2c: the calendar's dialog, the Rust writer |
 | Import from Google (and Outlook) | `packages/activation` (Easy Switch, OAuth through Proton's server) | ➖ | parked (calendar.md E5b): Google's verification per server; "Add calendar from URL" with Google's secret address, or an `.ics` export, instead |
 | Add calendar from URL (subscribed feeds, statuses) | `pcc/calendarModal/subscribedCalendarModal/`, `pcc/settings/OtherCalendarsSection.tsx` | ✅ | E5a: server fetch every 6 h (admin setting), Proton's statuses and 12-hour "not synced" |
-| Holiday calendars | `pcc/calendarModal/holidaysCalendarModal/` | ❌ | planned: after E5 (D-4) |
+| Holiday calendars | `pcc/calendarModal/holidaysCalendarModal/` | ✅ | "Add holiday calendar": the administrator's directory (country, language, .ics; seeded with Google's public holiday feeds), added as a calendar from a URL (E5a) (`features/HolidaysDialog.tsx`, `handlers/calendar_holidays.rs`) |
 | CalDAV | none | ➖ | as Proton ([`../research/06-webdav-support.md`](../research/06-webdav-support.md)) |
 
 ## Video calls
