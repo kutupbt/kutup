@@ -47,3 +47,43 @@ test('a second time zone shows its hours beside the view and is kept while hidde
   await expect(page.getByTestId('calendar-secondary-zone')).toHaveText('GMT+9')
   await context.close()
 })
+
+// Proton's "Show time zones": an event whose end is in another zone (a
+// flight), saved, and shown apart when it opens again.
+test('an event ends in another time zone and opens with both', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ timezoneId: 'Europe/Istanbul', locale: 'en-GB', viewport: { width: 1400, height: 1000 } })
+  await context.addInitScript(() => {
+    localStorage.setItem('kutup.calendar.notificationBannerDismissed', '1')
+  })
+  await registerAccount(context, newAccount('calflight', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('calendar', '/?view=week&date=2026-12-10'))
+  await expect(page.getByTestId('calendar-list-item').first()).toBeVisible({ timeout: 120_000 })
+
+  await page.getByTestId('calendar-scroller').evaluate((el) => {
+    el.scrollTop = 8 * 48
+  })
+  await page.getByTestId('calendar-slot-2026-12-10-20').click()
+  await page.getByTestId('create-popover-more').click()
+  const editor = page.getByRole('dialog', { name: 'New event' })
+  await editor.getByTestId('event-title').fill('Flight')
+  await expect(editor.getByTestId('event-end-zone')).toHaveCount(0)
+  await editor.getByTestId('event-zones-apart').click()
+  await editor.getByTestId('event-end-zone').click()
+  await page.getByRole('option', { name: 'America/New York', exact: true }).click()
+  // 10:00 in Istanbul is 02:00 in New York: landing at 05:00 there is after it.
+  await editor.getByTestId('event-end-time').fill('05:00')
+  await expect(editor.getByText('The event must end after it starts.')).toHaveCount(0)
+  await editor.getByTestId('event-save').click()
+  await expect(page.getByText('Event created').last()).toBeVisible({ timeout: 30_000 })
+
+  // Opened again: both zones, apart.
+  await page.getByTestId('calendar-event').filter({ hasText: 'Flight' }).first().click()
+  await page.getByTestId('event-popover-edit').click()
+  const again = page.getByRole('dialog', { name: 'Event', exact: true })
+  await expect(again.getByTestId('event-zone')).toContainText('Europe/Istanbul')
+  await expect(again.getByTestId('event-end-zone')).toContainText('America/New York')
+  await expect(again.getByTestId('event-end-time')).toHaveValue('05:00')
+  await context.close()
+})
