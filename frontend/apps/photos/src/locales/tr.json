@@ -108,7 +108,21 @@
     "liveLoading": "Yükleniyor…",
     "livePlaying": "Canlı fotoğraf oynatılıyor",
     "fullScreen": "Tam ekran",
-    "exitFullScreen": "Tam ekrandan çık"
+    "exitFullScreen": "Tam ekrandan çık",
+    "copyPng": "PNG olarak kopyala",
+    "copied": "PNG olarak kopyalandı.",
+    "copyFailed": "Fotoğraf kopyalanamadı.",
+    "shortcuts": "Klavye kısayolları",
+    "keys": {
+      "moving": "Gezinme",
+      "previousNext": "Önceki, sonraki fotoğraf",
+      "close": "Görüntüleyiciyi kapat",
+      "showing": "Görünüm",
+      "info": "Ayrıntılar",
+      "fullScreen": "Tam ekran",
+      "zoom": "Yakınlaştır, uzaklaştır, tamamı",
+      "help": "Klavye kısayollarını göster"
+    }
   },
   "info": {
     "taken": "Çekildiği zaman",

@@ -108,7 +108,21 @@
     "liveLoading": "Loading…",
     "livePlaying": "Live photo playing",
     "fullScreen": "Full screen",
-    "exitFullScreen": "Exit full screen"
+    "exitFullScreen": "Exit full screen",
+    "copyPng": "Copy as PNG",
+    "copied": "Copied as PNG.",
+    "copyFailed": "The photo couldn't be copied.",
+    "shortcuts": "Keyboard shortcuts",
+    "keys": {
+      "moving": "Moving",
+      "previousNext": "Previous, next photo",
+      "close": "Close the viewer",
+      "showing": "Showing",
+      "info": "Details",
+      "fullScreen": "Full screen",
+      "zoom": "Zoom in, out, whole",
+      "help": "Show keyboard shortcuts"
+    }
   },
   "info": {
     "taken": "Taken",

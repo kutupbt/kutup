@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { shortcutsEnabled } from '@kutup/session/shortcuts'
 import { NO_ZOOM, panBy, toggled, zoomAt, type Zoom } from './zoom'
 
 /**
@@ -46,7 +47,7 @@ export function ZoomStage({ children, resetKey }: { children: ReactNode; resetKe
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || !shortcutsEnabled()) return
       const { width, height } = size()
       const centre = { x: 0, y: 0 }
       if (event.key === '+' || event.key === '=') setZoom((now) => zoomAt(now, now.scale * 1.5, centre, width, height))

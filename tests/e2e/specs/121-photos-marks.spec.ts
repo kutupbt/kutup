@@ -82,5 +82,14 @@ test('the viewer zooms in and back out', async ({ browser }) => {
   await page.keyboard.press('+')
   await page.keyboard.press('ArrowRight')
   await expect(stage).toHaveAttribute('data-scale', '1.00')
+
+  // ? lists the viewer's keys; Escape closes the list, not the viewer.
+  await page.keyboard.press('?')
+  const keys = page.getByTestId('shortcuts-dialog')
+  await expect(keys).toBeVisible()
+  await expect(keys).toContainText('Full screen')
+  await page.keyboard.press('Escape')
+  await expect(keys).toBeHidden()
+  await expect(stage).toBeVisible()
   await context.close()
 })

@@ -1,4 +1,4 @@
-import { Aperture, Archive, ArchiveRestore, ChevronLeft, ChevronRight, Download, Eye, EyeOff, Heart, Info, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
+import { Aperture, Archive, ArchiveRestore, ChevronLeft, ChevronRight, Copy, Download, Eye, EyeOff, Heart, Info, Keyboard, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -7,7 +7,9 @@ import { readOriginal } from '@kutup/drive-core/original'
 import { usePlayback } from '@kutup/drive-core/playback'
 import { isRawName } from '@kutup/files/media/raw'
 import { displayableImage } from '@kutup/files/thumbnails'
+import { setShortcutsEnabled, shortcutsEnabled, useShortcutsEnabled } from '@kutup/session/shortcuts'
 import { useRequiredSession } from '@kutup/session/store'
+import { ShortcutsDialog } from '@kutup/ui/components/shortcuts-dialog'
 import { ConfirmDestructive } from '@kutup/ui/components/confirm-destructive'
 import {
   DropdownMenu,
@@ -21,6 +23,7 @@ import { Spinner } from '@kutup/ui/components/states'
 import { cn } from '@kutup/ui/lib/cn'
 import { formatTaken } from '../library/format'
 import { ZoomStage } from './ZoomStage'
+import { canCopyImages, copyAsPng } from './copyPng'
 import { mayWrite } from '../library/catchUp'
 import { filesOf, type Photo } from '../library/library'
 import { useLibraryContext } from '../library/libraryContext'
@@ -279,6 +282,7 @@ function Picture({ photo }: { photo: Photo }) {
             draggable={false}
             onError={() => (converted ? setConverted(null) : setUndrawable(true))}
             className="max-h-full max-w-full object-contain"
+            data-viewer-image
           />
         ) : null}
       </ZoomStage>
@@ -348,6 +352,21 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
     })
   }, [])
 
+  // Copy as PNG (Ente's): the full photo as drawn, once it is.
+  const copyShown = async () => {
+    const image = root.current?.querySelector<HTMLImageElement>('img[data-viewer-image]')
+    try {
+      if (!image) throw new Error('not shown yet')
+      await copyAsPng(image)
+      toast.success(t('viewer.copied'))
+    } catch {
+      toast.error(t('viewer.copyFailed'))
+    }
+  }
+  // The viewer's keys, listed (`?`).
+  const [shortcuts, setShortcuts] = useState(false)
+  const lettersOn = useShortcutsEnabled()
+
   // Full screen (Ente's): the viewer itself, `f` or the button; Escape leaves it first.
   const [full, setFull] = useState(false)
   useEffect(() => {
@@ -363,13 +382,18 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
+      // A dialog over the viewer (the shortcuts, a confirmation) takes its own keys.
+      if (document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return
       // In full screen the browser takes Escape to leave it; the viewer stays.
       if (e.key === 'Escape' && document.fullscreenElement) return
-      if (e.key === 'f') toggleFull()
+      // Letters are shortcuts, off with the account's switch; arrows and Escape always work.
+      const letters = shortcutsEnabled()
+      if (e.key === 'f' && letters) toggleFull()
+      else if (e.key === '?' && letters) setShortcuts(true)
       else if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowLeft' && prev) onNavigate(prev)
       else if (e.key === 'ArrowRight' && next) onNavigate(next)
-      else if (e.key === 'i') toggleInfo()
+      else if (e.key === 'i' && letters) toggleInfo()
       else return
       e.preventDefault()
     }
@@ -474,6 +498,16 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              {canCopyImages() && photo.kind === 'image' ? (
+                <DropdownMenuItem onSelect={() => void copyShown()} data-testid="viewer-copy-png">
+                  <Copy />
+                  {t('viewer.copyPng')}
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem onSelect={() => setShortcuts(true)}>
+                <Keyboard />
+                {t('viewer.shortcuts')}
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => markAndLeave('archived', !archived)}>
                 {archived ? <ArchiveRestore /> : <Archive />}
                 {archived ? t('selection.unarchive') : t('selection.archive')}
@@ -524,6 +558,30 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
         <InfoPanel photo={photo} onClose={toggleInfo} onEdit={mayWrite(photo.folder, photo.file, session.accountId) ? () => setEditing(true) : undefined} />
       ) : null}
       <EditDetailsDialog photo={photo} open={editing} onClose={() => setEditing(false)} />
+      <ShortcutsDialog
+        open={shortcuts}
+        onOpenChange={setShortcuts}
+        enabled={lettersOn}
+        onEnabledChange={setShortcutsEnabled}
+        sections={[
+          {
+            name: t('viewer.keys.moving'),
+            shortcuts: [
+              { name: t('viewer.keys.previousNext'), keys: ['←', '→'] },
+              { name: t('viewer.keys.close'), keys: ['Esc'] },
+            ],
+          },
+          {
+            name: t('viewer.keys.showing'),
+            shortcuts: [
+              { name: t('viewer.keys.info'), keys: ['I'] },
+              { name: t('viewer.keys.fullScreen'), keys: ['F'] },
+              { name: t('viewer.keys.zoom'), keys: ['+', '−', '0'] },
+              { name: t('viewer.keys.help'), keys: ['?'] },
+            ],
+          },
+        ]}
+      />
       <ConfirmDestructive
         open={trashing}
         onOpenChange={setTrashing}
