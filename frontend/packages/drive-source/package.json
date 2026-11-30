@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     "./source": "./src/source.ts",
+    "./session": "./src/session.ts",
     "./context": "./src/context.ts",
     "./provider": "./src/provider.tsx",
     "./kinds": "./src/kinds.ts",

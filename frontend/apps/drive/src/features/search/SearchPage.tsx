@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { EmptyState, LoadingPanel } from '@kutup/ui/components/states'
 import { folderHex } from '../drive/colors'
-import { useDriveSource } from '@kutup/drive-source/context'
+import { useDriveSource, useSessionSource } from '@kutup/drive-source/context'
 import type { FileView, FolderTree, FolderView } from '@kutup/drive-source/source'
 import { folderPath, openFile } from '@kutup/editors/paths'
 import { Explorer, type ExplorerAction } from '../explorer/Explorer'
@@ -14,7 +14,6 @@ import { filterItems, itemKey, sortItems, type ExplorerItem } from '../explorer/
 import { Toolbar } from '../explorer/Toolbar'
 import { FileThumbnail } from '../thumbnails/FileThumbnail'
 import { matches, terms } from '@kutup/editors/search'
-import { useRequiredSession } from '@kutup/session/store'
 import { DetailsDialog } from '../details/DetailsDialog'
 import { FilterBar } from './FilterBar'
 import { activeFilters, filtersFromParams, passesFilters, withFilters, type FilterSubject } from './filters'
@@ -45,7 +44,7 @@ export function SearchPage() {
   const query = params.get('q') ?? ''
   const filters = useMemo(() => filtersFromParams(params), [params])
   const filtering = activeFilters(filters) > 0
-  const session = useRequiredSession()
+  const session = useSessionSource()
   const me = session.accountId
   const source = useDriveSource()
   const { index, files, loading } = source.useSearchIndex(true)

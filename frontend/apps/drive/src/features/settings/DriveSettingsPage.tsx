@@ -7,8 +7,8 @@ import { Checkbox } from '@kutup/ui/components/checkbox'
 import { PageBody, PageHeader, Section } from '@kutup/ui/components/page'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kutup/ui/components/select'
 import { Skeleton } from '@kutup/ui/components/skeleton'
+import { useSessionSource } from '@kutup/drive-source/context'
 import { ShortcutsSwitch } from '@kutup/ui/components/shortcuts-dialog'
-import { setShortcutsEnabled, useShortcutsEnabled } from '@kutup/session/shortcuts'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
 import { cn } from '@kutup/ui/lib/cn'
 import { readDefaultView, writeDefaultView, type DefaultView } from '../explorer/prefs'
@@ -50,6 +50,7 @@ export function DriveSettingsPage() {
     setView((current) => ({ ...current, ...patch }))
   }
 
+  const { useShortcutsEnabled, setShortcutsEnabled } = useSessionSource()
   const shortcuts = useShortcutsEnabled()
   return (
     <PageBody width="prose">

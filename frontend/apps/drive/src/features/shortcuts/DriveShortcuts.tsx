@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isShortcutKey, setShortcutsEnabled, useShortcutsEnabled } from '@kutup/session/shortcuts'
+import { useSessionSource } from '@kutup/drive-source/context'
+import { isShortcutKey } from '@kutup/session/shortcuts'
 import { ShortcutsDialog, type ShortcutSection } from '@kutup/ui/components/shortcuts-dialog'
 import { openShortcuts, useShortcutsOpen } from './shortcutsState'
 
@@ -15,6 +16,7 @@ const META = isMac ? '⌘' : 'Ctrl'
 export function DriveShortcuts() {
   const { t } = useTranslation()
   const isOpen = useShortcutsOpen()
+  const { useShortcutsEnabled, setShortcutsEnabled } = useSessionSource()
   const enabled = useShortcutsEnabled()
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

@@ -153,7 +153,7 @@ refinements made while implementing:
   (drive-core re-exports them unchanged), so every source decides a file's kind
   and reports a cancelled restore the same way, without a package cycle.
 
-## PR 2: the screens move, with a session and public links (proposal)
+## PR 2: the screens move, with a session and public links
 
 What is left in `apps/drive` that is not Kutup's alone, inventoried on master
 2f60920e:
@@ -184,29 +184,21 @@ What is left in `apps/drive` that is not Kutup's alone, inventoried on master
    (`<DriveRoutes />`), the frame's generic part (`<DriveFrame>`), and the
    public page. It depends on `drive-source`, the UI kit and the editors'
    viewers, never on drive-core or session (the lint rule moves with it).
-2. **`SessionSource`** (in `@kutup/drive-source`, next to `DriveSource`):
+2. **`SessionSource`** (in `@kutup/drive-source`, next to `DriveSource`; as
+   decided in review, data and capabilities only):
 
    ```ts
    interface SessionSource {
-     /** The signed-in account's id: what the screens compare owners and uploaders with. */
-     accountId: string
-     /** Keyboard shortcuts on or off (the preference), and setting it. */
-     useShortcutsEnabled: () => boolean
-     setShortcutsEnabled: (on: boolean) => void
-     /** The account's parts of the frame: user menu (with sign-out), app switcher,
-      *  banner above the content; null where an app has none. */
-     UserMenu: ComponentType
-     AppSwitcher: ComponentType | null
-     Banner: ComponentType | null
-     /** Capability `passwords`: "New password" in the New menu opens it; null without. */
-     newPasswordUrl: ((folderId: string) => string) | null
+     accountId: string                                   // what owners and uploaders are compared with
+     useShortcutsEnabled: () => boolean                  // the shortcuts preference
+     setShortcutsEnabled: (on: boolean) => Promise<void>
+     newPasswordUrl: ((folderId: string) => string) | null   // capability `passwords`
    }
    ```
 
-   `isShortcutKey` is a pure helper and moves to the screens package (session
-   re-exports it). Kutup's implementation wraps today's code: `useRequiredSession`,
-   `@kutup/session/shortcuts`, Kutup's `UserMenu`/`AppSwitcher`/`HeadStateBanner`
-   and `appUrl('pass', …)`, so nothing changes for Kutup's users.
+   The account's parts of the frame (user menu with sign-out, app switcher,
+   banner) are props of `DriveFrame`. `isShortcutKey` is a pure helper and moves
+   to the screens package (session re-exports it).
 3. **Version retention through the source:** `useVersionRetention()` (already
    on `DriveSource`) gains the choices and a setter, and the settings page uses
    it instead of `api('/account')`.
@@ -223,14 +215,44 @@ As in PR 1: this section and the interfaces first; then the move in steps
 (session, retention, public source, then the package move), each with the unit
 tests and the Drive suite green.
 
-### Questions
+### Decided in review (#464, 2026-11-28)
 
-1. The package name (`@kutup/drive-screens`?).
-2. The frame split: generic `DriveFrame` in the package, account parts as
-   `SessionSource` components. Or should the whole frame stay per app?
-3. Locale strings: a namespace the package ships and the app loads, or kept in
-   `apps/drive/src/locales` with the package only reading keys?
-4. `PublicSource` as a third source, or part of `DriveSource`?
+1. **Package name:** `@kutup/drive-screens`.
+2. **Frame:** a generic `DriveFrame` in the package; the account's parts are
+   **props of the frame** (`userMenu`, `appSwitcher`, `banner`), not part of
+   `SessionSource`, which holds only data and capabilities: `accountId`, the
+   shortcuts preference and its setter, and `newPasswordUrl`. No React
+   components in the interface; easy to fake in tests. Kutup's app passes its
+   UserMenu, AppSwitcher and HeadStateBanner when it renders the frame.
+3. **Strings:** the package ships its own namespace (en, tr) and the app loads
+   it; words several apps share stay in `@kutup/i18n` (as `shortcutsSetting`).
+   The en/tr completeness check covers the package's locale folder.
+4. **`PublicSource`:** a separate, third source. The public page runs with no
+   account or session and takes its key from the URL fragment; `DriveSource`
+   assumes a signed-in account. Keeping them apart keeps that trust boundary
+   visible: the public page cannot reach account calls.
+
+Also agreed: `isShortcutKey` moves into the package (session re-exports it);
+the version-retention setter on `DriveSource`.
+
+### Steps
+
+1. **Session** (done): `SessionSource` in `@kutup/drive-source/session`
+   (`accountId`, `useShortcutsEnabled`, `setShortcutsEnabled` returning the
+   save's promise, `newPasswordUrl`), `SessionSourceProvider` /
+   `useSessionSource`. Kutup's is `apps/drive/src/source/kutupSession.ts`
+   (today's `useRequiredSession`, `@kutup/session/shortcuts` and
+   `appUrl('pass', …)`), provided inside `Boot`. The screens read the account
+   id, the shortcuts preference and the vault link from it; the New menu shows
+   "New password vault" only with the capability. The lint rule now also keeps
+   `@kutup/session/store`, `@kutup/session/apps` and the shortcuts preference
+   out of the screens (`@kutup/session/client` until step 2, `isShortcutKey`
+   until step 4).
+2. **Retention:** the setter and the choices on `useVersionRetention()`; the
+   settings page stops calling `api('/account')`.
+3. **Public source:** `PublicSource`, Kutup's from `editors/public/share`.
+4. **Package move:** `@kutup/drive-screens` with `DriveFrame`, the routes, the
+   public page and the string namespace.
 
 ## Review
 

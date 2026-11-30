@@ -1,12 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { useKeepFileSharesCurrent } from '@kutup/drive-core/fileShares'
 import { FileRoute } from '@kutup/editors/FileRoute'
 import { setUnauthenticatedHandler } from '@kutup/session/client'
 import { requestFork } from '@kutup/session/fork'
 import { ManifestSignerWarnings } from '@kutup/drive-ui/ManifestSignerWarnings'
-import { DriveSourceProvider } from '@kutup/drive-source/provider'
+import { DriveSourceProvider, SessionSourceProvider } from '@kutup/drive-source/provider'
 import { Toaster } from '@kutup/ui/components/sonner'
 import { TooltipProvider } from '@kutup/ui/components/tooltip'
 import { Boot } from './app/Boot'
@@ -23,6 +23,7 @@ import { kutupDriveSource } from './source/kutupSource'
 import { DriveSettingsPage } from './features/settings/DriveSettingsPage'
 import { UploadPanel } from '@kutup/drive-ui/UploadPanel'
 import { useRequiredSession } from '@kutup/session/store'
+import { kutupSessionSource } from './source/kutupSession'
 import { useUploadActions } from './source/kutup/uploads/useUploadActions'
 import { setThumbnailStoredListener } from '@kutup/drive-core/thumbnailQueue'
 import { NotFoundPage } from './NotFoundPage'
@@ -58,10 +59,18 @@ function DriveUploadPanel() {
   return <UploadPanel resume={{ owner: session.accountId, onResume: resumeOne }} />
 }
 
+/** The signed-in session as the screens read it (once Boot has it). */
+function KutupSession({ children }: { children: ReactNode }) {
+  const { accountId } = useRequiredSession()
+  const session = useMemo(() => kutupSessionSource(accountId), [accountId])
+  return <SessionSourceProvider session={session}>{children}</SessionSourceProvider>
+}
+
 /** Everything behind the session: the Drive shell and its pages. */
 function SignedIn() {
   return (
     <Boot>
+      <KutupSession>
       <DriveSourceProvider source={kutupDriveSource}>
         <UnauthenticatedHandler />
         <FileSharesUpkeep />
@@ -86,6 +95,7 @@ function SignedIn() {
           <DriveUploadPanel />
         </CurrentFolderProvider>
       </DriveSourceProvider>
+      </KutupSession>
     </Boot>
   )
 }

@@ -5,10 +5,9 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { filesToFolderEntries } from '@kutup/files/upload/uploadFolder'
 import { NameDialog } from '@kutup/drive-ui/NameDialog'
-import { useDriveSource } from '@kutup/drive-source/context'
+import { useDriveSource, useSessionSource } from '@kutup/drive-source/context'
 import type { FolderView } from '@kutup/drive-source/source'
 import { openFile } from '@kutup/editors/paths'
-import { appUrl } from '@kutup/session/apps'
 import type { ExplorerAction } from '../explorer/Explorer'
 import { newDocumentFile, type NewDocument } from './templates'
 
@@ -40,6 +39,7 @@ export function useCreateActions(target: FolderView | null): {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const source = useDriveSource()
+  const { newPasswordUrl } = useSessionSource()
   const { uploadFiles, uploadDirectory, settled, createFile } = source.useUploadActions()
   const createFolder = source.useCreateFolder()
   const [naming, setNaming] = useState(false)
@@ -83,14 +83,14 @@ export function useCreateActions(target: FolderView | null): {
       }),
     )
   }
-  // A password vault is made in Pass, which asks for its password (Drive
-  // holds no vault keys); Pass opens it in this folder.
-  if (folder.source === 'owned' || folder.source === 'shared') {
+  // A password vault is made in the password app (capability `passwords`), which
+  // asks for its password (Drive holds no vault keys) and opens it in this folder.
+  if (newPasswordUrl && (folder.source === 'owned' || folder.source === 'shared')) {
     actions.push({
       id: 'new-vault',
       label: t('newMenu.vault'),
       icon: <KeyRound />,
-      onSelect: () => window.location.assign(appUrl('pass', `/new?folder=${encodeURIComponent(folder.id)}`)),
+      onSelect: () => window.location.assign(newPasswordUrl(folder.id)),
     })
   }
 
