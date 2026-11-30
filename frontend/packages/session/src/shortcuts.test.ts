@@ -11,7 +11,7 @@ vi.mock('./client', () => ({
   },
 }))
 
-import { isShortcutKey, setShortcutsEnabled, shortcutsEnabled, takeAccountShortcuts } from './shortcuts'
+import { isCommanderKey, isShortcutKey, setShortcutsEnabled, shortcutsEnabled, takeAccountShortcuts } from './shortcuts'
 
 function press(key: string, target: Element = document.body, init: KeyboardEventInit = {}): KeyboardEvent {
   const event = new KeyboardEvent('keydown', { key, bubbles: true, ...init })
@@ -55,5 +55,29 @@ describe('keyboard shortcuts', () => {
     server.fail = true
     await expect(setShortcutsEnabled(true)).rejects.toThrow('offline')
     expect(shortcutsEnabled()).toBe(false)
+  })
+})
+
+describe('quick actions (Meta+K)', () => {
+  it('open with Meta or Ctrl and K, not with a plain K or another modifier', () => {
+    expect(isCommanderKey(press('k', document.body, { metaKey: true }))).toBe(true)
+    expect(isCommanderKey(press('K', document.body, { ctrlKey: true }))).toBe(true)
+    expect(isCommanderKey(press('k'))).toBe(false)
+    expect(isCommanderKey(press('k', document.body, { ctrlKey: true, altKey: true }))).toBe(false)
+    expect(isCommanderKey(press('j', document.body, { metaKey: true }))).toBe(false)
+  })
+
+  it('stay closed while typing, over an open dialog, and with shortcuts off', () => {
+    const input = document.createElement('input')
+    document.body.append(input)
+    expect(isCommanderKey(press('k', input, { metaKey: true }))).toBe(false)
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    dialog.setAttribute('data-state', 'open')
+    document.body.append(dialog)
+    expect(isCommanderKey(press('k', document.body, { metaKey: true }))).toBe(false)
+    dialog.remove()
+    takeAccountShortcuts(false)
+    expect(isCommanderKey(press('k', document.body, { metaKey: true }))).toBe(false)
   })
 })

@@ -42,10 +42,10 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Invitations | 10 | 0 | 0 |
 | Import, export and other calendars | 3 | 0 | 1 |
 | Video calls | 1 | 0 | 0 |
-| Search and shortcuts | 1 | 1 | 1 |
+| Search and shortcuts | 2 | 0 | 1 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 3 | 1 | 1 |
-| **All** | **91** | **5** | **10** |
+| **All** | **92** | **4** | **10** |
 
 ## Views and navigation
 
@@ -224,7 +224,7 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 |---|---|---|---|
 | N, T, 1 2 3, ← → | `cal/hooks/useCalendarHotkeys.ts` | ✅ | `features/CalendarPage.tsx` |
 | Search events (`/`): an encrypted index in the browser, results by date | `cal/containers/calendar/search/`, `cal/containers/EncryptedSearchLibraryProvider.tsx` | ❌ | UX parity table; not planned |
-| Shortcuts list (`?`) and the quick actions menu (Meta+K) | `pcc/shortcutsModal/CalendarShortcutsModal.tsx`, `CalendarShortcutsAndCommander.tsx` | 🟡 | `?` lists them with the switch (#459); Proton's set plus D W M; no Meta+K menu |
+| Shortcuts list (`?`) and the quick actions menu (Meta+K) | `pcc/shortcutsModal/CalendarShortcutsModal.tsx`, `CalendarShortcutsAndCommander.tsx` | ✅ | `?` lists them with the switch (#459); Proton's set plus D W M; Meta+K (Ctrl+K) opens the shared `Commander` with Proton's actions (`packages/ui/src/components/commander.tsx`) |
 
 ## Booking pages
 

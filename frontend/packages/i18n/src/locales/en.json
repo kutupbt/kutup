@@ -656,5 +656,13 @@
         "tzidUnsupported": "Time zone not supported"
       }
     }
+  },
+  "commander": {
+    "title": "Quick actions",
+    "description": "Type to filter, then press Enter.",
+    "placeholder": "Filter quick actions",
+    "none": "No quick action matches.",
+    "found_one": "{{count}} action found.",
+    "found_other": "{{count}} actions found."
   }
 }

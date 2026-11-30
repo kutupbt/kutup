@@ -22,7 +22,8 @@
     "week": "Week view",
     "month": "Month view",
     "next": "Next period",
-    "previous": "Previous period"
+    "previous": "Previous period",
+    "commander": "Quick actions"
   },
   "meetings": {
     "label": "Video meeting",

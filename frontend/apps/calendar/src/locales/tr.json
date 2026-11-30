@@ -22,7 +22,8 @@
     "week": "Hafta görünümü",
     "month": "Ay görünümü",
     "next": "Sonraki dönem",
-    "previous": "Önceki dönem"
+    "previous": "Önceki dönem",
+    "commander": "Hızlı işlemler"
   },
   "meetings": {
     "label": "Görüntülü toplantı",
