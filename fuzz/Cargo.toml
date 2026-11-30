@@ -88,3 +88,9 @@ path = "fuzz_targets/mail_bridge_imap.rs"
 test = false
 doc = false
 bench = false
+
+# The same curve25519-dalek as the workspace ships (Signal's fork, patched
+# in the root Cargo.toml for libsignal's zkgroup): fuzz what runs, not
+# crates.io's copy of it.
+[patch.crates-io]
+curve25519-dalek = { git = "https://github.com/signalapp/curve25519-dalek", tag = "signal-curve25519-4.1.3" }
