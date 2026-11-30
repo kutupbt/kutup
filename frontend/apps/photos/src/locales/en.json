@@ -356,5 +356,34 @@
     "albums": "Albums found",
     "noneTitle": "Nothing found",
     "noneDescription": "No photo here has those words in its name, caption, camera or date."
+  },
+  "fix": {
+    "open": "Fix date and place",
+    "title_one": "Fix the date and place of {{count}} photo",
+    "title_other": "Fix the date and place of {{count}} photos",
+    "description": "The same change for each, sealed in each photo's record on this device.",
+    "date": "When taken",
+    "dateModes": {
+      "keep": "Leave as it is",
+      "set": "Set one time for all",
+      "shift": "Shift each by"
+    },
+    "when": "Date and time",
+    "offset": "Zone (minutes east of UTC)",
+    "days": "Days",
+    "hours": "Hours",
+    "place": "Where taken",
+    "placeModes": {
+      "keep": "Leave as it is",
+      "set": "Set one place for all",
+      "remove": "Remove the place"
+    },
+    "apply_one": "Change {{count}} photo",
+    "apply_other": "Change {{count}} photos",
+    "progress": "{{done}} of {{count}}…",
+    "saved_one": "{{count}} photo changed.",
+    "saved_other": "{{count}} photos changed.",
+    "someFailed_one": "{{count}} photo couldn't be changed.",
+    "someFailed_other": "{{count}} photos couldn't be changed."
   }
 }

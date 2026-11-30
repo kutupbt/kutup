@@ -356,5 +356,34 @@
     "albums": "Bulunan albümler",
     "noneTitle": "Bir şey bulunamadı",
     "noneDescription": "Adında, açıklamasında, kamerasında ya da tarihinde bu sözcükler olan fotoğraf yok."
+  },
+  "fix": {
+    "open": "Tarih ve yeri düzelt",
+    "title_one": "{{count}} fotoğrafın tarihini ve yerini düzelt",
+    "title_other": "{{count}} fotoğrafın tarihini ve yerini düzelt",
+    "description": "Her birine aynı değişiklik; her fotoğrafın kaydında bu cihazda mühürlenir.",
+    "date": "Çekildiği zaman",
+    "dateModes": {
+      "keep": "Olduğu gibi bırak",
+      "set": "Hepsine tek bir zaman ver",
+      "shift": "Her birini kaydır"
+    },
+    "when": "Tarih ve saat",
+    "offset": "Dilim (UTC’nin dakika doğusu)",
+    "days": "Gün",
+    "hours": "Saat",
+    "place": "Çekildiği yer",
+    "placeModes": {
+      "keep": "Olduğu gibi bırak",
+      "set": "Hepsine tek bir yer ver",
+      "remove": "Yeri kaldır"
+    },
+    "apply_one": "{{count}} fotoğrafı değiştir",
+    "apply_other": "{{count}} fotoğrafı değiştir",
+    "progress": "{{count}} fotoğraftan {{done}}…",
+    "saved_one": "{{count}} fotoğraf değiştirildi.",
+    "saved_other": "{{count}} fotoğraf değiştirildi.",
+    "someFailed_one": "{{count}} fotoğraf değiştirilemedi.",
+    "someFailed_other": "{{count}} fotoğraf değiştirilemedi."
   }
 }

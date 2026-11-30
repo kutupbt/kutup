@@ -115,7 +115,7 @@ no table. Both are cheapest before the wipe.
 | Info panel: date, place on a map, camera, size, length, caption, folder | `gallery/components/FileInfo.tsx` | ✅ `viewer/InfoPanel.tsx` |
 | Full EXIF view, rename from the info panel, "added by" | `FileInfoComponents.tsx` | 🟡 "added by" in albums; no EXIF list, rename in Drive |
 | Edit date, place, caption | `FileDateTimePicker.tsx`, `EditLocationDialog.tsx` | ✅ one photo (`viewer/EditDetailsDialog.tsx`), place picked on the map |
-| Fix dates or places of many photos | `apps/photos/src/components/FixCreationTime.tsx`, selection → `EditLocationDialog` | ❌ |
+| Fix dates or places of many photos | `apps/photos/src/components/FixCreationTime.tsx`, selection → `EditLocationDialog` | ✅ the selection's "Fix date and place": one time for all or each shifted, one place for all or none (`viewer/FixDetailsDialog.tsx`, `batchMedia.ts`) |
 | Image editor: crop, rotate, flip, adjustments, saved as a copy | `new/photos/components/ImageEditorOverlay.tsx` | ❌ |
 | Slideshow | Cast only on web; mobile `ui/viewer/album_slideshow` | ✅ the viewer's play button or Space: the next photo every 5 s, stopping at the last or on a key |
 

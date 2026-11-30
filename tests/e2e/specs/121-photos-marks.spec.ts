@@ -131,3 +131,32 @@ test('search finds photos by their words', async ({ browser }) => {
   await expect.poll(() => new URL(page.url()).pathname).toBe('/')
   await context.close()
 })
+
+// Fixing the date of many photos at once (Ente's "Fix time"): selected, one
+// time set for all, sealed in each record; search then finds them by it.
+test('many photos get one date at once', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('pfix', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  const names = ['a.png', 'b.png']
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles(names.map((name) => ({ name, mimeType: 'image/png', buffer: PNG })))
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+
+  for (const name of names) await page.getByRole('checkbox', { name: `Select ${name}` }).click()
+  await page.getByRole('button', { name: 'More actions', exact: true }).click()
+  await page.getByTestId('selection-fix').click()
+  const dialog = page.getByTestId('fix-details')
+  await dialog.getByTestId('fix-date-set').check()
+  await dialog.getByTestId('fix-when').fill('2019-03-04T10:00')
+  await dialog.getByTestId('fix-apply').click()
+  await expect(page.getByText('2 photos changed.')).toBeVisible({ timeout: 60_000 })
+
+  await page.getByTestId('photos-search').fill('2019 march')
+  for (const name of names) await expect(page.getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')},`) })).toBeVisible({ timeout: 60_000 })
+  await context.close()
+})
