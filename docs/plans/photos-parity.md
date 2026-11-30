@@ -52,7 +52,7 @@ no table. Both are cheapest before the wipe.
 |---|---|---|
 | Drop anywhere, upload files | `gallery/components/FullScreenDropZone.tsx`, `apps/photos/src/components/Upload.tsx` | ✅ files and drops; non-media left out with a note |
 | Upload a folder, folder → album mapping | `CollectionMappingChoice.tsx` | 🟡 a folder can be uploaded in Drive and added to the library in Settings; no folder upload in Photos, no "one album per folder" |
-| Upload straight into an album | `CollectionSelector.tsx` | ❌ upload goes to the upload folder; add to an album after |
+| Upload straight into an album | `CollectionSelector.tsx` | ✅ the album's Upload: into the upload folder, then into the album once the library lists them; ones already in the library go in too (`albums/AlbumPage.tsx`) |
 | Skip duplicates on upload | `gallery/services/upload/upload-service.ts` (`areFilesSame`) | ✅ name + SHA-256 against the library (`upload/useUploadPhotos.ts`); Ente adds the existing file to the target album instead |
 | Live photos (still + video pair) | `media/live-photo.ts` | ✅ paired on upload (`liveOf`), played in the viewer |
 | HEIC, RAW, video thumbnails | `media/formats.ts`, `heic-convert.ts`, `gallery/services/ffmpeg/` | ✅ HEIC (libheif), RAW previews, video frames (`files/src/mediaPreview`, `files/src/media/raw.ts`) |

@@ -160,3 +160,26 @@ test('many photos get one date at once', async ({ browser }) => {
   for (const name of names) await expect(page.getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')},`) })).toBeVisible({ timeout: 60_000 })
   await context.close()
 })
+
+// Upload into an album (Ente's): into the library first, then into the
+// album once the library lists them.
+test('photos uploaded from an album land in it', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('palbumup', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos', '/albums'))
+  await page.getByRole('button', { name: 'New album' }).click({ timeout: 120_000 })
+  await page.getByRole('dialog').getByRole('textbox').fill('Trip')
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('link', { name: /Trip/ }).first().click({ timeout: 60_000 })
+  await expect(page.getByTestId('album-upload')).toBeEnabled({ timeout: 60_000 })
+
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByTestId('album-upload').click()])
+  await chooser.setFiles(['trip-1.png', 'trip-2.png'].map((name) => ({ name, mimeType: 'image/png', buffer: PNG })))
+  await expect(page.getByText('2 photos added to Trip.')).toBeVisible({ timeout: 120_000 })
+  for (const name of ['trip-1.png', 'trip-2.png']) {
+    await expect(page.getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')},`) })).toBeVisible({ timeout: 60_000 })
+  }
+  await context.close()
+})

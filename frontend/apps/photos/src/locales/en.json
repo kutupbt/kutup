@@ -295,7 +295,10 @@
     "goneShort": "No longer shared",
     "loadFailedTitle": "The album could not be loaded",
     "loadFailed": "Its photos could not be read. Try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "upload": "Upload",
+    "uploadedInto_one": "{{count}} photo added to {{name}}.",
+    "uploadedInto_other": "{{count}} photos added to {{name}}."
   },
   "share": {
     "title": "Share {{name}}",

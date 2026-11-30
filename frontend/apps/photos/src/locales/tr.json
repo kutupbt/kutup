@@ -295,7 +295,10 @@
     "goneShort": "Artık paylaşılmıyor",
     "loadFailedTitle": "Albüm yüklenemedi",
     "loadFailed": "Fotoğrafları okunamadı. Yeniden deneyin.",
-    "retry": "Yeniden dene"
+    "retry": "Yeniden dene",
+    "upload": "Yükle",
+    "uploadedInto_one": "{{count}} fotoğraf {{name}} albümüne eklendi.",
+    "uploadedInto_other": "{{count}} fotoğraf {{name}} albümüne eklendi."
   },
   "share": {
     "title": "{{name}} albümünü paylaş",

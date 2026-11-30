@@ -156,7 +156,7 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
   )
 
   return useCallback(
-    async (files: File[]) => {
+    async (files: File[], onUploaded?: (ids: string[]) => void) => {
       const media = files.filter((f) => mediaKindOf(f.name, f.type))
       const left = files.length - media.length
       if (left > 0) toast.info(t('upload.notMedia', { count: left }))
@@ -175,12 +175,50 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
       for (const still of pairs.values()) outcomes.set(still, new StillOutcome())
       const ordered = [...media].sort((a, b) => Number(stillOf.has(a)) - Number(stillOf.has(b)))
       const folderName = folder.name ?? ''
+      // Each file's id as its upload last reported it (a retry overwrites a
+      // failure), and which files' jobs are over; when all are, their ids
+      // go to `onUploaded`, those that failed left out.
+      const ids = new Map<File, string | null>()
+      const over = new Set<File>()
+      const finished = (file: File) => {
+        over.add(file)
+        if (onUploaded && over.size === ordered.length) onUploaded([...ids.values()].filter((id): id is string => id !== null))
+      }
       uploads.add(
         ordered.map((file) => {
           const own = outcomes.get(file)
           const pairedStill = stillOf.get(file)
           const still = pairedStill ? outcomes.get(pairedStill) : undefined
-          const done = (value: Still | null) => own?.settle(value)
+          const done = (value: Still | null) => {
+            own?.settle(value)
+            ids.set(file, value?.id ?? null)
+          }
+          const attempt = async (
+            signal: AbortSignal,
+            progress: (sent: number, total: number) => void,
+            waiting: (waiting: boolean) => void,
+          ): Promise<'skipped' | undefined> => {
+            try {
+              return await uploadOne(folder, file, signal, progress, still, done, waiting)
+            } catch (error) {
+              // Its owner re-keyed it meanwhile: once more, under the new key.
+              if (!isFolderKeyChanged(error)) {
+                done(null)
+                throw error
+              }
+              await queryClient.invalidateQueries({ queryKey: foldersKey })
+              const fresh = cachedFolderIndex(queryClient)?.byId.get(folder.id)
+              if (!fresh?.key) {
+                done(null)
+                throw error
+              }
+              folder = fresh
+              return uploadOne(fresh, file, signal, progress, still, done, waiting).catch((again: unknown) => {
+                done(null)
+                throw again
+              })
+            }
+          }
           return {
             name: file.name,
             folderName,
@@ -191,24 +229,9 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
               waiting: (waiting: boolean) => void,
             ) => {
               try {
-                return await uploadOne(folder, file, signal, progress, still, done, waiting)
-              } catch (error) {
-                // Its owner re-keyed it meanwhile: once more, under the new key.
-                if (!isFolderKeyChanged(error)) {
-                  done(null)
-                  throw error
-                }
-                await queryClient.invalidateQueries({ queryKey: foldersKey })
-                const fresh = cachedFolderIndex(queryClient)?.byId.get(folder.id)
-                if (!fresh?.key) {
-                  done(null)
-                  throw error
-                }
-                folder = fresh
-                return uploadOne(fresh, file, signal, progress, still, done, waiting).catch((again: unknown) => {
-                  done(null)
-                  throw again
-                })
+                return await attempt(signal, progress, waiting)
+              } finally {
+                finished(file)
               }
             },
           }
