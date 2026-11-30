@@ -138,7 +138,10 @@
     "unverifiedShort": "Not verified",
     "unreadable_one": "{{count}} item couldn't be opened and isn't shown.",
     "unreadable_other": "{{count}} items couldn't be opened and aren't shown.",
-    "loadFailed": "Events couldn't be loaded."
+    "loadFailed": "Events couldn't be loaded.",
+    "startZone": "Start time zone",
+    "endZone": "End time zone",
+    "zonesApart": "Different end time zone"
   },
   "view": {
     "weekNumber": "Week {{week}}",

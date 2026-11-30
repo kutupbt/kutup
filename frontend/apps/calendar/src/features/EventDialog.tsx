@@ -82,6 +82,8 @@ export function EventDialog() {
   const [participants, setParticipants] = useState<Attendee[]>([])
   // Each step from no guests to some: a Kutup meeting may come with it (Proton's auto-add).
   const [firstGuest, setFirstGuest] = useState(0)
+  // The end's zone shown apart (Proton's "Show time zones"): when it differs, or asked for.
+  const [zonesApart, setZonesApart] = useState(false)
   const [unsent, setUnsent] = useState<{ failures: SendFailure[]; messages: InvitationMessage[] } | null>(null)
   const pinned = usePinnedKeys()
   const limits = useQuery({ queryKey: ['calendar', 'invitation-limits'], queryFn: invitationLimits, staleTime: Infinity })
@@ -123,6 +125,7 @@ export function EventDialog() {
     setDraft({ ...base, reminders: remindersOf(calendar, own, base.allDay), frequency: repeats ? null : onceModel(base.startDate) })
     // A duplicate invites no one (Proton's duplicate drops the participants).
     setParticipants(target.kind === 'edit' ? (target.event.attendees ?? []) : [])
+    setZonesApart(base.tzid !== base.endTzid)
     setUnsent(null)
     setPending(null)
     plan.current = null
@@ -236,6 +239,8 @@ export function EventDialog() {
     setDraft((d) => {
       if (!d) return d
       const next = { ...d, ...change }
+      // One zone for both ends until they are set apart (Proton's).
+      if (change.tzid !== undefined && change.endTzid === undefined && !zonesApart) next.endTzid = change.tzid
       // Another calendar's defaults, until the person sets the event's own.
       if (change.calendarId !== undefined && !d.reminders.custom) next.reminders = remindersOf(writable.find((c) => c.id === change.calendarId), null, next.allDay)
       // The repeat follows the start (Proton's `getFrequencyModelChange`).
@@ -244,7 +249,14 @@ export function EventDialog() {
     })
   const shownReminders = draft ? (draft.allDay ? draft.reminders.allDay : draft.reminders.timed) : []
   const repeated = hasRepeats(shownReminders)
-  const valid = draft !== null && draft.calendarId !== '' && endsAfterStart(draft) && !repeated && draft.frequency !== null && !invitedCopy
+  // The end after the start: as instants when it is in another zone.
+  const ordered = useQuery({
+    queryKey: ['calendar', 'draft-order', draft?.allDay, draft?.startDate, draft?.startTime, draft?.tzid, draft?.endDate, draft?.endTime, draft?.endTzid],
+    enabled: draft !== null,
+    queryFn: () => endsAfterStart(draft!),
+    placeholderData: (previous) => previous,
+  })
+  const valid = draft !== null && draft.calendarId !== '' && ordered.data === true && !repeated && draft.frequency !== null && !invitedCopy
   const resend = useCalendarMutation(async () => {
     if (!account.data || !unsent) return
     const failures = await sendMessages(account.data, pinned ?? (() => undefined), retryMessages(unsent.messages, unsent.failures))
@@ -350,14 +362,21 @@ export function EventDialog() {
                   <Input id="event-end-time" type="time" value={draft.endTime} onChange={(e) => e.target.value && set({ endTime: e.target.value })} data-testid="event-end-time" />
                 </div>
               </div>
-              {!endsAfterStart(draft) ? (
+              {ordered.data === false ? (
                 <p className="text-xs text-destructive" role="alert">
                   {t('events.endBeforeStart')}
                 </p>
               ) : null}
               {!draft.allDay ? (
                 <div className="space-y-1.5">
-                  <Label htmlFor="event-zone">{t('events.timeZone')}</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="event-zone">{zonesApart ? t('events.startZone') : t('events.timeZone')}</Label>
+                    {!zonesApart ? (
+                      <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => setZonesApart(true)} data-testid="event-zones-apart">
+                        {t('events.zonesApart')}
+                      </Button>
+                    ) : null}
+                  </div>
                   <Choice
                     id="event-zone"
                     value={draft.tzid}
@@ -365,6 +384,18 @@ export function EventDialog() {
                     onChange={(tzid) => set({ tzid })}
                     testId="event-zone"
                   />
+                  {zonesApart ? (
+                    <>
+                      <Label htmlFor="event-end-zone">{t('events.endZone')}</Label>
+                      <Choice
+                        id="event-end-zone"
+                        value={draft.endTzid}
+                        options={zoneOptions(zones.data, draft.endTzid)}
+                        onChange={(endTzid) => set({ endTzid })}
+                        testId="event-end-zone"
+                      />
+                    </>
+                  ) : null}
                 </div>
               ) : null}
               <div className="space-y-1.5">

@@ -31,10 +31,10 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 |---|---|---|---|
 | Views and navigation | 13 | 0 | 1 |
 | Creating and moving on the grid | 10 | 0 | 0 |
-| The event editor | 8 | 1 | 1 |
+| The event editor | 9 | 0 | 1 |
 | Recurrence | 5 | 0 | 0 |
 | Reminders and notifications | 6 | 0 | 0 |
-| Time zones | 4 | 1 | 0 |
+| Time zones | 5 | 0 | 0 |
 | Calendars | 8 | 1 | 0 |
 | Settings | 5 | 0 | 1 |
 | Sharing: members and links | 11 | 0 | 2 |
@@ -45,7 +45,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Search and shortcuts | 2 | 0 | 1 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 3 | 1 | 1 |
-| **All** | **92** | **4** | **10** |
+| **All** | **94** | **2** | **10** |
 
 ## Views and navigation
 
@@ -91,7 +91,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Delete, with a confirmation | `confirmationModals/DeleteConfirmModal.tsx` | ✅ | |
 | Edited on another device first: told, not overwritten | (sync errors) | ✅ | `events.changedElsewhere`, revision checks |
 | Signature check | `getEventInformation.ts` (verification status) | ✅ | "Not verified" on an event whose signature fails |
-| Start and end time zones apart | `rows/DateTimeRow.tsx` "Show time zones" | 🟡 | one zone for both start and end |
+| Start and end time zones apart | `rows/DateTimeRow.tsx` "Show time zones" | ✅ | "Different end time zone" in the editor (shown when they differ): the end written in its own zone, the order checked as instants (`features/eventDraft.ts`) |
 | Repeat | `inputs/FrequencyInput.tsx`, `CustomFrequencyModal.tsx`, `rows/RepeatEveryRow.tsx`, `RepeatOnRow.tsx`, `EndsRow.tsx` | ✅ | `recurrence/RepeatField.tsx`: Proton's choices and custom (every N, weekdays, monthly by day or nth weekday, ends after or on) |
 | Participants | `rows/RowParticipants.tsx`, `inputs/ParticipantsInput.tsx` | ✅ | E4c: `features/invitations/ParticipantsRow.tsx` |
 | Colour per event | `inputs/EventColorSelect.tsx` "Custom event colors" | ❌ | events take their calendar's colour; not planned |
@@ -126,7 +126,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Primary zone | `pcc/settings/PrimaryTimezoneSection.tsx` | ✅ | the account's (`PUT /api/v1/calendar/settings`): every device shows it, reminders fire in it |
 | Auto-detect the zone, offer to update on a change | `pcc/settings/AutoDetectPrimaryTimezoneSection.tsx`, `cal/containers/settings/AskUpdateTimezoneModal.tsx` | ✅ | `features/reminders/ZonePrompt.tsx`: "Time zone changed — Update", once per new zone; `askZone` turns it off |
 | Secondary zone column | `pcc/settings/SecondaryTimezoneSection.tsx`, `ShowSecondaryTimezoneToggle.tsx` | ✅ | account settings (`secondaryZone`, `showSecondaryZone`), its hours left of the view's in the day and week views (`features/secondaryZone.ts`) |
-| Per-event zones (start and end apart) | `rows/DateTimeRow.tsx` | 🟡 | one zone per event (the editor row above) |
+| Per-event zones (start and end apart) | `rows/DateTimeRow.tsx` | ✅ | "Different end time zone" in the editor (shown when they differ): the end written in its own zone, the order checked as instants (`features/eventDraft.ts`) |
 
 ## Calendars
 
