@@ -27,7 +27,9 @@
     "navigationDescription": "Bu uygulamanın bölümleri",
     "openNavigation": "Gezinmeyi aç",
     "signOut": "Oturumu kapat",
-    "switchApp": "Uygulama değiştir"
+    "switchApp": "Uygulama değiştir",
+    "collapseSidebar": "Kenar çubuğunu daralt",
+    "expandSidebar": "Kenar çubuğunu genişlet"
   },
   "apps": {
     "account": "Hesap",

@@ -27,7 +27,9 @@
     "navigationDescription": "Sections of this app",
     "openNavigation": "Open navigation",
     "signOut": "Sign out",
-    "switchApp": "Switch app"
+    "switchApp": "Switch app",
+    "collapseSidebar": "Collapse the sidebar",
+    "expandSidebar": "Expand the sidebar"
   },
   "apps": {
     "account": "Account",

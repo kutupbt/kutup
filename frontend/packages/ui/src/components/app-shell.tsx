@@ -1,10 +1,10 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { Menu, RotateCw, X } from 'lucide-react'
+import { Menu, PanelLeftClose, PanelLeftOpen, RotateCw, X } from 'lucide-react'
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '../lib/cn'
-import { BrandLockup } from './brand'
+import { BrandLockup, KutupLogo } from './brand'
 import { Button } from './button'
 import { Spine } from './spine'
 import { useSidebarRefresh, type SidebarRefresh } from '../lib/sidebarRefresh'
@@ -37,7 +37,22 @@ export interface AppShellProps {
   flush?: boolean
   /** Shown above the content, under the header: the account's state (HeadStateBanner). */
   banner?: ReactNode
+  /**
+   * The sidebar folds to a rail on wide screens (Proton's collapsed
+   * sidebar): the logo, `railAction` (the primary action as an icon) and a
+   * button to open it again. Remembered in this browser under `storageKey`.
+   */
+  collapsible?: { storageKey: string; railAction?: ReactNode }
   children: ReactNode
+}
+
+function readCollapsed(key: string | undefined): boolean {
+  if (!key) return false
+  try {
+    return localStorage.getItem(key) === '1'
+  } catch {
+    return false
+  }
 }
 
 function SidebarContent({
@@ -45,12 +60,18 @@ function SidebarContent({
   primaryAction,
   nav,
   sidebarFooter,
-}: Pick<AppShellProps, 'appName' | 'primaryAction' | 'nav' | 'sidebarFooter'>) {
+  onCollapse,
+}: Pick<AppShellProps, 'appName' | 'primaryAction' | 'nav' | 'sidebarFooter'> & { onCollapse?: () => void }) {
   const { t } = useTranslation()
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-14 shrink-0 items-center px-4">
         <BrandLockup app={appName} />
+        {onCollapse ? (
+          <Button variant="chrome" size="icon" className="ml-auto" aria-label={t('shell.collapseSidebar')} onClick={onCollapse} data-testid="shell-collapse">
+            <PanelLeftClose />
+          </Button>
+        ) : null}
       </div>
       {primaryAction ? <div className="px-3 pb-3 pt-1">{primaryAction}</div> : null}
       <nav aria-label={t('shell.navigation')} className="min-h-0 flex-1 overflow-y-auto px-2 py-1">
@@ -67,6 +88,16 @@ export function AppShell(props: AppShellProps) {
   const { t } = useTranslation()
   const [sheetOpen, setSheetOpen] = useState(false)
   const location = useLocation()
+  const storageKey = props.collapsible?.storageKey
+  const [collapsed, setCollapsedState] = useState(() => readCollapsed(storageKey))
+  const setCollapsed = (next: boolean) => {
+    setCollapsedState(next)
+    try {
+      if (storageKey) localStorage.setItem(storageKey, next ? '1' : '0')
+    } catch {
+      // Not kept (private window): it holds for this page.
+    }
+  }
 
   useEffect(() => {
     setSheetOpen(false)
@@ -74,9 +105,22 @@ export function AppShell(props: AppShellProps) {
 
   return (
     <div className="flex min-h-svh bg-background">
-      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 border-r border-chrome-border bg-chrome text-chrome-foreground md:block print:hidden">
-        <SidebarContent {...props} />
-      </aside>
+      {collapsed ? (
+        <aside
+          className="sticky top-0 hidden h-svh w-14 shrink-0 flex-col items-center gap-3 border-r border-chrome-border bg-chrome py-3 text-chrome-foreground md:flex print:hidden"
+          data-testid="shell-rail"
+        >
+          <KutupLogo size={24} />
+          {props.collapsible?.railAction}
+          <Button variant="chrome" size="icon" className="mt-auto" aria-label={t('shell.expandSidebar')} onClick={() => setCollapsed(false)} data-testid="shell-expand">
+            <PanelLeftOpen />
+          </Button>
+        </aside>
+      ) : (
+        <aside className="sticky top-0 hidden h-svh w-64 shrink-0 border-r border-chrome-border bg-chrome text-chrome-foreground md:block print:hidden">
+          <SidebarContent {...props} onCollapse={props.collapsible ? () => setCollapsed(true) : undefined} />
+        </aside>
+      )}
 
       <DialogPrimitive.Root open={sheetOpen} onOpenChange={setSheetOpen}>
         <DialogPrimitive.Portal>

@@ -174,6 +174,21 @@ export function CalendarShell() {
         />
       }
       flush
+      // Proton's collapsed sidebar: a rail with "New event" as an icon.
+      collapsible={{
+        storageKey: 'kutup.calendar.sidebarCollapsed',
+        railAction: (
+          <Button
+            size="icon"
+            aria-label={t('events.new')}
+            disabled={!today || !calendars.data?.calendars.length}
+            onClick={() => today && openEditor({ kind: 'new', date: today })}
+            data-testid="event-new-rail"
+          >
+            <Plus />
+          </Button>
+        ),
+      }}
       primaryAction={
         <Button
           className="w-full"

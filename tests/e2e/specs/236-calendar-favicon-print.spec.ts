@@ -42,3 +42,33 @@ test("the tab's icon shows today, and a printed week is whole and headed", async
   await expect(head).toBeHidden()
   await context.close()
 })
+
+// Proton's collapsed sidebar: a rail with the logo, "New event" as an icon
+// and a button to open it again, remembered in this browser.
+test('the sidebar folds to a rail and stays folded after a reload', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1400, height: 900 } })
+  await context.addInitScript(() => {
+    localStorage.setItem('kutup.calendar.notificationBannerDismissed', '1')
+  })
+  await registerAccount(context, newAccount('calrail', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('calendar', '/?view=week&date=2026-12-03'))
+  await expect(page.getByTestId('calendar-list-item').first()).toBeVisible({ timeout: 120_000 })
+
+  await page.getByTestId('shell-collapse').click()
+  await expect(page.getByTestId('shell-rail')).toBeVisible()
+  await expect(page.getByTestId('calendar-list-item')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByTestId('shell-rail')).toBeVisible({ timeout: 60_000 })
+
+  // "New event" from the rail.
+  await page.getByTestId('event-new-rail').click()
+  await expect(page.getByRole('dialog', { name: 'New event' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByTestId('shell-expand').click()
+  await expect(page.getByTestId('calendar-list-item').first()).toBeVisible()
+  await expect(page.getByTestId('shell-rail')).toHaveCount(0)
+  await context.close()
+})
