@@ -388,5 +388,27 @@
     "saved_other": "{{count}} photos changed.",
     "someFailed_one": "{{count}} photo couldn't be changed.",
     "someFailed_other": "{{count}} photos couldn't be changed."
+  },
+  "duplicates": {
+    "title": "Duplicates",
+    "description": "Copies with the same content. One of each is kept (one with a caption or an edited date first); the others go to the trash, and the kept one joins every album of yours they were in.",
+    "settingsHint": "Find copies of the same photo already in your library.",
+    "open": "Find duplicates",
+    "noneTitle": "No duplicates",
+    "none": "No photo of yours is here twice.",
+    "remove_one": "Remove {{count}} copy ({{size}})",
+    "remove_other": "Remove {{count}} copies ({{size}})",
+    "choose": "Remove the copies of {{name}}",
+    "keep": "Keep",
+    "goes_one": "Remove {{count}}:",
+    "goes_other": "Remove {{count}}:",
+    "confirmTitle_one": "Move {{count}} copy to the trash?",
+    "confirmTitle_other": "Move {{count}} copies to the trash?",
+    "confirm": "They stay in the trash for its usual time and can be restored from there.",
+    "confirmSubmit": "Move to trash",
+    "removed_one": "{{count}} copy moved to the trash.",
+    "removed_other": "{{count}} copies moved to the trash.",
+    "someFailed_one": "{{count}} group couldn't be cleaned up.",
+    "someFailed_other": "{{count}} groups couldn't be cleaned up."
   }
 }

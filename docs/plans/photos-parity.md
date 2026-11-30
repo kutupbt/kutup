@@ -41,7 +41,7 @@ no table. Both are cheapest before the wipe.
 | Archive | `Sidebar.tsx` shortcut | ✅ Archive page; archived photos leave the timeline and Places |
 | Hidden, behind re-authentication | `Sidebar.tsx`; hidden view asks to re-authenticate | 🟡 Hidden page; no lock on it (photos.md open question: "not in these slices") |
 | Type filters (videos, live photos, screenshots, RAW, selfies, panoramas…) | Ente: fileType search; Proton `PhotosWithAlbums/components/Tags.tsx` (`PhotoTag`) | ❌ no filter; the media record has no tag field (**format**: a `tags` list in `MediaMetadataV1`, set on upload like Proton's) |
-| Duplicates finder | `apps/photos/src/pages/duplicates.tsx`, `services/dedup.ts` | ❌ upload skips exact duplicates (below), nothing finds those already there |
+| Duplicates finder | `apps/photos/src/pages/duplicates.tsx`, `services/dedup.ts` | ✅ Settings → Find duplicates: same content (sealed SHA-256) and size, your own; one kept (a caption, else an edited date, else the oldest), the others to the trash, the kept one put in your albums they were in first (`duplicates/`) |
 | Large files, "free up space" | `apps/photos/src/pages/large-files.tsx` | ❌ (Account's storage page shows usage by app) |
 | Memories, "on this day" | mobile only (`mobile/apps/photos/lib/services/smart_memories_service.dart`) | ❌ |
 | Empty state with upload | `components/gallery/GalleryEmptyState.tsx` | ✅ upload, drop, "Choose folders" |

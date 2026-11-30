@@ -388,5 +388,27 @@
     "saved_other": "{{count}} fotoğraf değiştirildi.",
     "someFailed_one": "{{count}} fotoğraf değiştirilemedi.",
     "someFailed_other": "{{count}} fotoğraf değiştirilemedi."
+  },
+  "duplicates": {
+    "title": "Kopyalar",
+    "description": "İçeriği aynı olan kopyalar. Her birinden biri kalır (önce açıklaması ya da düzenlenmiş tarihi olan); diğerleri çöpe gider ve kalan, onların bulunduğu albümlerinize eklenir.",
+    "settingsHint": "Kitaplığınızda zaten olan aynı fotoğrafın kopyalarını bulun.",
+    "open": "Kopyaları bul",
+    "noneTitle": "Kopya yok",
+    "none": "Fotoğraflarınızdan hiçbiri burada iki kez yok.",
+    "remove_one": "{{count}} kopyayı kaldır ({{size}})",
+    "remove_other": "{{count}} kopyayı kaldır ({{size}})",
+    "choose": "{{name}} kopyalarını kaldır",
+    "keep": "Kalan",
+    "goes_one": "Kaldırılacak {{count}}:",
+    "goes_other": "Kaldırılacak {{count}}:",
+    "confirmTitle_one": "{{count}} kopya çöpe taşınsın mı?",
+    "confirmTitle_other": "{{count}} kopya çöpe taşınsın mı?",
+    "confirm": "Çöpte her zamanki süre kalırlar ve oradan geri alınabilirler.",
+    "confirmSubmit": "Çöpe taşı",
+    "removed_one": "{{count}} kopya çöpe taşındı.",
+    "removed_other": "{{count}} kopya çöpe taşındı.",
+    "someFailed_one": "{{count}} grup temizlenemedi.",
+    "someFailed_other": "{{count}} grup temizlenemedi."
   }
 }
