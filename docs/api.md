@@ -3274,7 +3274,7 @@ fireAt }] }`: the open app fires its own notifications from these.
 The account's calendar settings (Proton's calendar user settings;
 docs/plans/calendar.md, E2 §7), the same on every device:
 `{ zone, weekStart, hour12, weekNumbers, defaultView, defaultCalendarId,
-askZone, autoMeeting }`.
+askZone, autoMeeting, secondaryZone, showSecondaryZone }`.
 
 - `zone`: the IANA zone the account's calendars show in, where all-day
   reminders fire (`null`: UTC). `400 unknownZone` for a zone the bundled
@@ -3292,6 +3292,9 @@ askZone, autoMeeting }`.
 - `autoMeeting` (`notify`): a Kutup meeting added to an event with its
   first guest (Proton's auto-add): `notify` adds it and says so once (the
   client then sets `on`), `on` adds it quietly, `off` never.
+- `secondaryZone` (`null`), `showSecondaryZone` (false): a second zone's
+  hours beside the day and week views (Proton's); the zone is kept while
+  hidden. `400 unknownZone` as for `zone`.
 
 `PUT` changes only the fields sent; `null` clears one that may be empty. A
 value out of range is `400`.

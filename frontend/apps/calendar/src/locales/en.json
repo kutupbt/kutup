@@ -177,7 +177,9 @@
     "askZone": "Ask to update my time zone",
     "askZoneHint": "When this device's time zone changes, offer to use it for your calendars.",
     "account": "These settings follow your account; a time zone chosen here is also this device's.",
-    "saveFailed": "The setting couldn't be saved. Try again."
+    "saveFailed": "The setting couldn't be saved. Try again.",
+    "secondaryZone": "Show a second time zone",
+    "secondaryZoneHint": "Its hours appear beside yours in the day and week views."
   },
   "grid": {
     "slot": "{{day}}, {{time}}",

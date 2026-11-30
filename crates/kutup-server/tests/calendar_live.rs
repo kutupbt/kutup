@@ -1816,7 +1816,7 @@ fn calendar_settings_follow_the_account() {
         get(),
         json!({ "zone": null, "weekStart": null, "hour12": null, "weekNumbers": false,
                 "defaultView": null, "defaultCalendarId": null, "askZone": true,
-                "autoMeeting": "notify" })
+                "autoMeeting": "notify", "secondaryZone": null, "showSecondaryZone": false })
     );
     let r = put(json!({ "zone": "Europe/Istanbul", "weekStart": 1, "hour12": false }));
     assert_eq!(r.status(), StatusCode::OK);
@@ -1850,7 +1850,22 @@ fn calendar_settings_follow_the_account() {
         assert_eq!(put(json!({ "autoMeeting": auto })).status(), StatusCode::OK);
         assert_eq!(get()["autoMeeting"], auto);
     }
+    // A second zone beside the hours, kept while hidden.
+    let r = put(json!({ "secondaryZone": "Asia/Tokyo", "showSecondaryZone": true }));
+    assert_eq!(r.status(), StatusCode::OK);
+    assert_eq!(
+        put(json!({ "showSecondaryZone": false })).status(),
+        StatusCode::OK
+    );
+    assert_eq!(
+        (
+            get()["secondaryZone"].clone(),
+            get()["showSecondaryZone"].clone()
+        ),
+        (json!("Asia/Tokyo"), json!(false))
+    );
     for bad in [
+        json!({ "secondaryZone": "Mars/Olympus" }),
         json!({ "weekStart": 7 }),
         json!({ "defaultView": "year" }),
         json!({ "zone": "Mars/Olympus" }),

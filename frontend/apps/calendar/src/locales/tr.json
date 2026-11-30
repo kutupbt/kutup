@@ -177,7 +177,9 @@
     "askZone": "Saat dilimimi güncellemeyi sor",
     "askZoneHint": "Bu cihazın saat dilimi değiştiğinde, takvimleriniz için onu kullanmayı öner.",
     "account": "Bu ayarlar hesabınızla gelir; burada seçilen saat dilimi bu cihazın da saat dilimidir.",
-    "saveFailed": "Ayar kaydedilemedi. Yeniden deneyin."
+    "saveFailed": "Ayar kaydedilemedi. Yeniden deneyin.",
+    "secondaryZone": "İkinci bir saat dilimi göster",
+    "secondaryZoneHint": "Saatleri gün ve hafta görünümlerinde sizinkilerin yanında görünür."
   },
   "grid": {
     "slot": "{{day}}, {{time}}",

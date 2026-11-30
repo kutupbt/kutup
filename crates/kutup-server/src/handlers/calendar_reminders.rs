@@ -149,6 +149,9 @@ pub struct CalendarSettings {
     /// A Kutup meeting added with an event's first guest (Proton's
     /// AutoAddConferenceLink): `notify` (and say so once), `on` or `off`.
     pub auto_meeting: String,
+    /// A second zone beside the hours (Proton's), kept while hidden.
+    pub secondary_zone: Option<String>,
+    pub show_secondary_zone: bool,
 }
 
 /// A change to the settings: a field left out stays as it is; `null`
@@ -177,6 +180,11 @@ pub struct CalendarSettingsChange {
     pub ask_zone: Option<bool>,
     #[serde(default)]
     pub auto_meeting: Option<String>,
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>)]
+    pub secondary_zone: Option<Option<String>>,
+    #[serde(default)]
+    pub show_secondary_zone: Option<bool>,
 }
 
 type SettingsRow = (
@@ -188,6 +196,8 @@ type SettingsRow = (
     Option<Uuid>,
     bool,
     String,
+    Option<String>,
+    bool,
 );
 
 async fn load_settings<'e, E: sqlx::PgExecutor<'e>>(
@@ -196,7 +206,7 @@ async fn load_settings<'e, E: sqlx::PgExecutor<'e>>(
 ) -> AppResult<CalendarSettings> {
     let row: Option<SettingsRow> = sqlx::query_as(
         "SELECT zone, week_start, hour12, week_numbers, default_view, default_calendar_id, ask_zone,
-                auto_meeting
+                auto_meeting, secondary_zone, show_secondary
            FROM calendar_account_settings WHERE account_id = $1",
     )
     .bind(user_id)
@@ -211,6 +221,8 @@ async fn load_settings<'e, E: sqlx::PgExecutor<'e>>(
         default_calendar_id,
         ask_zone,
         auto_meeting,
+        secondary_zone,
+        show_secondary_zone,
     ) = row.unwrap_or((
         None,
         None,
@@ -220,6 +232,8 @@ async fn load_settings<'e, E: sqlx::PgExecutor<'e>>(
         None,
         true,
         "notify".to_owned(),
+        None,
+        false,
     ));
     Ok(CalendarSettings {
         zone,
@@ -230,6 +244,8 @@ async fn load_settings<'e, E: sqlx::PgExecutor<'e>>(
         default_calendar_id,
         ask_zone,
         auto_meeting,
+        secondary_zone,
+        show_secondary_zone,
     })
 }
 
@@ -271,7 +287,11 @@ pub async fn put_settings(
 ) -> AppResult<Json<CalendarSettings>> {
     let user_id = trusted_uuid(&user.account_id)?;
     crate::handlers::calendar::limited(user_id)?;
-    if let Some(Some(zone)) = &input.zone {
+    for zone in [&input.zone, &input.secondary_zone]
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
         // The bundled time zone database knows it.
         if kutup_crypto::calendar_event::utc_to_local("2026-01-01T00:00:00Z", zone).is_err() {
             return Err(coded(
@@ -327,16 +347,21 @@ pub async fn put_settings(
             .unwrap_or(current.default_calendar_id),
         ask_zone: input.ask_zone.unwrap_or(current.ask_zone),
         auto_meeting: input.auto_meeting.unwrap_or(current.auto_meeting),
+        secondary_zone: input.secondary_zone.unwrap_or(current.secondary_zone),
+        show_secondary_zone: input
+            .show_secondary_zone
+            .unwrap_or(current.show_secondary_zone),
     };
     sqlx::query(
         "INSERT INTO calendar_account_settings (account_id, zone, week_start, hour12, week_numbers,
-             default_view, default_calendar_id, ask_zone, auto_meeting)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+             default_view, default_calendar_id, ask_zone, auto_meeting, secondary_zone, show_secondary)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          ON CONFLICT (account_id) DO UPDATE SET zone = EXCLUDED.zone,
              week_start = EXCLUDED.week_start, hour12 = EXCLUDED.hour12,
              week_numbers = EXCLUDED.week_numbers, default_view = EXCLUDED.default_view,
              default_calendar_id = EXCLUDED.default_calendar_id, ask_zone = EXCLUDED.ask_zone,
-             auto_meeting = EXCLUDED.auto_meeting, updated_at = now()",
+             auto_meeting = EXCLUDED.auto_meeting, secondary_zone = EXCLUDED.secondary_zone,
+             show_secondary = EXCLUDED.show_secondary, updated_at = now()",
     )
     .bind(user_id)
     .bind(&next.zone)
@@ -347,6 +372,8 @@ pub async fn put_settings(
     .bind(next.default_calendar_id)
     .bind(next.ask_zone)
     .bind(&next.auto_meeting)
+    .bind(&next.secondary_zone)
+    .bind(next.show_secondary_zone)
     .execute(&mut *tx)
     .await?;
     // The caller's all-day alarms fire in the new zone: the job recomputes
