@@ -115,8 +115,12 @@ export class CalendarSearch {
 
   private publish() {
     const indexed = Object.values(this.state.calendars).reduce((sum, calendar) => sum + Object.keys(calendar.held).length, 0)
-    const building = this.state.enabled && Object.values(this.state.calendars).some((calendar) => !calendar.done)
-    this.snapshot = { status: !this.state.enabled ? 'off' : building || this.syncing ? 'building' : 'ready', indexed, revision: this.revision }
+    // Building: a calendar's first indexing is not done (or nothing was
+    // indexed yet while a sync runs). Following changes later is quick and
+    // leaves the index ready to search, so it says so.
+    const calendars = Object.values(this.state.calendars)
+    const building = this.state.enabled && (calendars.some((calendar) => !calendar.done) || (calendars.length === 0 && this.syncing !== null))
+    this.snapshot = { status: !this.state.enabled ? 'off' : building ? 'building' : 'ready', indexed, revision: this.revision }
     for (const listener of this.listeners) listener()
   }
 
