@@ -7,6 +7,8 @@
   "exports": {
     "./source": "./src/source.ts",
     "./session": "./src/session.ts",
+    "./public": "./src/public.ts",
+    "./playback": "./src/playback.ts",
     "./context": "./src/context.ts",
     "./provider": "./src/provider.tsx",
     "./kinds": "./src/kinds.ts",

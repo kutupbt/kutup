@@ -7,9 +7,8 @@ import { toast } from 'sonner'
 import { opensInOffice } from '@kutup/drive-source/editorKind'
 import { PublicLinkPassword } from '@kutup/drive-ui/PublicLinkPassword'
 import { PublicNotice } from '@kutup/drive-ui/PublicNotice'
-import { publicDocumentUrl } from '@kutup/editors/paths'
-import { loadAppDirectory } from '@kutup/session/apps'
-import { downloadPublicFile, loadShare, publicFailure, publicRetryAfter, type PublicFile } from '@kutup/editors/public/share'
+import { usePublicSource } from '@kutup/drive-source/context'
+import type { PublicFileView, PublicSource } from '@kutup/drive-source/public'
 import { Alert } from '@kutup/ui/components/alert'
 import { KutupLogo } from '@kutup/ui/components/brand'
 import { LocaleToggle } from '@kutup/ui/components/locale-toggle'
@@ -23,28 +22,30 @@ import { Toolbar } from '../features/explorer/Toolbar'
 import { playsInPublicPlayer } from './playable'
 import { PublicPlayer } from './PublicPlayer'
 
-/** A document opens on Office (docs/architecture.md, "File editor route"), the link's key going along. */
-function documentUrl(token: string, file: PublicFile): string | null {
-  return file.name && file.fileKey && opensInOffice(file.name) ? publicDocumentUrl(token, file.row.id, window.location.hash) : null
+/** A document opens in the source's document app (Kutup: Office, the link's key going along). */
+function documentUrl(source: PublicSource, token: string, file: PublicFileView): string | null {
+  return source.documentUrl && file.name && source.readable(file) && opensInOffice(file.name) ? source.documentUrl(token, file) : null
 }
 
 /**
  * A public link: the files directly in one folder, readable without an
- * account. Decrypted here with the key from the link; the server only ever
- * served ciphertext.
+ * account. What it shows and how its files are read come from the PublicSource
+ * (Kutup decrypts with the key from the link; the server only ever served
+ * ciphertext).
  */
 export function PublicSharePage() {
   const { t, i18n } = useTranslation()
   const { token = '' } = useParams()
+  const source = usePublicSource()
   const [prefs, updatePrefs] = useExplorerPrefs()
   const [selection, setSelection] = useState<Set<string>>(new Set())
-  const [playing, setPlaying] = useState<PublicFile | null>(null)
+  const [playing, setPlaying] = useState<PublicFileView | null>(null)
   // A protected link's password, once typed; each try is a new attempt.
   const [password, setPassword] = useState<{ value: string; attempt: number } | null>(null)
   const share = useQuery({
     queryKey: ['public-share', token, password?.attempt ?? 0],
     // The app origins first: a document's address on Office comes from them.
-    queryFn: async () => (await loadAppDirectory(), loadShare(token, password?.value)),
+    queryFn: () => source.loadShare(token, password?.value),
     retry: false,
   })
   const files = useMemo(() => share.data?.files ?? [], [share.data])
@@ -59,23 +60,23 @@ export function PublicSharePage() {
   }))
   const shown = sortItems(filterItems(items, prefs.kinds), prefs.sort, i18n.language)
 
-  async function download(file: PublicFile) {
+  async function download(file: PublicFileView) {
     try {
-      await downloadPublicFile(token, file)
+      await source.download(token, file)
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) toast.error(t('drive.downloadFailed'))
     }
   }
 
   /** A document opens on Office, a video or song plays here; anything else downloads. */
-  function open(file: PublicFile) {
-    const url = documentUrl(token, file)
+  function open(file: PublicFileView) {
+    const url = documentUrl(source, token, file)
     if (url) window.location.assign(url)
-    else if (playsInPublicPlayer(file)) setPlaying(file)
+    else if (playsInPublicPlayer(source, file)) setPlaying(file)
     else void download(file)
   }
 
-  const failure = share.isError ? publicFailure(share.error) : null
+  const failure = share.isError ? source.failure(share.error) : null
   const asksPassword = failure === 'passwordRequired' || failure === 'passwordWrong' || failure === 'passwordLocked'
 
   return (
@@ -92,7 +93,7 @@ export function PublicSharePage() {
       {asksPassword ? (
         <PublicLinkPassword
           refusal={failure === 'passwordWrong' ? 'wrong' : failure === 'passwordLocked' ? 'locked' : null}
-          retryAfter={publicRetryAfter(share.error)}
+          retryAfter={source.retryAfter(share.error)}
           onSubmit={(value) => setPassword((last) => ({ value, attempt: (last?.attempt ?? 0) + 1 }))}
         />
       ) : failure ? (
@@ -127,11 +128,11 @@ export function PublicSharePage() {
               }}
               actionsFor={(item) => {
                 const f = byId.get(item.id)
-                if (!f?.fileKey) return []
-                const url = documentUrl(token, f)
+                if (!f || !source.readable(f)) return []
+                const url = documentUrl(source, token, f)
                 return [
                   ...(url ? [{ id: 'open', label: t('drive.actions.open'), icon: <ExternalLink />, onSelect: () => window.location.assign(url) }] : []),
-                  ...(playsInPublicPlayer(f) ? [{ id: 'play', label: t('public.player.play'), icon: <Play />, onSelect: () => setPlaying(f) }] : []),
+                  ...(playsInPublicPlayer(source, f) ? [{ id: 'play', label: t('public.player.play'), icon: <Play />, onSelect: () => setPlaying(f) }] : []),
                   { id: 'download', label: t('drive.actions.download'), icon: <Download />, onSelect: () => void download(f) },
                 ]
               }}

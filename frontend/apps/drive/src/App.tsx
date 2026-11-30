@@ -6,7 +6,7 @@ import { FileRoute } from '@kutup/editors/FileRoute'
 import { setUnauthenticatedHandler } from '@kutup/session/client'
 import { requestFork } from '@kutup/session/fork'
 import { ManifestSignerWarnings } from '@kutup/drive-ui/ManifestSignerWarnings'
-import { DriveSourceProvider, SessionSourceProvider } from '@kutup/drive-source/provider'
+import { DriveSourceProvider, PublicSourceProvider, SessionSourceProvider } from '@kutup/drive-source/provider'
 import { Toaster } from '@kutup/ui/components/sonner'
 import { TooltipProvider } from '@kutup/ui/components/tooltip'
 import { Boot } from './app/Boot'
@@ -23,6 +23,7 @@ import { kutupDriveSource } from './source/kutupSource'
 import { DriveSettingsPage } from './features/settings/DriveSettingsPage'
 import { UploadPanel } from '@kutup/drive-ui/UploadPanel'
 import { useRequiredSession } from '@kutup/session/store'
+import { kutupPublicSource } from './source/kutupPublic'
 import { kutupSessionSource } from './source/kutupSession'
 import { useUploadActions } from './source/kutup/uploads/useUploadActions'
 import { setThumbnailStoredListener } from '@kutup/drive-core/thumbnailQueue'
@@ -106,7 +107,14 @@ export function App() {
       <TooltipProvider delayDuration={300}>
         <Routes>
           {/* Public links need no account: they bypass the session boot entirely. */}
-          <Route path="/s/:token" element={<PublicSharePage />} />
+          <Route
+            path="/s/:token"
+            element={
+              <PublicSourceProvider source={kutupPublicSource}>
+                <PublicSharePage />
+              </PublicSourceProvider>
+            }
+          />
           <Route path="*" element={<SignedIn />} />
         </Routes>
         {/* Outside the routes so a toast survives the navigation after a save. */}

@@ -156,6 +156,29 @@ const driveScreenImports = [
     ],
   },
 ]
+// The public link page runs with no account or session (docs/plans/drive-source.md, PR 2):
+// it reads everything through its own PublicSource and cannot reach account calls.
+const DRIVE_PUBLIC = ['apps/drive/src/public/**/*.{ts,tsx}']
+const drivePublicImports = [
+  'error',
+  {
+    paths: [
+      ...sodiumImports[1].paths,
+      {
+        name: '@kutup/drive-source/context',
+        importNames: ['useDriveSource', 'useSessionSource'],
+        message: 'The public page has no account: it reads only usePublicSource() (docs/plans/drive-source.md, PR 2).',
+      },
+    ],
+    patterns: [
+      ...sodiumImports[1].patterns,
+      {
+        group: ['@kutup/drive-core', '@kutup/drive-core/*', '@kutup/session', '@kutup/session/*', '@kutup/editors/public/*'],
+        message: 'The public page reads a link through usePublicSource(); Kutup\'s link code belongs in apps/drive/src/source/kutupPublic.ts (docs/plans/drive-source.md, PR 2).',
+      },
+    ],
+  },
+]
 const UI_CODE = ['apps/*/src/**/*.{ts,tsx}', 'packages/{ui,i18n,config,map,drive-core,drive-ui,drive-source,editors,contacts-core,mail-core,calendar-core}/**/*.{ts,tsx}']
 const LOGIC_CODE = ['packages/{session,files,collab,chat-core}/src/**/*.{ts,tsx,js,mjs}']
 const CRYPTO_CODE = ['packages/crypto/src/**/*.ts']
@@ -193,6 +216,12 @@ export default tseslint.config(
     files: DRIVE_SCREENS,
     rules: {
       'no-restricted-imports': driveScreenImports,
+    },
+  },
+  {
+    files: DRIVE_PUBLIC,
+    rules: {
+      'no-restricted-imports': drivePublicImports,
     },
   },
   {

@@ -255,7 +255,18 @@ the version-retention setter on `DriveSource`.
    and `PATCH /account`. The settings page uses them, shows nothing about
    versions without the setting, and no screen calls the server directly any
    more (the lint rule now also forbids `@kutup/session/client`).
-3. **Public source:** `PublicSource`, Kutup's from `editors/public/share`.
+3. **Public source** (done): `PublicSource` in `@kutup/drive-source/public`
+   (`loadShare`, `failure`, `retryAfter`, `readable`, `playable`, `download`,
+   `openPlayback`, and capability `documents`: `documentUrl`), with
+   `PublicFileView` / `PublicShareView` in Kutup's field names and the
+   failure codes; `PublicSourceProvider` on the public route only. Kutup's is
+   `apps/drive/src/source/kutupPublic.ts`: today's `editors/public/share` (app
+   origins loaded first; the key stays in the fragment and in that file).
+   `usePlaybackOf` moved unchanged to `@kutup/drive-source/playback` (drive-core
+   re-exports it; Photos' public album uses it too). A lint rule keeps the
+   public page off drive-core, session, `editors/public/*` and the account
+   sources (`useDriveSource`, `useSessionSource`): the trust boundary of the
+   review.
 4. **Package move:** `@kutup/drive-screens` with `DriveFrame`, the routes, the
    public page and the string namespace.
 

@@ -2,6 +2,7 @@
 // screens read it here.
 
 import { createContext, useContext } from 'react'
+import type { PublicSource } from './public'
 import type { SessionSource } from './session'
 import type { DriveSource } from './source'
 
@@ -19,4 +20,12 @@ export function useSessionSource(): SessionSource {
   const session = useContext(SessionSourceContext)
   if (!session) throw new Error('useSessionSource outside SessionSourceProvider')
   return session
+}
+
+export const PublicSourceContext = createContext<PublicSource | null>(null)
+
+export function usePublicSource(): PublicSource {
+  const source = useContext(PublicSourceContext)
+  if (!source) throw new Error('usePublicSource outside PublicSourceProvider')
+  return source
 }
