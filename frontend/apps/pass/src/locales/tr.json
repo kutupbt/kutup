@@ -335,7 +335,11 @@
     "words_other": "{{count}} sözcük",
     "separator": "Ayırıcı",
     "case": "Harfler",
-    "cases": {"lower": "küçük harf", "first": "Baş harfi büyük", "random": "Karışık"},
+    "cases": {
+      "lower": "küçük harf",
+      "first": "Baş harfi büyük",
+      "random": "Karışık"
+    },
     "addNumber": "Bir rakam ekle",
     "addSymbol": "Bir simge ekle",
     "usePassphrase": "Bu parola ifadesini kullan",
@@ -448,27 +452,6 @@
     }
   },
   "pin": {
-    "title": {
-      "set": "PIN belirle",
-      "change": "PIN'i değiştir",
-      "remove": "PIN'i kaldır"
-    },
-    "description": "Kasa kilitlendikten sonra kasalarınızı açan altı hane; PIN'i seçtiğiniz her cihazda geçerli. Kutup denetler; art arda üç yanlış PIN oturumunuzu kapatır.",
-    "removeDescription": "Bundan sonra PIN kullanılan yerlerde kasalar hesap parolanızla açılır.",
-    "passwordDescription": "Siz olduğunuzu doğrulamak için Kutup hesap parolanız.",
-    "new": "Yeni PIN (altı hane)",
-    "again": "PIN'i yeniden girin",
-    "mismatch": "İki PIN farklı.",
-    "submit": {
-      "set": "PIN belirle",
-      "change": "PIN'i değiştir",
-      "remove": "PIN'i kaldır"
-    },
-    "done": {
-      "set": "PIN belirlendi",
-      "change": "PIN değiştirildi",
-      "remove": "PIN kaldırıldı"
-    },
     "isSet": "Hesabınızın bir PIN'i var.",
     "change": "PIN'i değiştir",
     "remove": "PIN'i kaldır"
@@ -628,7 +611,12 @@
     "locked": "Çok fazla yanlış parola: hesabınız, oturum açmada olduğu gibi bir süre kilitlendi.",
     "failed": "Dışa aktarım yapılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
     "format": "Biçim",
-    "formats": {"csv": "CSV", "csvHint": "KeePassXC sütunları; çoğu parola yöneticisi okur. Geçmiş, ekler ve simgeler dahil değildir.", "xml": "KeePass XML", "xmlHint": "Her şey: geçmiş, ekler, simgeler ve özel alanlar. KeePass ve Kutup Pass geri okur."},
+    "formats": {
+      "csv": "CSV",
+      "csvHint": "KeePassXC sütunları; çoğu parola yöneticisi okur. Geçmiş, ekler ve simgeler dahil değildir.",
+      "xml": "KeePass XML",
+      "xmlHint": "Her şey: geçmiş, ekler, simgeler ve özel alanlar. KeePass ve Kutup Pass geri okur."
+    },
     "submitXml": "KeePass XML olarak dışa aktar"
   },
   "totp": {

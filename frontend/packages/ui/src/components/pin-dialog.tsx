@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isPin, PIN_LENGTH } from '../lib/pin'
 import { toast } from 'sonner'
-import { Alert } from '@kutup/ui/components/alert'
-import { Button } from '@kutup/ui/components/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@kutup/ui/components/dialog'
-import { Field } from '@kutup/ui/components/field'
-import { PasswordInput } from '@kutup/ui/components/password-input'
-import { isPin, PIN_LENGTH, removePin, setPin, useRefreshPinStatus, type PinChangeResult } from '../sync/pin'
+import { Alert } from './alert'
+import { Button } from './button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './dialog'
+import { Field } from './field'
+import { PasswordInput } from './password-input'
 
 export type PinAction = 'set' | 'change' | 'remove'
+
+/** How a change ended: `paused` is the account's sign-in lockout, `slowDown` too many tries from here. */
+export type PinChangeResult = 'ok' | 'wrongPassword' | 'paused' | 'slowDown'
+
+
 
 function PinField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
@@ -28,19 +33,25 @@ function PinField({ label, value, onChange }: { label: string; value: string; on
   )
 }
 
-/** Sets, changes or removes the account's PIN, with the account password. */
+/**
+ * Sets, changes or removes the account's PIN (docs/plans/account-pin.md),
+ * with the account password: Pass's lock and Photos' Hidden use it. The
+ * caller refreshes what it shows of the PIN in `onDone`.
+ */
 export function PinDialog({
   action,
   onOpenChange,
   onDone,
+  change,
 }: {
   /** null: closed. */
   action: PinAction | null
   onOpenChange: (open: boolean) => void
   onDone: (action: PinAction) => void
+  /** Sends the change with the password (`@kutup/session/pin`'s `changePin`): this package knows no server. */
+  change: (action: PinAction, password: string, pin: string) => Promise<PinChangeResult>
 }) {
   const { t } = useTranslation()
-  const refresh = useRefreshPinStatus()
   const [password, setPassword] = useState('')
   const [pin, setPinValue] = useState('')
   const [again, setAgain] = useState('')
@@ -64,21 +75,20 @@ export function PinDialog({
     setPending(true)
     setError(null)
     try {
-      const result: PinChangeResult = removing ? await removePin(password) : await setPin(password, pin)
+      const result = await change(action, password, pin)
       if (result === 'wrongPassword') {
-        setError(t('unlock.wrongAccountPassword'))
+        setError(t('accountPin.wrongPassword'))
         return
       }
       if (result === 'paused' || result === 'slowDown') {
-        setError(t(result === 'slowDown' ? 'unlock.slowDown' : 'unlock.paused'))
+        setError(t(result === 'slowDown' ? 'accountPin.slowDown' : 'accountPin.paused'))
         return
       }
-      await refresh()
-      toast.success(t(`pin.done.${action}`))
+      toast.success(t(`accountPin.done.${action}`))
       onOpenChange(false)
       onDone(action)
     } catch {
-      setError(t('unlock.checkUnreachable'))
+      setError(t('accountPin.unreachable'))
     } finally {
       setPassword('')
       setPending(false)
@@ -95,20 +105,20 @@ export function PinDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle>{action ? t(`pin.title.${action}`) : null}</DialogTitle>
-            <DialogDescription>{removing ? t('pin.removeDescription') : t('pin.description')}</DialogDescription>
+            <DialogTitle>{action ? t(`accountPin.title.${action}`) : null}</DialogTitle>
+            <DialogDescription>{removing ? t('accountPin.removeDescription') : t('accountPin.description')}</DialogDescription>
           </DialogHeader>
           <div className="mt-4 space-y-4">
-            <Field label={t('unlock.accountPassword')} description={t('pin.passwordDescription')}>
+            <Field label={t('accountPin.password')} description={t('accountPin.passwordDescription')}>
               {(field) => <PasswordInput {...field} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" autoFocus />}
             </Field>
             {removing ? null : (
               <>
-                <PinField label={t('pin.new')} value={pin} onChange={setPinValue} />
-                <PinField label={t('pin.again')} value={again} onChange={setAgain} />
+                <PinField label={t('accountPin.new')} value={pin} onChange={setPinValue} />
+                <PinField label={t('accountPin.again')} value={again} onChange={setAgain} />
               </>
             )}
-            {mismatch ? <Alert variant="error">{t('pin.mismatch')}</Alert> : null}
+            {mismatch ? <Alert variant="error">{t('accountPin.mismatch')}</Alert> : null}
             {error ? <Alert variant="error">{error}</Alert> : null}
           </div>
           <DialogFooter className="mt-6">
@@ -116,7 +126,7 @@ export function PinDialog({
               {t('common.cancel')}
             </Button>
             <Button type="submit" variant={removing ? 'destructive' : 'default'} loading={pending} disabled={!ready}>
-              {action ? t(`pin.submit.${action}`) : null}
+              {action ? t(`accountPin.submit.${action}`) : null}
             </Button>
           </DialogFooter>
         </form>

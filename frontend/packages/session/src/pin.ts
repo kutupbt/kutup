@@ -75,3 +75,8 @@ export async function verifyPin(pin: string, app: 'pass' | 'photos'): Promise<Pi
     throw lockedErrorFrom(error) ?? error
   }
 }
+
+/** Sets, changes or removes the PIN, as the shared PIN dialog asks (`@kutup/ui/components/pin-dialog`). */
+export function changePin(action: 'set' | 'change' | 'remove', password: string, pin: string): Promise<PinChangeResult> {
+  return action === 'remove' ? removePin(password) : setPin(password, pin)
+}
