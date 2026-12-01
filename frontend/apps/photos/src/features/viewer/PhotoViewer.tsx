@@ -1,4 +1,4 @@
-import { Aperture, Archive, ArchiveRestore, ChevronLeft, ChevronRight, Download, Eye, EyeOff, Heart, Info, MoreVertical, Trash2, X } from 'lucide-react'
+import { Aperture, Archive, ArchiveRestore, BookImage, ChevronLeft, Pause, Play, ChevronRight, Copy, Download, Eye, EyeOff, Heart, Info, Keyboard, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -7,7 +7,9 @@ import { readOriginal } from '@kutup/drive-core/original'
 import { usePlayback } from '@kutup/drive-core/playback'
 import { isRawName } from '@kutup/files/media/raw'
 import { displayableImage } from '@kutup/files/thumbnails'
+import { setShortcutsEnabled, shortcutsEnabled, useShortcutsEnabled } from '@kutup/session/shortcuts'
 import { useRequiredSession } from '@kutup/session/store'
+import { ShortcutsDialog } from '@kutup/ui/components/shortcuts-dialog'
 import { ConfirmDestructive } from '@kutup/ui/components/confirm-destructive'
 import {
   DropdownMenu,
@@ -20,6 +22,9 @@ import { Button } from '@kutup/ui/components/button'
 import { Spinner } from '@kutup/ui/components/states'
 import { cn } from '@kutup/ui/lib/cn'
 import { formatTaken } from '../library/format'
+import { ZoomStage } from './ZoomStage'
+import { AddToAlbumDialog } from '../albums/AddToAlbumDialog'
+import { canCopyImages, copyAsPng } from './copyPng'
 import { mayWrite } from '../library/catchUp'
 import { filesOf, type Photo } from '../library/library'
 import { useLibraryContext } from '../library/libraryContext'
@@ -268,17 +273,20 @@ function Picture({ photo }: { photo: Photo }) {
   return (
     <div className="relative flex size-full items-center justify-center">
       {photo.live ? <LivePlayer video={photo.live} /> : null}
-      {!shown && preview ? <img src={preview} alt="" className="max-h-full max-w-full object-contain" draggable={false} /> : null}
-      {shown ? (
-        <img
-          key={`${photo.id}:${converted ? 'converted' : 'original'}`}
-          src={shown}
-          alt={photo.file.name ?? ''}
-          draggable={false}
-          onError={() => (converted ? setConverted(null) : setUndrawable(true))}
-          className="max-h-full max-w-full object-contain"
-        />
-      ) : null}
+      <ZoomStage resetKey={photo.id}>
+        {!shown && preview ? <img src={preview} alt="" className="max-h-full max-w-full object-contain" draggable={false} /> : null}
+        {shown ? (
+          <img
+            key={`${photo.id}:${converted ? 'converted' : 'original'}`}
+            src={shown}
+            alt={photo.file.name ?? ''}
+            draggable={false}
+            onError={() => (converted ? setConverted(null) : setUndrawable(true))}
+            className="max-h-full max-w-full object-contain"
+            data-viewer-image
+          />
+        ) : null}
+      </ZoomStage>
       {(original.state === 'loading' && !preview) || converting ? (
         <span className="absolute bottom-4 flex items-center gap-2 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white/85">
           <Spinner label={converting ? t('viewer.converting') : t('viewer.loading')} className="text-white" />
@@ -300,6 +308,9 @@ interface Props {
   onNavigate: (photo: Photo) => void
   onClose: () => void
 }
+
+/** How long a slideshow shows each photo. */
+const SLIDE_MS = 5000
 
 /** A photo or video full screen: arrows, swipes and keys go between them; `i` shows its details. */
 export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
@@ -345,19 +356,75 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
     })
   }, [])
 
+  // Copy as PNG (Ente's): the full photo as drawn, once it is.
+  const copyShown = async () => {
+    const image = root.current?.querySelector<HTMLImageElement>('img[data-viewer-image]')
+    try {
+      if (!image) throw new Error('not shown yet')
+      await copyAsPng(image)
+      toast.success(t('viewer.copied'))
+    } catch {
+      toast.error(t('viewer.copyFailed'))
+    }
+  }
+  // The viewer's keys, listed (`?`).
+  const [shortcuts, setShortcuts] = useState(false)
+  // A slideshow (Ente's mobile): the next photo every few seconds, until
+  // the last, a key, or the button stops it.
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!playing) return
+    if (!next) {
+      setPlaying(false)
+      return
+    }
+    const timer = window.setTimeout(() => onNavigate(next), SLIDE_MS)
+    return () => window.clearTimeout(timer)
+  }, [playing, next, onNavigate])
+  // Add to album from the viewer (Ente's), as the selection bar does: own photos only.
+  const [adding, setAdding] = useState(false)
+  const lettersOn = useShortcutsEnabled()
+
+  // Full screen (Ente's): the viewer itself, `f` or the button; Escape leaves it first.
+  const [full, setFull] = useState(false)
+  useEffect(() => {
+    const onChange = () => setFull(document.fullscreenElement === root.current)
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+  const toggleFull = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+    else void root.current?.requestFullscreen().catch(() => undefined)
+  }, [])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === 'Escape') onClose()
+      // A dialog over the viewer (the shortcuts, a confirmation) takes its own keys.
+      if (document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return
+      // In full screen the browser takes Escape to leave it; the viewer stays.
+      if (e.key === 'Escape' && document.fullscreenElement) return
+      // Letters are shortcuts, off with the account's switch; arrows and Escape always work.
+      const letters = shortcutsEnabled()
+      // Any key but the full-screen one ends a slideshow; Space starts or stops it.
+      if (e.key === ' ' && letters) {
+        e.preventDefault()
+        setPlaying((on) => !on)
+        return
+      }
+      if (e.key !== 'f') setPlaying(false)
+      if (e.key === 'f' && letters) toggleFull()
+      else if (e.key === '?' && letters) setShortcuts(true)
+      else if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowLeft' && prev) onNavigate(prev)
       else if (e.key === 'ArrowRight' && next) onNavigate(next)
-      else if (e.key === 'i') toggleInfo()
+      else if (e.key === 'i' && letters) toggleInfo()
       else return
       e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [prev, next, onNavigate, onClose, toggleInfo])
+  }, [prev, next, onNavigate, onClose, toggleInfo, toggleFull])
 
   // The page behind stays where it was.
   useEffect(() => {
@@ -413,6 +480,32 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
           >
             <Heart className={favourite ? 'fill-current' : undefined} />
           </Button>
+          {photos.length > 1 ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/15 hover:text-white"
+              aria-label={playing ? t('viewer.stopSlideshow') : t('viewer.slideshow')}
+              aria-pressed={playing}
+              onClick={() => setPlaying((on) => !on)}
+              data-testid="viewer-slideshow"
+            >
+              {playing ? <Pause /> : <Play />}
+            </Button>
+          ) : null}
+          {document.fullscreenEnabled ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-white hover:bg-white/15 hover:text-white"
+              aria-label={full ? t('viewer.exitFullScreen') : t('viewer.fullScreen')}
+              aria-pressed={full}
+              onClick={toggleFull}
+              data-testid="viewer-full-screen"
+            >
+              {full ? <Minimize /> : <Maximize />}
+            </Button>
+          ) : null}
           <Button
             variant="ghost"
             size="icon"
@@ -443,6 +536,22 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              {canCopyImages() && photo.kind === 'image' ? (
+                <DropdownMenuItem onSelect={() => void copyShown()} data-testid="viewer-copy-png">
+                  <Copy />
+                  {t('viewer.copyPng')}
+                </DropdownMenuItem>
+              ) : null}
+              {photo.folder.source === 'owned' ? (
+                <DropdownMenuItem onSelect={() => setAdding(true)} data-testid="viewer-add-to-album">
+                  <BookImage />
+                  {t('albums.addTo')}
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem onSelect={() => setShortcuts(true)}>
+                <Keyboard />
+                {t('viewer.shortcuts')}
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => markAndLeave('archived', !archived)}>
                 {archived ? <ArchiveRestore /> : <Archive />}
                 {archived ? t('selection.unarchive') : t('selection.archive')}
@@ -493,6 +602,32 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
         <InfoPanel photo={photo} onClose={toggleInfo} onEdit={mayWrite(photo.folder, photo.file, session.accountId) ? () => setEditing(true) : undefined} />
       ) : null}
       <EditDetailsDialog photo={photo} open={editing} onClose={() => setEditing(false)} />
+      <AddToAlbumDialog photos={[photo]} open={adding} onClose={() => setAdding(false)} onAdded={() => setAdding(false)} />
+      <ShortcutsDialog
+        open={shortcuts}
+        onOpenChange={setShortcuts}
+        enabled={lettersOn}
+        onEnabledChange={setShortcutsEnabled}
+        sections={[
+          {
+            name: t('viewer.keys.moving'),
+            shortcuts: [
+              { name: t('viewer.keys.previousNext'), keys: ['←', '→'] },
+              { name: t('viewer.keys.close'), keys: ['Esc'] },
+            ],
+          },
+          {
+            name: t('viewer.keys.showing'),
+            shortcuts: [
+              { name: t('viewer.keys.info'), keys: ['I'] },
+              { name: t('viewer.keys.fullScreen'), keys: ['F'] },
+              { name: t('viewer.keys.slideshow'), keys: ['Space'] },
+              { name: t('viewer.keys.zoom'), keys: ['+', '−', '0'] },
+              { name: t('viewer.keys.help'), keys: ['?'] },
+            ],
+          },
+        ]}
+      />
       <ConfirmDestructive
         open={trashing}
         onOpenChange={setTrashing}

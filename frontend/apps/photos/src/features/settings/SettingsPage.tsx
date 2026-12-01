@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { FormSkeleton } from '@kutup/ui/components/skeleton'
 import { useLibraryContext } from '../library/libraryContext'
 import { DEFAULT_UPLOAD_FOLDER, folderPathName, useSavePreferences } from '../library/preferences'
+import { Link } from 'react-router-dom'
 
 /** How a folder is named in the lists: its path in My files, or its owner's for a shared one. */
 function useFolderLabel(index: FolderIndex | undefined) {
@@ -130,6 +131,13 @@ export function SettingsPage() {
             {t('settings.subfolders')}
           </Alert>
         </div>
+      </Section>
+      <Section title={t('duplicates.title')} description={t('duplicates.settingsHint')}>
+        <Button asChild variant="outline">
+          <Link to="/duplicates" data-testid="settings-duplicates">
+            {t('duplicates.open')}
+          </Link>
+        </Button>
       </Section>
     </PageBody>
   )

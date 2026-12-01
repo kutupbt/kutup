@@ -3,8 +3,12 @@ import type { useLibrary } from './library'
 import type { Marks } from './marks'
 
 export type Library = ReturnType<typeof useLibrary> & {
-  /** Upload photos and videos into the upload folder. */
-  upload: (files: File[]) => Promise<void>
+  /**
+   * Upload photos and videos into the upload folder; `onUploaded` gets the
+   * library's ids of them all (those already there too) once every one is
+   * settled, as an album uploading into itself needs.
+   */
+  upload: (files: File[], onUploaded?: (ids: string[]) => void) => Promise<void>
   /** Your favourites, archived and hidden photos. */
   marks: Marks
 }

@@ -106,7 +106,26 @@
     "cannotPlay": "This browser cannot play this video. Download it to watch it.",
     "live": "Live",
     "liveLoading": "Loading…",
-    "livePlaying": "Live photo playing"
+    "livePlaying": "Live photo playing",
+    "fullScreen": "Full screen",
+    "exitFullScreen": "Exit full screen",
+    "copyPng": "Copy as PNG",
+    "copied": "Copied as PNG.",
+    "copyFailed": "The photo couldn't be copied.",
+    "shortcuts": "Keyboard shortcuts",
+    "keys": {
+      "moving": "Moving",
+      "previousNext": "Previous, next photo",
+      "close": "Close the viewer",
+      "showing": "Showing",
+      "info": "Details",
+      "fullScreen": "Full screen",
+      "zoom": "Zoom in, out, whole",
+      "help": "Show keyboard shortcuts",
+      "slideshow": "Start or stop a slideshow"
+    },
+    "slideshow": "Slideshow",
+    "stopSlideshow": "Stop the slideshow"
   },
   "info": {
     "taken": "Taken",
@@ -276,7 +295,10 @@
     "goneShort": "No longer shared",
     "loadFailedTitle": "The album could not be loaded",
     "loadFailed": "Its photos could not be read. Try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "upload": "Upload",
+    "uploadedInto_one": "{{count}} photo added to {{name}}.",
+    "uploadedInto_other": "{{count}} photos added to {{name}}."
   },
   "share": {
     "title": "Share {{name}}",
@@ -328,5 +350,65 @@
       "other": "Something went wrong. Try again.",
       "newerLink": "This link needs a newer Kutup. It was made by a newer version of Kutup than this server runs."
     }
+  },
+  "search": {
+    "label": "Search photos",
+    "placeholder": "Search by name, caption, camera, date, album",
+    "clear": "Clear the search",
+    "title": "“{{query}}”",
+    "albums": "Albums found",
+    "noneTitle": "Nothing found",
+    "noneDescription": "No photo here has those words in its name, caption, camera or date."
+  },
+  "fix": {
+    "open": "Fix date and place",
+    "title_one": "Fix the date and place of {{count}} photo",
+    "title_other": "Fix the date and place of {{count}} photos",
+    "description": "The same change for each, sealed in each photo's record on this device.",
+    "date": "When taken",
+    "dateModes": {
+      "keep": "Leave as it is",
+      "set": "Set one time for all",
+      "shift": "Shift each by"
+    },
+    "when": "Date and time",
+    "offset": "Zone (minutes east of UTC)",
+    "days": "Days",
+    "hours": "Hours",
+    "place": "Where taken",
+    "placeModes": {
+      "keep": "Leave as it is",
+      "set": "Set one place for all",
+      "remove": "Remove the place"
+    },
+    "apply_one": "Change {{count}} photo",
+    "apply_other": "Change {{count}} photos",
+    "progress": "{{done}} of {{count}}…",
+    "saved_one": "{{count}} photo changed.",
+    "saved_other": "{{count}} photos changed.",
+    "someFailed_one": "{{count}} photo couldn't be changed.",
+    "someFailed_other": "{{count}} photos couldn't be changed."
+  },
+  "duplicates": {
+    "title": "Duplicates",
+    "description": "Copies with the same content. One of each is kept (one with a caption or an edited date first); the others go to the trash, and the kept one joins every album of yours they were in.",
+    "settingsHint": "Find copies of the same photo already in your library.",
+    "open": "Find duplicates",
+    "noneTitle": "No duplicates",
+    "none": "No photo of yours is here twice.",
+    "remove_one": "Remove {{count}} copy ({{size}})",
+    "remove_other": "Remove {{count}} copies ({{size}})",
+    "choose": "Remove the copies of {{name}}",
+    "keep": "Keep",
+    "goes_one": "Remove {{count}}:",
+    "goes_other": "Remove {{count}}:",
+    "confirmTitle_one": "Move {{count}} copy to the trash?",
+    "confirmTitle_other": "Move {{count}} copies to the trash?",
+    "confirm": "They stay in the trash for its usual time and can be restored from there.",
+    "confirmSubmit": "Move to trash",
+    "removed_one": "{{count}} copy moved to the trash.",
+    "removed_other": "{{count}} copies moved to the trash.",
+    "someFailed_one": "{{count}} group couldn't be cleaned up.",
+    "someFailed_other": "{{count}} groups couldn't be cleaned up."
   }
 }

@@ -1,5 +1,5 @@
-import { LogOut, MoreVertical, Pencil, Share2, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { LogOut, MoreVertical, Pencil, Share2, Trash2, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -12,14 +12,14 @@ import { useLibraryContext } from '../library/libraryContext'
 import { PhotoGrid } from '../timeline/PhotoGrid'
 import { NameAlbumDialog } from './NameAlbumDialog'
 import { ShareAlbumDialog } from './ShareAlbumDialog'
-import { AlbumGone, useAlbumItems, useAlbums, useDeleteAlbum, useLeaveAlbum, useRenameAlbum } from './albums'
+import { AlbumGone, useAddToAlbum, useAlbumItems, useAlbums, useDeleteAlbum, useLeaveAlbum, useRenameAlbum } from './albums'
 
 /** One album: its photos newest first, as the timeline shows them. */
 export function AlbumPage() {
   const { t } = useTranslation()
   const { id } = useParams()
   const navigate = useNavigate()
-  const { index, photos: library, marks } = useLibraryContext()
+  const { index, photos: library, marks, upload, preferences } = useLibraryContext()
   const albums = useAlbums()
   const album = albums.data?.find((a) => a.id === id)
   const items = useAlbumItems(album, index, library)
@@ -30,6 +30,23 @@ export function AlbumPage() {
   const [deleting, setDeleting] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  // Upload into this album (Ente's): into the library, then here once the
+  // library lists them all (those it had already go in too).
+  const picker = useRef<HTMLInputElement>(null)
+  const addToAlbum = useAddToAlbum()
+  const [pending, setPending] = useState<{ albumId: string; ids: string[] } | null>(null)
+  useEffect(() => {
+    if (!pending || !album || pending.albumId !== album.id) return
+    const found = pending.ids.map((fileId) => library.find((p) => p.id === fileId))
+    if (found.some((p) => !p)) return
+    setPending(null)
+    if (!found.length) return
+    addToAlbum.mutate(
+      { album, photos: found as NonNullable<(typeof found)[number]>[] },
+      { onSuccess: () => toast.success(t('albums.uploadedInto', { count: found.length, name: album.name })), onError: () => toast.error(t('albums.failed')) },
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs as the library fills
+  }, [pending, library, album])
 
   if (albums.isPending || (album && items.isPending)) return <GridSkeleton label={t('albums.loading')} />
   if (!album) {
@@ -89,6 +106,28 @@ export function AlbumPage() {
         dropToUpload={false}
         empty={{ title: t('albums.emptyAlbumTitle'), description: t('albums.emptyAlbum') }}
         actions={
+          <>
+          {album.canAdd ? (
+            <>
+              <Button variant="outline" size="sm" disabled={!preferences} onClick={() => picker.current?.click()} data-testid="album-upload">
+                <Upload className="size-4" /> {t('albums.upload')}
+              </Button>
+              <input
+                ref={picker}
+                type="file"
+                multiple
+                accept="image/*,video/*,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2"
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden
+                onChange={(e) => {
+                  const files = [...(e.target.files ?? [])]
+                  e.target.value = ''
+                  if (files.length) void upload(files, (ids) => setPending({ albumId: album.id, ids }))
+                }}
+              />
+            </>
+          ) : null}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" aria-label={t('albums.menu')}>
@@ -115,6 +154,7 @@ export function AlbumPage() {
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+          </>
         }
       />
       {album.owned ? <ShareAlbumDialog album={album} open={sharing} onClose={() => setSharing(false)} /> : null}

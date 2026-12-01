@@ -41,7 +41,7 @@ no table. Both are cheapest before the wipe.
 | Archive | `Sidebar.tsx` shortcut | ✅ Archive page; archived photos leave the timeline and Places |
 | Hidden, behind re-authentication | `Sidebar.tsx`; hidden view asks to re-authenticate | 🟡 Hidden page; no lock on it (photos.md open question: "not in these slices") |
 | Type filters (videos, live photos, screenshots, RAW, selfies, panoramas…) | Ente: fileType search; Proton `PhotosWithAlbums/components/Tags.tsx` (`PhotoTag`) | ❌ no filter; the media record has no tag field (**format**: a `tags` list in `MediaMetadataV1`, set on upload like Proton's) |
-| Duplicates finder | `apps/photos/src/pages/duplicates.tsx`, `services/dedup.ts` | ❌ upload skips exact duplicates (below), nothing finds those already there |
+| Duplicates finder | `apps/photos/src/pages/duplicates.tsx`, `services/dedup.ts` | ✅ Settings → Find duplicates: same content (sealed SHA-256) and size, your own; one kept (a caption, else an edited date, else the oldest), the others to the trash, the kept one put in your albums they were in first (`duplicates/`) |
 | Large files, "free up space" | `apps/photos/src/pages/large-files.tsx` | ❌ (Account's storage page shows usage by app) |
 | Memories, "on this day" | mobile only (`mobile/apps/photos/lib/services/smart_memories_service.dart`) | ❌ |
 | Empty state with upload | `components/gallery/GalleryEmptyState.tsx` | ✅ upload, drop, "Choose folders" |
@@ -52,7 +52,7 @@ no table. Both are cheapest before the wipe.
 |---|---|---|
 | Drop anywhere, upload files | `gallery/components/FullScreenDropZone.tsx`, `apps/photos/src/components/Upload.tsx` | ✅ files and drops; non-media left out with a note |
 | Upload a folder, folder → album mapping | `CollectionMappingChoice.tsx` | 🟡 a folder can be uploaded in Drive and added to the library in Settings; no folder upload in Photos, no "one album per folder" |
-| Upload straight into an album | `CollectionSelector.tsx` | ❌ upload goes to the upload folder; add to an album after |
+| Upload straight into an album | `CollectionSelector.tsx` | ✅ the album's Upload: into the upload folder, then into the album once the library lists them; ones already in the library go in too (`albums/AlbumPage.tsx`) |
 | Skip duplicates on upload | `gallery/services/upload/upload-service.ts` (`areFilesSame`) | ✅ name + SHA-256 against the library (`upload/useUploadPhotos.ts`); Ente adds the existing file to the target album instead |
 | Live photos (still + video pair) | `media/live-photo.ts` | ✅ paired on upload (`liveOf`), played in the viewer |
 | HEIC, RAW, video thumbnails | `media/formats.ts`, `heic-convert.ts`, `gallery/services/ffmpeg/` | ✅ HEIC (libheif), RAW previews, video frames (`files/src/mediaPreview`, `files/src/media/raw.ts`) |
@@ -97,7 +97,7 @@ no table. Both are cheapest before the wipe.
 |---|---|---|
 | Face grouping, naming, merging, ignoring people | `new/photos/services/ml/{face,cluster,people}.ts`, `Collections/AllPeople.tsx`, `gallery/PeopleHeader.tsx` | ❌ slice 6 in [`photos.md`](photos.md), deferred until after the native apps. Tags sealed under the file key fit `drive_file_assets`; people as an account record scope: no schema expected |
 | CLIP search ("magic search") | `new/photos/services/ml/clip.ts`, `sidebar/MLSettings.tsx` | ❌ slice 6 |
-| Search bar: name, caption, camera, date, album, file type, place | `apps/photos/src/components/SearchBar.tsx`, `new/photos/services/search/` | ❌ no search in Photos (Drive's search matches names only); the details are all on the device already |
+| Search bar: name, caption, camera, date, album, file type, place | `apps/photos/src/components/SearchBar.tsx`, `new/photos/services/search/` | 🟡 `features/search/`: on the device, every word in the name, caption, camera, kind (photo, video, live, RAW) or date (year, month in this language and English, day); albums by name. Places: the device has coordinates only, no names |
 | Places map of the library | Ente web: maps in the info panel and album map only; mobile `ui/map` | ✅ `places/PlacesPage.tsx`: clustered map, photos in view; maps opt in |
 | Location tags with a radius | `new/photos/services/user-entity/index.ts` (made on mobile) | ❌ |
 | Similar images, OCR | mobile `services/machine_learning/` | ❌ slice 6 |
@@ -107,17 +107,17 @@ no table. Both are cheapest before the wipe.
 | Feature | Ente (Proton) | Kutup |
 |---|---|---|
 | Viewer: previous, next, keyboard, download, favourite | `gallery/components/viewer/FileViewer.tsx` (PhotoSwipe) | ✅ `viewer/PhotoViewer.tsx`: ← →, Esc, `i` for details |
-| Zoom, pinch, pan, full screen | `photoswipe.ts` | ❌ |
-| Trash, archive, add to album from the viewer | `FileViewer.tsx` | ❌ only from the selection bar |
-| Copy as PNG, shortcuts help | `FileViewer.tsx` | ❌ |
+| Zoom, pinch, pan, full screen | `photoswipe.ts` | ✅ `viewer/ZoomStage.tsx`: wheel and pinch around the pointer, double click 2.5×, drag to pan, + − 0; full screen by button or `f` |
+| Trash, archive, add to album from the viewer | `FileViewer.tsx` | ✅ the viewer's menu: add to album (own photos), archive, hide, move to trash |
+| Copy as PNG, shortcuts help | `FileViewer.tsx` | ✅ the viewer's menu: Copy as PNG (`viewer/copyPng.ts`), Keyboard shortcuts (`?`), the letters off with the account's switch |
 | Live photo playback | `FileViewer.tsx` | ✅ |
 | Video: streaming playback | `gallery/utils/hls.ts` (HLS streams made by desktop or mobile) | 🟡 Drive's range playback of the original (`drive-core/playback.ts`), a size cap per tab; no transcoded stream (**schema** if it becomes a thumbnail variant: the `drive_file_thumbnails` CHECK allows `sm`, `lg` only) |
 | Info panel: date, place on a map, camera, size, length, caption, folder | `gallery/components/FileInfo.tsx` | ✅ `viewer/InfoPanel.tsx` |
 | Full EXIF view, rename from the info panel, "added by" | `FileInfoComponents.tsx` | 🟡 "added by" in albums; no EXIF list, rename in Drive |
 | Edit date, place, caption | `FileDateTimePicker.tsx`, `EditLocationDialog.tsx` | ✅ one photo (`viewer/EditDetailsDialog.tsx`), place picked on the map |
-| Fix dates or places of many photos | `apps/photos/src/components/FixCreationTime.tsx`, selection → `EditLocationDialog` | ❌ |
+| Fix dates or places of many photos | `apps/photos/src/components/FixCreationTime.tsx`, selection → `EditLocationDialog` | ✅ the selection's "Fix date and place": one time for all or each shifted, one place for all or none (`viewer/FixDetailsDialog.tsx`, `batchMedia.ts`) |
 | Image editor: crop, rotate, flip, adjustments, saved as a copy | `new/photos/components/ImageEditorOverlay.tsx` | ❌ |
-| Slideshow | Cast only on web; mobile `ui/viewer/album_slideshow` | ❌ |
+| Slideshow | Cast only on web; mobile `ui/viewer/album_slideshow` | ✅ the viewer's play button or Space: the next photo every 5 s, stopping at the last or on a key |
 
 ## Trash
 

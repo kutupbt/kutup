@@ -106,7 +106,26 @@
     "cannotPlay": "Bu tarayıcı bu videoyu oynatamıyor. İzlemek için indirin.",
     "live": "Canlı",
     "liveLoading": "Yükleniyor…",
-    "livePlaying": "Canlı fotoğraf oynatılıyor"
+    "livePlaying": "Canlı fotoğraf oynatılıyor",
+    "fullScreen": "Tam ekran",
+    "exitFullScreen": "Tam ekrandan çık",
+    "copyPng": "PNG olarak kopyala",
+    "copied": "PNG olarak kopyalandı.",
+    "copyFailed": "Fotoğraf kopyalanamadı.",
+    "shortcuts": "Klavye kısayolları",
+    "keys": {
+      "moving": "Gezinme",
+      "previousNext": "Önceki, sonraki fotoğraf",
+      "close": "Görüntüleyiciyi kapat",
+      "showing": "Görünüm",
+      "info": "Ayrıntılar",
+      "fullScreen": "Tam ekran",
+      "zoom": "Yakınlaştır, uzaklaştır, tamamı",
+      "help": "Klavye kısayollarını göster",
+      "slideshow": "Slayt gösterisini başlat veya durdur"
+    },
+    "slideshow": "Slayt gösterisi",
+    "stopSlideshow": "Slayt gösterisini durdur"
   },
   "info": {
     "taken": "Çekildiği zaman",
@@ -276,7 +295,10 @@
     "goneShort": "Artık paylaşılmıyor",
     "loadFailedTitle": "Albüm yüklenemedi",
     "loadFailed": "Fotoğrafları okunamadı. Yeniden deneyin.",
-    "retry": "Yeniden dene"
+    "retry": "Yeniden dene",
+    "upload": "Yükle",
+    "uploadedInto_one": "{{count}} fotoğraf {{name}} albümüne eklendi.",
+    "uploadedInto_other": "{{count}} fotoğraf {{name}} albümüne eklendi."
   },
   "share": {
     "title": "{{name}} albümünü paylaş",
@@ -328,5 +350,65 @@
       "other": "Bir şeyler ters gitti. Yeniden deneyin.",
       "newerLink": "Bu bağlantı daha yeni bir Kutup gerektiriyor. Bu sunucunun çalıştırdığından daha yeni bir Kutup sürümüyle oluşturulmuş."
     }
+  },
+  "search": {
+    "label": "Fotoğraflarda ara",
+    "placeholder": "Ad, açıklama, kamera, tarih, albüm ile ara",
+    "clear": "Aramayı temizle",
+    "title": "“{{query}}”",
+    "albums": "Bulunan albümler",
+    "noneTitle": "Bir şey bulunamadı",
+    "noneDescription": "Adında, açıklamasında, kamerasında ya da tarihinde bu sözcükler olan fotoğraf yok."
+  },
+  "fix": {
+    "open": "Tarih ve yeri düzelt",
+    "title_one": "{{count}} fotoğrafın tarihini ve yerini düzelt",
+    "title_other": "{{count}} fotoğrafın tarihini ve yerini düzelt",
+    "description": "Her birine aynı değişiklik; her fotoğrafın kaydında bu cihazda mühürlenir.",
+    "date": "Çekildiği zaman",
+    "dateModes": {
+      "keep": "Olduğu gibi bırak",
+      "set": "Hepsine tek bir zaman ver",
+      "shift": "Her birini kaydır"
+    },
+    "when": "Tarih ve saat",
+    "offset": "Dilim (UTC’nin dakika doğusu)",
+    "days": "Gün",
+    "hours": "Saat",
+    "place": "Çekildiği yer",
+    "placeModes": {
+      "keep": "Olduğu gibi bırak",
+      "set": "Hepsine tek bir yer ver",
+      "remove": "Yeri kaldır"
+    },
+    "apply_one": "{{count}} fotoğrafı değiştir",
+    "apply_other": "{{count}} fotoğrafı değiştir",
+    "progress": "{{count}} fotoğraftan {{done}}…",
+    "saved_one": "{{count}} fotoğraf değiştirildi.",
+    "saved_other": "{{count}} fotoğraf değiştirildi.",
+    "someFailed_one": "{{count}} fotoğraf değiştirilemedi.",
+    "someFailed_other": "{{count}} fotoğraf değiştirilemedi."
+  },
+  "duplicates": {
+    "title": "Kopyalar",
+    "description": "İçeriği aynı olan kopyalar. Her birinden biri kalır (önce açıklaması ya da düzenlenmiş tarihi olan); diğerleri çöpe gider ve kalan, onların bulunduğu albümlerinize eklenir.",
+    "settingsHint": "Kitaplığınızda zaten olan aynı fotoğrafın kopyalarını bulun.",
+    "open": "Kopyaları bul",
+    "noneTitle": "Kopya yok",
+    "none": "Fotoğraflarınızdan hiçbiri burada iki kez yok.",
+    "remove_one": "{{count}} kopyayı kaldır ({{size}})",
+    "remove_other": "{{count}} kopyayı kaldır ({{size}})",
+    "choose": "{{name}} kopyalarını kaldır",
+    "keep": "Kalan",
+    "goes_one": "Kaldırılacak {{count}}:",
+    "goes_other": "Kaldırılacak {{count}}:",
+    "confirmTitle_one": "{{count}} kopya çöpe taşınsın mı?",
+    "confirmTitle_other": "{{count}} kopya çöpe taşınsın mı?",
+    "confirm": "Çöpte her zamanki süre kalırlar ve oradan geri alınabilirler.",
+    "confirmSubmit": "Çöpe taşı",
+    "removed_one": "{{count}} kopya çöpe taşındı.",
+    "removed_other": "{{count}} kopya çöpe taşındı.",
+    "someFailed_one": "{{count}} grup temizlenemedi.",
+    "someFailed_other": "{{count}} grup temizlenemedi."
   }
 }

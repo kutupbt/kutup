@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, BookImage, Download, Eye, EyeOff, Heart, ImageMinus, MoreHorizontal, Share2, Trash2, X } from 'lucide-react'
+import { Archive, ArchiveRestore, BookImage, CalendarClock, Download, Eye, EyeOff, Heart, ImageMinus, MoreHorizontal, Share2, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -22,6 +22,8 @@ import type { MarkKind } from '../library/marks'
 import { filesOf, type Photo } from '../library/library'
 import { downloadPhoto, downloadPhotosZip, FsaRequiredError } from './downloads'
 import { mayTrash } from './mayTrash'
+import { mayWrite } from '../library/catchUp'
+import { FixDetailsDialog } from '../viewer/FixDetailsDialog'
 
 /** What to do with the selected photos: download, share one, move to trash. */
 export function SelectionBar({ photos, album, onClear }: { photos: Photo[]; album?: Album; onClear: () => void }) {
@@ -32,6 +34,9 @@ export function SelectionBar({ photos, album, onClear }: { photos: Photo[]; albu
   const [sharing, setSharing] = useState<FileShareTarget | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [adding, setAdding] = useState(false)
+  // Fix the date and place of many at once: those this account may change.
+  const [fixing, setFixing] = useState(false)
+  const writable = photos.filter((p) => mayWrite(p.folder, p.file, session.accountId))
   const removeFromAlbum = useRemoveFromAlbum()
   // Only your own photos go in albums (others' are theirs to share).
   const own = photos.filter((p) => p.folder.source === 'owned')
@@ -130,6 +135,12 @@ export function SelectionBar({ photos, album, onClear }: { photos: Photo[]; albu
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {writable.length > 0 ? (
+            <DropdownMenuItem onSelect={() => setFixing(true)} data-testid="selection-fix">
+              <CalendarClock />
+              {t('fix.open')}
+            </DropdownMenuItem>
+          ) : null}
           {own.length > 0 ? (
             <DropdownMenuItem onSelect={() => setAdding(true)}>
               <BookImage />
@@ -189,6 +200,15 @@ export function SelectionBar({ photos, album, onClear }: { photos: Photo[]; albu
       />
       <FileShareDialog target={sharing} onClose={() => setSharing(null)} />
       <AddToAlbumDialog photos={own} open={adding} onClose={() => setAdding(false)} onAdded={onClear} />
+      <FixDetailsDialog
+        photos={writable}
+        open={fixing}
+        onClose={() => setFixing(false)}
+        onDone={() => {
+          setFixing(false)
+          onClear()
+        }}
+      />
     </div>
   )
 }
