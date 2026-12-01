@@ -21,6 +21,8 @@ export interface CalendarPrefs {
   defaultCalendarId: string | null
   /** Ask to update the account's zone when this device's changed. */
   askZone: boolean
+  /** The zone shown beside the hours in the day and week views; null: none. */
+  secondaryZone: string | null
 }
 
 /** The account's settings, once read (`useAccountSettings`). */
@@ -32,6 +34,8 @@ export interface AccountSettings {
   defaultView: 'day' | 'week' | 'month' | null
   defaultCalendarId: string | null
   askZone: boolean
+  secondaryZone: string | null
+  showSecondaryZone: boolean
 }
 
 const KEY = 'kutup.calendar.prefs'
@@ -49,6 +53,7 @@ function defaults(): CalendarPrefs {
     defaultView: 'week',
     defaultCalendarId: null,
     askZone: true,
+    secondaryZone: null,
   }
 }
 
@@ -77,6 +82,7 @@ function read(): CalendarPrefs {
     defaultView: account?.defaultView ?? (copy.defaultView === 'day' || copy.defaultView === 'month' ? copy.defaultView : base.defaultView),
     defaultCalendarId: account ? account.defaultCalendarId : typeof copy.defaultCalendarId === 'string' ? copy.defaultCalendarId : null,
     askZone: account?.askZone ?? copy.askZone !== false,
+    secondaryZone: account ? (account.showSecondaryZone ? account.secondaryZone : null) : typeof copy.secondaryZone === 'string' ? copy.secondaryZone : null,
   }
   return cached
 }
@@ -124,6 +130,7 @@ export function setAccountSettings(next: AccountSettings, cleared: readonly ('we
       defaultView: next.defaultView,
       defaultCalendarId: next.defaultCalendarId,
       askZone: next.askZone,
+      secondaryZone: next.showSecondaryZone ? next.secondaryZone : null,
     }
     localStorage.setItem(KEY, JSON.stringify({ ...copy, ...(own.zone ? { zone: own.zone } : {}) }))
   } catch {

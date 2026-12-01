@@ -1119,6 +1119,17 @@ Proton's "Auto-add Meet links" (`shouldAutoAddMeetingLink`,
 - A toast's action over the open editor takes the click and leaves the
   editor open (`DialogContent` ignores clicks inside the toaster; the
   toaster takes pointer events under a modal).
+
+### A second time zone beside the hours (2026-11-30)
+
+Proton's "Show secondary time zone" (`SecondaryTimezoneSection`,
+`TimeGrid`'s `calendar-aside`), copied: the account's `secondaryZone` and
+`showSecondaryZone` (`calendar_account_settings`, kept while hidden). The
+day and week views draw its hours in a column left of the view's own, each
+column headed by its offset (`GMT+9`, `GMT+3`). One shift for the whole view,
+read at noon of its first day, as Proton's
+`getNoonDateForTimeZoneOffset`: a DST change inside the shown week moves
+neither column. The month view has no hours, so no column.
 ### E5b: import from Google (D-3: in the browser)
 
 OAuth with PKCE in the browser, Google's Calendar API read from there, every

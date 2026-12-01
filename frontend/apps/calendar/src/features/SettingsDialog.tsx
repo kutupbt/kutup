@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { PERMISSION, saveCalendarZone, useCalendars } from '@kutup/calendar-core/api'
+import { PERMISSION, loadCalendarSettings, saveCalendarZone, useCalendars } from '@kutup/calendar-core/api'
 import { Checkbox } from '@kutup/ui/components/checkbox'
 import { useSaveSettings } from './reminders/useAccountSettings'
 import { useTranslation } from 'react-i18next'
@@ -35,6 +35,9 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
   const writable = (calendars.data?.calendars ?? []).filter((calendar) => (calendar.permissions & PERMISSION.write) !== 0)
   const change = (next: Parameters<typeof save>[0]) => void save(next).catch(() => toast.error(t('settings.saveFailed')))
   const zones = useQuery({ queryKey: ['calendar', 'zones'], queryFn: timeZones, staleTime: Infinity, enabled: open })
+  // The second zone is kept while hidden (Proton's), so the account's own is read.
+  const account = useQuery({ queryKey: ['calendar', 'settings'], queryFn: loadCalendarSettings, staleTime: 5 * 60_000 })
+  const secondary = account.data?.secondaryZone ?? 'UTC'
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -46,6 +49,28 @@ export function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenCh
           <div className="space-y-1.5">
             <Label htmlFor="settings-zone">{t('settings.zone')}</Label>
             <Choice id="settings-zone" value={prefs.zone} options={zoneOptions(zones.data, prefs.zone)} onChange={(zone) => void chooseZone(zone)} testId="settings-zone" />
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="settings-secondary-show"
+                checked={account.data?.showSecondaryZone ?? false}
+                disabled={!account.data}
+                onCheckedChange={(v) => change({ showSecondaryZone: v === true, secondaryZone: secondary })}
+                data-testid="settings-secondary-show"
+              />
+              <Label htmlFor="settings-secondary-show">{t('settings.secondaryZone')}</Label>
+            </div>
+            <Choice
+              id="settings-secondary-zone"
+              label={t('settings.secondaryZone')}
+              value={secondary}
+              options={zoneOptions(zones.data, secondary)}
+              onChange={(zone) => change({ secondaryZone: zone })}
+              disabled={!account.data?.showSecondaryZone}
+              testId="settings-secondary-zone"
+            />
+            <p className="text-xs text-muted-foreground">{t('settings.secondaryZoneHint')}</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="settings-week">{t('settings.weekStart')}</Label>

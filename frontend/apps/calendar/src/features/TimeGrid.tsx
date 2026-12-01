@@ -7,6 +7,7 @@ import { cn } from '@kutup/ui/lib/cn'
 import { draftCovers, ghostCovers, pressDays, pressShiftDays, type DaySpanGhost } from './DaySpan'
 import { EventChip } from './EventChip'
 import { formatHour, formatLongDate, formatTime, formatDayNumber, formatWeekday } from './format'
+import { shiftedHour, useZoneShift } from './secondaryZone'
 import { clickSpan, createSpan, DAY_MINUTES, localAt, resizeEnd, shiftLocal, snap, SNAP_MINUTES } from './gridInteraction'
 import { openMoved, openTimes, quickNew } from './moves'
 import { columns, covers, type Placed } from './placement'
@@ -67,6 +68,9 @@ export function TimeGrid({
   const columnsRef = useRef<(HTMLDivElement | null)[]>([])
   const cells = useRef(new Map<string, HTMLButtonElement>())
   const now = useNowMinutes(prefs.zone)
+  // A second zone's hours beside the view's (Proton's), left of them.
+  const shift = useZoneShift(days[0], prefs.zone, prefs.secondaryZone)
+  const gutter = shift ? '3.5rem 3.5rem' : '3.5rem'
   const popover = usePopover()
   const draft = popover?.kind === 'create' && !popover.target.allDay ? popover.target : null
   const [ghost, setGhostState] = useState<Ghost | null>(null)
@@ -271,8 +275,17 @@ export function TimeGrid({
       <div className="sr-only" role="status" aria-live="polite" data-testid="calendar-announce">
         {said}
       </div>
-      <div ref={dayRow} className="grid border-b border-border" style={{ gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))` }}>
-        <div />
+      <div ref={dayRow} className="grid border-b border-border" style={{ gridTemplateColumns: `${gutter} repeat(${days.length}, minmax(0, 1fr))` }}>
+        {shift ? (
+          <>
+            <div className="self-end pb-1 pr-2 text-right text-[11px] text-muted-foreground" data-testid="calendar-secondary-zone">
+              {shift.label}
+            </div>
+            <div className="self-end pb-1 pr-2 text-right text-[11px] text-muted-foreground">{shift.ownLabel}</div>
+          </>
+        ) : (
+          <div />
+        )}
         {days.map((day) => (
           <div
             key={day}
@@ -322,7 +335,16 @@ export function TimeGrid({
         ))}
       </div>
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto" data-testid="calendar-scroller">
-        <div className="relative grid" style={{ gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))`, height: 24 * HOUR_PX }}>
+        <div className="relative grid" style={{ gridTemplateColumns: `${gutter} repeat(${days.length}, minmax(0, 1fr))`, height: 24 * HOUR_PX }}>
+          {shift ? (
+            <div aria-hidden data-testid="calendar-secondary-hours">
+              {Array.from({ length: 24 }, (_, hour) => (
+                <div key={hour} className="pr-2 text-right text-[11px] text-muted-foreground/80" style={{ height: HOUR_PX }}>
+                  {hour === 0 ? null : formatTime(shiftedHour(hour, shift.minutes), i18n.language, prefs.hour12)}
+                </div>
+              ))}
+            </div>
+          ) : null}
           <div>
             {Array.from({ length: 24 }, (_, hour) => (
               <div key={hour} className="pr-2 text-right text-[11px] text-muted-foreground" style={{ height: HOUR_PX }}>

@@ -34,7 +34,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | The event editor | 8 | 1 | 1 |
 | Recurrence | 5 | 0 | 0 |
 | Reminders and notifications | 6 | 0 | 0 |
-| Time zones | 3 | 1 | 1 |
+| Time zones | 4 | 1 | 0 |
 | Calendars | 8 | 1 | 0 |
 | Settings | 5 | 0 | 1 |
 | Sharing: members and links | 11 | 0 | 2 |
@@ -45,7 +45,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Search and shortcuts | 1 | 1 | 1 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 3 | 1 | 1 |
-| **All** | **87** | **5** | **14** |
+| **All** | **88** | **5** | **13** |
 
 ## Views and navigation
 
@@ -125,7 +125,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Correct across DST; all-day and floating times | `psl/date/timezone.ts` | ✅ | jiff with the bundled tzdb (`features/dst.test.ts`) |
 | Primary zone | `pcc/settings/PrimaryTimezoneSection.tsx` | ✅ | the account's (`PUT /api/v1/calendar/settings`): every device shows it, reminders fire in it |
 | Auto-detect the zone, offer to update on a change | `pcc/settings/AutoDetectPrimaryTimezoneSection.tsx`, `cal/containers/settings/AskUpdateTimezoneModal.tsx` | ✅ | `features/reminders/ZonePrompt.tsx`: "Time zone changed — Update", once per new zone; `askZone` turns it off |
-| Secondary zone column | `pcc/settings/SecondaryTimezoneSection.tsx`, `ShowSecondaryTimezoneToggle.tsx` | ❌ | planned: E2 §7 |
+| Secondary zone column | `pcc/settings/SecondaryTimezoneSection.tsx`, `ShowSecondaryTimezoneToggle.tsx` | ✅ | account settings (`secondaryZone`, `showSecondaryZone`), its hours left of the view's in the day and week views (`features/secondaryZone.ts`) |
 | Per-event zones (start and end apart) | `rows/DateTimeRow.tsx` | 🟡 | one zone per event (the editor row above) |
 
 ## Calendars

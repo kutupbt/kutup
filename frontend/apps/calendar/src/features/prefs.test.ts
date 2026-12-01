@@ -9,6 +9,8 @@ const account = (change: Partial<AccountSettings> = {}): AccountSettings => ({
   defaultView: null,
   defaultCalendarId: null,
   askZone: true,
+  secondaryZone: null,
+  showSecondaryZone: false,
   ...change,
 })
 
@@ -46,5 +48,14 @@ describe('calendar settings (E2 §7)', () => {
     setPrefs({ zone: 'Europe/Berlin' })
     setAccountSettings(account({ zone: 'Asia/Tokyo' }))
     expect(calendarPrefs().zone).toBe('Europe/Berlin')
+  })
+})
+
+describe('the second zone', () => {
+  it('shows only while turned on, and the zone is kept while hidden', () => {
+    setAccountSettings(account({ secondaryZone: 'Asia/Tokyo', showSecondaryZone: true }))
+    expect(calendarPrefs().secondaryZone).toBe('Asia/Tokyo')
+    setAccountSettings(account({ secondaryZone: 'Asia/Tokyo', showSecondaryZone: false }))
+    expect(calendarPrefs().secondaryZone).toBeNull()
   })
 })

@@ -1067,6 +1067,9 @@ export interface CalendarUserSettings {
    * AutoAddConferenceLink): `notify` adds it and says so once, `on` quietly.
    */
   autoMeeting: 'notify' | 'on' | 'off'
+  /** A second zone beside the hours (Proton's); kept while hidden. */
+  secondaryZone: string | null
+  showSecondaryZone: boolean
 }
 
 export async function loadCalendarSettings(): Promise<CalendarUserSettings> {
