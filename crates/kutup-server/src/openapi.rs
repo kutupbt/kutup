@@ -684,6 +684,7 @@ All file content and metadata are encrypted client-side; the server stores only 
         crate::handlers::feedback::ResolveFeedbackRequest,
         crate::models::FeedbackSettings,
         crate::models::CalendarPublicSettings,
+        crate::models::PhotosPublicSettings,
         crate::handlers::link_reports::ReportLinkRequest,
         crate::handlers::link_reports::LinkReport,
         crate::handlers::opaque::LoginStartRequest,
