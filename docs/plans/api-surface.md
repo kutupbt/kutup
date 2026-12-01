@@ -632,9 +632,9 @@ Federation is its own protocol with its own number, as Matrix keeps
 | `/api/maps/preferences` | `/api/v1/maps/preferences` | PUT |  |
 | `/api/maps/proxy/:provider/*path` | `/api/v1/maps/proxy/:provider/*path` | GET |  |
 | `/api/pass/icon` | `/api/v1/pass/icon` | POST |  |
-| `/api/pass/pin` | `/api/v1/pass/pin` | DELETE,PUT |  |
-| `/api/pass/pin` | `/api/v1/pass/pin` | GET |  |
-| `/api/pass/pin/verify` | `/api/v1/pass/pin/verify` | POST |  |
+| `/api/pass/pin` | `/api/v1/account/pin` | DELETE,PUT | moved to the account (account-pin.md) |
+| `/api/pass/pin` | `/api/v1/account/pin` | GET | moved to the account |
+| `/api/pass/pin/verify` | `/api/v1/account/pin/verify` | POST | moved to the account |
 | `/api/pass/settings` | `/api/v1/pass/settings` | GET,PUT |  |
 | `/api/pass/vault-states` | `/api/v1/pass/vault-states` | GET |  |
 

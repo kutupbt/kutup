@@ -1830,7 +1830,7 @@
           "rate": {
             "icons": "Site simgeleri",
             "icon_fetches": "Simge için alınan siteler",
-            "pin_attempts": "Oturum kapanmadan önceki yanlış Pass PIN'leri"
+            "pin_attempts": "Oturum kapanmadan önceki yanlış hesap PIN'leri"
           }
         }
       },
@@ -1953,7 +1953,7 @@
           "rate": {
             "icons": "Yanıtlanan site simgeleri (büyük bir kasa çok ister).",
             "icon_fetches": "Simge için alınan siteler (önbellekten yanıtlananlar sayılmaz).",
-            "pin_attempts": "Oturum açma sona ermeden önce arka arkaya yanlış PIN'ler."
+            "pin_attempts": "Oturum açma sona ermeden önce arka arkaya yanlış hesap PIN'leri (Pass, Fotoğraflar)."
           }
         }
       },

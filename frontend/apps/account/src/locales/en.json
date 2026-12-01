@@ -1830,7 +1830,7 @@
           "rate": {
             "icons": "Site icons",
             "icon_fetches": "Sites fetched for icons",
-            "pin_attempts": "Wrong Pass PINs before signing out"
+            "pin_attempts": "Wrong account PINs before signing out"
           }
         }
       },
@@ -1953,7 +1953,7 @@
           "rate": {
             "icons": "Site icons answered (a large vault asks for many).",
             "icon_fetches": "Sites fetched for icons (what the cache answers does not count).",
-            "pin_attempts": "Wrong PINs in a row before the sign-in ends."
+            "pin_attempts": "Wrong account PINs in a row (Pass, Photos) before the sign-in ends."
           }
         }
       },

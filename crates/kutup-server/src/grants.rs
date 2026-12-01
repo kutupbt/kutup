@@ -22,8 +22,8 @@ const PREFIX: &str = "kg1_";
 /// What a grant allows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
-    /// Setting or removing the Pass PIN.
-    Pass,
+    /// Setting or removing the account's PIN (docs/plans/account-pin.md).
+    Pin,
     /// A new password (re-registration of the same key binding).
     PasswordChange,
     /// Turning two-step sign-in off or on.
@@ -48,7 +48,7 @@ pub enum Purpose {
 impl Purpose {
     pub fn as_str(self) -> &'static str {
         match self {
-            Purpose::Pass => "pass",
+            Purpose::Pin => "pin",
             Purpose::PasswordChange => "passwordChange",
             Purpose::Totp => "totp",
             Purpose::AdminReset => "adminReset",
@@ -64,7 +64,7 @@ impl Purpose {
     /// What a reauth may ask a grant for (`for` at login/start).
     pub fn for_reauth(name: &str) -> Option<Purpose> {
         Some(match name {
-            "pass" => Purpose::Pass,
+            "pin" => Purpose::Pin,
             "passwordChange" => Purpose::PasswordChange,
             "totp" => Purpose::Totp,
             "adminReset" => Purpose::AdminReset,

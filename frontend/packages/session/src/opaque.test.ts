@@ -42,9 +42,9 @@ describe('opaqueLogin', () => {
     post.mockImplementation((path: string) =>
       Promise.resolve({ data: path === '/auth/login/start' ? { loginId: 'L', credentialResponse: 'ke2', suite: 1 } : { grant: 'g' } }),
     )
-    const { data, signIn: opened } = await opaqueLogin<{ grant: string }>('pw', { purpose: 'reauth', for: 'pass' })
+    const { data, signIn: opened } = await opaqueLogin<{ grant: string }>('pw', { purpose: 'reauth', for: 'pin' })
     expect(post.mock.calls).toEqual([
-      ['/auth/login/start', { credentialRequest: 'ke1', purpose: 'reauth', for: 'pass' }],
+      ['/auth/login/start', { credentialRequest: 'ke1', purpose: 'reauth', for: 'pin' }],
       ['/auth/login/finish', { loginId: 'L', credentialFinalization: 'ke3-for-ke2' }],
     ])
     expect(data).toEqual({ grant: 'g' })
