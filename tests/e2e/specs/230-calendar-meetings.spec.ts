@@ -81,3 +81,59 @@ test('a Kutup meeting is added to an event, joined from it, and added back from 
   expect(back.url()).not.toContain('#')
   await context.close()
 })
+
+// Proton's auto-add: an event's first guest brings a Kutup meeting. The
+// first time it says so, with "Turn off auto-add"; turned off, the next
+// event's guest brings none.
+test('a Kutup meeting comes with the first guest until auto-add is turned off', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } })
+  await context.addInitScript(() => {
+    localStorage.setItem('kutup.calendar.prefs', JSON.stringify({ zone: 'UTC', weekStart: 1, hour12: false }))
+    localStorage.setItem('kutup.calendar.notificationBannerDismissed', '1')
+  })
+  await registerAccount(context, newAccount('calauto', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('calendar', '/?view=week&date=2031-05-06'))
+  await expect(page.getByTestId('calendar-list-item').filter({ hasText: 'My calendar' })).toBeVisible({ timeout: 120_000 })
+  const settings = (await (await page.request.get(apiUrl('/auth/settings'))).json()) as { chat: { callLinks?: boolean } }
+  test.skip(settings.chat.callLinks !== true, 'this stack has no SFU (docker compose --profile sfu)')
+
+  const openEditor = async (slot: string) => {
+    await page.getByTestId('calendar-scroller').evaluate((el) => {
+      el.scrollTop = 12 * 48
+    })
+    await page.getByTestId(`calendar-slot-${slot}`).click()
+    await page.getByTestId('create-popover-more').click()
+    const editor = page.getByRole('dialog', { name: 'New event' })
+    await editor.getByTestId('event-title').fill('Planning')
+    await editor.getByTestId('event-participant-input').fill('guest@outside.test')
+    await editor.getByTestId('event-participant-add').click()
+    await expect(editor.getByTestId('event-participant')).toContainText('guest@outside.test')
+    return editor
+  }
+
+  // The first guest brings a meeting, and says so once.
+  const editor = await openEditor('2031-05-06-28')
+  await expect(editor.getByTestId('event-meeting-link')).toHaveText('Kutup meeting', { timeout: 30_000 })
+  const notice = page.getByText('We added a Kutup meeting to this event.')
+  await expect(notice).toBeVisible()
+  const turnedOff = page.waitForRequest((sent) => sent.method() === 'PUT' && new URL(sent.url()).pathname === '/api/v1/calendar/settings' && (sent.postData() ?? '').includes('"off"'))
+  await page.getByRole('button', { name: 'Turn off auto-add' }).click()
+  expect(JSON.parse((await turnedOff).postData() ?? '{}')).toEqual({ autoMeeting: 'off' })
+  await expect(page.getByText('Kutup meetings are no longer added automatically.').last()).toBeVisible()
+  await editor.getByTestId('event-meeting-remove').click()
+  await page.keyboard.press('Escape')
+  await expect(editor).toBeHidden()
+
+  // Off: the next event's guest brings none; adding one by hand still works.
+  const next = await openEditor('2031-05-07-28')
+  await expect(next.getByTestId('event-meeting-add')).toBeVisible()
+  await expect(next.getByTestId('event-meeting-link')).toHaveCount(0)
+
+  // Settings shows it off, for the account.
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Settings' }).first().click()
+  await expect(page.getByTestId('settings-auto-meeting')).not.toBeChecked()
+  await context.close()
+})

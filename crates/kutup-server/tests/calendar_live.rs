@@ -1815,7 +1815,8 @@ fn calendar_settings_follow_the_account() {
     assert_eq!(
         get(),
         json!({ "zone": null, "weekStart": null, "hour12": null, "weekNumbers": false,
-                "defaultView": null, "defaultCalendarId": null, "askZone": true })
+                "defaultView": null, "defaultCalendarId": null, "askZone": true,
+                "autoMeeting": "notify" })
     );
     let r = put(json!({ "zone": "Europe/Istanbul", "weekStart": 1, "hour12": false }));
     assert_eq!(r.status(), StatusCode::OK);
@@ -1844,10 +1845,16 @@ fn calendar_settings_follow_the_account() {
         (get()["zone"].clone(), get()["weekStart"].as_i64()),
         (Value::Null, Some(1))
     );
+    // Meetings with guests (Proton's auto-add): said once, then quiet, or off.
+    for auto in ["on", "off", "notify"] {
+        assert_eq!(put(json!({ "autoMeeting": auto })).status(), StatusCode::OK);
+        assert_eq!(get()["autoMeeting"], auto);
+    }
     for bad in [
         json!({ "weekStart": 7 }),
         json!({ "defaultView": "year" }),
         json!({ "zone": "Mars/Olympus" }),
+        json!({ "autoMeeting": "always" }),
     ] {
         assert_eq!(put(bad.clone()).status(), StatusCode::BAD_REQUEST, "{bad}");
     }

@@ -1062,6 +1062,11 @@ export interface CalendarUserSettings {
   defaultCalendarId: string | null
   /** Ask to update the zone when this device's changed (Proton's). */
   askZone: boolean
+  /**
+   * A Kutup meeting added with an event's first guest (Proton's
+   * AutoAddConferenceLink): `notify` adds it and says so once, `on` quietly.
+   */
+  autoMeeting: 'notify' | 'on' | 'off'
 }
 
 export async function loadCalendarSettings(): Promise<CalendarUserSettings> {

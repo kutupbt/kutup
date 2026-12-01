@@ -34,7 +34,13 @@
     "copied": "Toplantı bağlantısı kopyalandı",
     "copyFailed": "Bağlantı kopyalanamadı.",
     "remove": "Toplantıyı bu etkinlikten kaldır",
-    "untitled": "Toplantı"
+    "untitled": "Toplantı",
+    "autoAdded": "Bu etkinliğe bir Kutup toplantısı eklendi.",
+    "autoAddOff": "Otomatik eklemeyi kapat",
+    "autoAddTurnedOff": "Kutup toplantıları artık otomatik eklenmeyecek.",
+    "autoAddFailed": "Ayar kaydedilemedi. Yeniden deneyin.",
+    "autoSetting": "Katılımcı davet ettiğimde Kutup toplantısı ekle",
+    "autoSettingHint": "Bir etkinliğe ilk katılımcı eklendiğinde, zaten bir bağlantısı yoksa toplantı bağlantısı eklenir."
   },
   "feeds": {
     "new": "URL'den takvim ekle",

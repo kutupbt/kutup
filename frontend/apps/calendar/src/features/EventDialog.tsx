@@ -80,6 +80,8 @@ export function EventDialog() {
   // The participants (docs/plans/calendar-e4.md §4), and what a save's
   // messages didn't reach ("Send again").
   const [participants, setParticipants] = useState<Attendee[]>([])
+  // Each step from no guests to some: a Kutup meeting may come with it (Proton's auto-add).
+  const [firstGuest, setFirstGuest] = useState(0)
   const [unsent, setUnsent] = useState<{ failures: SendFailure[]; messages: InvitationMessage[] } | null>(null)
   const pinned = usePinnedKeys()
   const limits = useQuery({ queryKey: ['calendar', 'invitation-limits'], queryFn: invitationLimits, staleTime: Infinity })
@@ -395,7 +397,10 @@ export function EventDialog() {
                   <Label htmlFor="event-participants-input">{t('invitations.field')}</Label>
                   <ParticipantsRow
                     participants={invitedCopy ? [] : participants}
-                    onChange={setParticipants}
+                    onChange={(next) => {
+                      if (participants.length === 0 && next.length > 0) setFirstGuest((count) => count + 1)
+                      setParticipants(next)
+                    }}
                     isOwnAddress={(address) => account.data?.isOwnAddress(address) ?? false}
                     max={limits.data?.attendeesPerEvent ?? 100}
                     busyShownMax={limits.data?.busyShownMax ?? 10}
@@ -423,7 +428,7 @@ export function EventDialog() {
                 <Label htmlFor="event-location">{t('events.location')}</Label>
                 <Input id="event-location" value={draft.location} onChange={(e) => set({ location: e.target.value })} maxLength={MAX_LOCATION} />
               </div>
-              <MeetingRow draft={draft} weekStart={prefs.weekStart} onChange={(conference) => set({ conference })} />
+              <MeetingRow draft={draft} weekStart={prefs.weekStart} onChange={(conference) => set({ conference })} firstGuest={firstGuest} />
               <div className="space-y-1.5">
                 <Label htmlFor="event-description">{t('events.description')}</Label>
                 <Textarea id="event-description" value={draft.description} onChange={(e) => set({ description: e.target.value })} maxLength={MAX_DESCRIPTION} rows={3} />

@@ -6,6 +6,7 @@ import { Label } from '@kutup/ui/components/label'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
 import { toast } from 'sonner'
 import { Choice } from '../Choice'
+import { AutoMeetingSetting } from '../meetings/AutoMeetingSetting'
 
 /**
  * Proton's `CalendarInvitationsSection`: the language invitations and
@@ -57,6 +58,7 @@ export function InvitationSettings() {
           <p className="text-xs text-muted-foreground">{t('invitations.settings.autoAddHint')}</p>
         </div>
       </div>
+      <AutoMeetingSetting />
     </div>
   )
 }

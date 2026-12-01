@@ -3274,7 +3274,7 @@ fireAt }] }`: the open app fires its own notifications from these.
 The account's calendar settings (Proton's calendar user settings;
 docs/plans/calendar.md, E2 §7), the same on every device:
 `{ zone, weekStart, hour12, weekNumbers, defaultView, defaultCalendarId,
-askZone }`.
+askZone, autoMeeting }`.
 
 - `zone`: the IANA zone the account's calendars show in, where all-day
   reminders fire (`null`: UTC). `400 unknownZone` for a zone the bundled
@@ -3289,6 +3289,9 @@ askZone }`.
   written to); `403 notWritable` for one the caller doesn't write to, a
   calendar from a URL included. Deleting the calendar clears it.
 - `askZone` (true): ask to update the zone when the device's changed.
+- `autoMeeting` (`notify`): a Kutup meeting added to an event with its
+  first guest (Proton's auto-add): `notify` adds it and says so once (the
+  client then sets `on`), `on` adds it quietly, `off` never.
 
 `PUT` changes only the fields sent; `null` clears one that may be empty. A
 value out of range is `400`.
