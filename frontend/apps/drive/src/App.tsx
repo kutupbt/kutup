@@ -10,24 +10,17 @@ import { DriveSourceProvider, PublicSourceProvider, SessionSourceProvider } from
 import { Toaster } from '@kutup/ui/components/sonner'
 import { TooltipProvider } from '@kutup/ui/components/tooltip'
 import { Boot } from './app/Boot'
-import { DriveShell } from './app/DriveShell'
-import { NewMenu } from './features/create/NewMenu'
-import { CurrentFolderProvider } from './features/drive/currentFolder'
-import { FolderPage } from './features/folder/FolderPage'
-import { PublicSharePage } from './public/PublicSharePage'
-import { SearchPage } from './features/search/SearchPage'
-import { SharedByMePage } from './features/shared/SharedByMePage'
-import { SharedPage } from './features/shared/SharedPage'
-import { TrashPage } from './features/trash/TrashPage'
+import { KutupFrame } from './app/KutupFrame'
+import { CurrentFolderProvider } from '@kutup/drive-screens/currentFolder'
+import { DriveRoutes } from '@kutup/drive-screens/DriveRoutes'
+import { PublicSharePage } from '@kutup/drive-screens/PublicSharePage'
 import { kutupDriveSource } from './source/kutupSource'
-import { DriveSettingsPage } from './features/settings/DriveSettingsPage'
 import { UploadPanel } from '@kutup/drive-ui/UploadPanel'
 import { useRequiredSession } from '@kutup/session/store'
 import { kutupPublicSource } from './source/kutupPublic'
 import { kutupSessionSource } from './source/kutupSession'
 import { useUploadActions } from './source/kutup/uploads/useUploadActions'
 import { setThumbnailStoredListener } from '@kutup/drive-core/thumbnailQueue'
-import { NotFoundPage } from './NotFoundPage'
 
 /** Thumbnails stored in the background show up without a reload. */
 function ThumbnailRefresh() {
@@ -81,17 +74,8 @@ function SignedIn() {
             {/* A file opens full screen, outside the Drive frame. */}
             <Route path="/file/:cid/:fid" element={<FileRoute />} />
             <Route path="/shared/file/:fid" element={<FileRoute shared />} />
-            <Route element={<DriveShell primaryAction={<NewMenu />} />}>
-              <Route index element={<FolderPage />} />
-              <Route path="/folders/:id" element={<FolderPage />} />
-              <Route path="/remote/:shareId" element={<FolderPage />} />
-              <Route path="/shared" element={<SharedPage />} />
-              <Route path="/shared-by-me" element={<SharedByMePage />} />
-              <Route path="/search" element={<SearchPage />} />
-              <Route path="/trash" element={<TrashPage />} />
-              <Route path="/settings" element={<DriveSettingsPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
+            {/* Drive's pages, in the frame with Kutup's account parts. */}
+            <Route path="*" element={<DriveRoutes frame={<KutupFrame />} />} />
           </Routes>
           <DriveUploadPanel />
         </CurrentFolderProvider>

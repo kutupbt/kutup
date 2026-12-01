@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { isShortcutPress } from '@kutup/ui/lib/shortcutKey'
 import api from './client'
 
 /**
@@ -67,15 +68,10 @@ export async function setShortcutsEnabled(next: boolean): Promise<void> {
 }
 
 /**
- * Whether a key press is the app's to take as a shortcut (Proton's
- * `isBusy`): not while typing, not with a dialog or menu open, not with a
- * modifier, and only with shortcuts on.
+ * Whether a key press is the app's to take as a shortcut: only with shortcuts
+ * on, and only a press that may be one (`isShortcutPress`: not while typing,
+ * not with a dialog or menu open, not with a modifier).
  */
 export function isShortcutKey(event: KeyboardEvent): boolean {
-  if (!enabled || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return false
-  const target = event.target
-  if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="dialog"], [role="alertdialog"], [role="menu"]'))) {
-    return false
-  }
-  return !document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"]')
+  return enabled && isShortcutPress(event)
 }

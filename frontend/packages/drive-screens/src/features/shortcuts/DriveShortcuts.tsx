@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSessionSource } from '@kutup/drive-source/context'
-import { isShortcutKey } from '@kutup/session/shortcuts'
+import { isShortcutPress } from '@kutup/ui/lib/shortcutKey'
 import { ShortcutsDialog, type ShortcutSection } from '@kutup/ui/components/shortcuts-dialog'
 import { openShortcuts, useShortcutsOpen } from './shortcutsState'
 
@@ -20,13 +20,13 @@ export function DriveShortcuts() {
   const enabled = useShortcutsEnabled()
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== '?' || !isShortcutKey(event)) return
+      if (event.key !== '?' || !enabled || !isShortcutPress(event)) return
       event.preventDefault()
       openShortcuts()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [enabled])
   const sections: ShortcutSection[] = [
     {
       name: t('keys.basic'),

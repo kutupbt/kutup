@@ -30,6 +30,8 @@
 /* The shared map component (@kutup/map) styles its own elements. */
 @source '../../../map/src';
 @source '../../../drive-ui/src';
+/* The Drive screens (@kutup/drive-screens), in Kutup's Drive app. */
+@source '../../../drive-screens/src';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

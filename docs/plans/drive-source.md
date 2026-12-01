@@ -267,8 +267,43 @@ the version-retention setter on `DriveSource`.
    public page off drive-core, session, `editors/public/*` and the account
    sources (`useDriveSource`, `useSessionSource`): the trust boundary of the
    review.
-4. **Package move:** `@kutup/drive-screens` with `DriveFrame`, the routes, the
-   public page and the string namespace.
+4. **Package move** (done): `@kutup/drive-screens`
+   (`frontend/packages/drive-screens`) holds the screens (`src/features/*`, moved
+   unchanged apart from the shortcut keys below), the public page
+   (`./PublicSharePage`) and "not found". It exports:
+   - `<DriveFrame userMenu appSwitcher banner sidebarFooter />`: New, the
+     sidebar's places, the search and the keyboard shortcuts, with the page in
+     an `<Outlet />`. `sidebarFooter` is one prop more than agreed: what Kutup
+     shows under the sidebar (feedback and the storage meter) needs the session
+     and drive-core, so it is the app's as well.
+   - `<DriveRoutes frame={…} />`: the pages in the frame, under the app's
+     catch-all route (Kutup keeps its full-screen file routes beside it).
+   - `./currentFolder` (the provider the app puts around routes and upload
+     panel) and `./LinkDialog` (Kutup's sharing slots show their links in it).
+   - Its strings, `./locales/en.json` and `tr.json`, which the app merges as it
+     does the editors' (`mergeMessages`, which refuses a key defined twice).
+     Kutup's app keeps only the strings of its own code (boot, its sharing
+     dialogs and slots). The package's `i18n.test.ts` checks its locale folder
+     against its sources (en and tr alike, none empty, none missing); Kutup's
+     and the file page's checks load it too.
+
+   Kutup's app is now its boot, its sources, and `KutupFrame` (`DriveFrame` with
+   Kutup's head-state banner, app switcher, user menu, feedback and storage
+   meter; it also keeps the UI preferences and the people's profile keys
+   current, as `DriveShell` did) given to `DriveRoutes`.
+
+   **`isShortcutKey` was not pure:** it also read the account's switch, which is
+   the session's. The pure part, `isShortcutPress` (not while typing, not with a
+   dialog or menu open, not with a modifier), went to `@kutup/ui/lib/shortcutKey`
+   rather than into the screens package: session re-exporting from the screens
+   would make a package cycle (screens → editors → session → screens).
+   `@kutup/session/shortcuts`' `isShortcutKey` is now "switch on and
+   `isShortcutPress`" (Calendar unchanged); the screens combine
+   `isShortcutPress` with `useSessionSource().useShortcutsEnabled()`.
+
+   The lint rules moved with the code: `packages/drive-screens/src/**` may not
+   import drive-core or any of `@kutup/session`, and `src/public/**` keeps its
+   stricter rule. Tailwind scans the package (`packages/ui/src/styles/tokens.css`).
 
 ## Review
 
