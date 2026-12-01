@@ -1,6 +1,6 @@
 # One PIN for the account: Pass's lock and Photos' Hidden (proposal)
 
-Status: **proposed 2026-12-01**, for the user's approval. Nothing is built yet.
+Status: **approved 2026-12-01**. The user answered the two questions (below). Next: slice 1.
 
 ## Why
 
@@ -55,7 +55,7 @@ So the PIN moves from Pass to the account, keeps everything Pass relies on, and 
   - else the account password, through a reauth with the new `photos` purpose (a check only, no grant kept).
 
   These are Ente's web behaviour, with the PIN in place of the desktop app lock.
-- **Five minutes:** a yes holds for five minutes in that tab, as Ente's does. Another visit after that asks again.
+- **How long:** a yes holds in that tab for the site setting `photos.hidden_unlock_minutes` (default 5, Ente's). Another visit after that asks again.
   - Leaving Hidden does not end it early. Signing out does.
   - There is no toggle: Ente has none, and anyone who uses Hidden wants it.
 - **Elsewhere:** Hidden photos already stay out of the timeline, places, search and albums (`marks.hidden`). The gate covers the only place they show.
@@ -75,7 +75,7 @@ So the PIN moves from Pass to the account, keeps everything Pass relies on, and 
 
 Each slice ships with its tests; Pass's specs must pass after slice 1.
 
-## Questions for the user
+## Decisions (the user, 2026-12-01)
 
-1. **Five minutes for Hidden (Ente's):** keep it, or make it a site setting? Limits are usually admin-editable, but Ente fixes this one.
-2. **No PIN set:** should Hidden ask for the password (Ente's behaviour), or should Photos offer to set a PIN first?
+1. **How long Hidden stays open:** an administrators' site setting, `photos.hidden_unlock_minutes`. It defaults to Ente's 5 minutes and can be set per site and per account, as every limit is (memory: limits are site settings).
+2. **No PIN:** Hidden asks for the account password (Ente's behaviour).
