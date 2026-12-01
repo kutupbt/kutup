@@ -4,7 +4,7 @@ import { Commander } from '@kutup/ui/components/commander'
 import type { CommanderItem } from '@kutup/ui/lib/commanderItems'
 import { useNewEventDefaults } from './newEventDefaults'
 import { openShortcuts } from './shortcutsState'
-import { Calendar as MonthIcon, List as ListIcon, CalendarCheck, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { Calendar as MonthIcon, List as ListIcon, Search as SearchIcon, CalendarCheck, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCalendars, useEvents, type Calendar } from '@kutup/calendar-core/api'
@@ -90,6 +90,7 @@ export function CalendarPage() {
         { id: 'week', label: t('keys.week'), icon: CalendarRange, keys: ['W'], action: () => go({ view: 'week', range: 0 }) },
         { id: 'month', label: t('keys.month'), icon: MonthIcon, keys: ['M'], action: () => go({ view: 'month', range: 0 }) },
         { id: 'agenda', label: t('keys.agenda'), icon: ListIcon, keys: ['A'], action: () => go({ view: 'agenda', range: 0 }) },
+        { id: 'search', label: t('keys.search'), icon: SearchIcon, keys: ['/'], action: () => document.querySelector<HTMLInputElement>('[data-testid="calendar-search"]')?.focus() },
         { id: 'next', label: t('keys.next'), icon: ChevronRight, keys: ['→'], action: () => go({ date: stepDate(view, date, customRange, 1) }) },
         { id: 'previous', label: t('keys.previous'), icon: ChevronLeft, keys: ['←'], action: () => go({ date: stepDate(view, date, customRange, -1) }) },
       ]
