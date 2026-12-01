@@ -42,10 +42,10 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Invitations | 10 | 0 | 0 |
 | Import, export and other calendars | 4 | 0 | 0 |
 | Video calls | 1 | 0 | 0 |
-| Search and shortcuts | 2 | 0 | 1 |
+| Search and shortcuts | 3 | 0 | 0 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 4 | 0 | 1 |
-| **All** | **98** | **1** | **7** |
+| **All** | **99** | **1** | **6** |
 
 ## Views and navigation
 
@@ -223,7 +223,7 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 | Feature | Proton | Kutup | Notes / where |
 |---|---|---|---|
 | N, T, 1 2 3, ← → | `cal/hooks/useCalendarHotkeys.ts` | ✅ | `features/CalendarPage.tsx` |
-| Search events (`/`): an encrypted index in the browser, results by date | `cal/containers/calendar/search/`, `cal/containers/EncryptedSearchLibraryProvider.tsx` | ❌ | UX parity table; not planned |
+| Search events (`/`): an encrypted index in the browser, results by date | `cal/containers/calendar/search/`, `cal/containers/EncryptedSearchLibraryProvider.tsx` | ✅ | `features/search/` on Mail's engine (`packages/calendar-core/src/search.ts`), sealed in IndexedDB, followed through `events/revisions`; off until turned on, as Proton; [calendar.md, Search](calendar.md) |
 | Shortcuts list (`?`) and the quick actions menu (Meta+K) | `pcc/shortcutsModal/CalendarShortcutsModal.tsx`, `CalendarShortcutsAndCommander.tsx` | ✅ | `?` lists them with the switch (#459); Proton's set plus D W M; Meta+K (Ctrl+K) opens the shared `Commander` with Proton's actions (`packages/ui/src/components/commander.tsx`) |
 
 ## Booking pages

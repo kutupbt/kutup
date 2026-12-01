@@ -17,6 +17,7 @@ export function CalendarShortcuts() {
         { name: t('keys.newEvent'), keys: ['N'] },
         { name: t('keys.help'), keys: ['?'] },
         { name: t('keys.commander'), keys: [/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl', 'K'] },
+        { name: t('keys.search'), keys: ['/'] },
       ],
     },
     {

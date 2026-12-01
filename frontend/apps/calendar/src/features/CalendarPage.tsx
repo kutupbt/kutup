@@ -4,7 +4,7 @@ import { Commander } from '@kutup/ui/components/commander'
 import type { CommanderItem } from '@kutup/ui/lib/commanderItems'
 import { useNewEventDefaults } from './newEventDefaults'
 import { openShortcuts } from './shortcutsState'
-import { Calendar as MonthIcon, List as ListIcon, CalendarCheck, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { Calendar as MonthIcon, List as ListIcon, Search as SearchIcon, CalendarCheck, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCalendars, useEvents, type Calendar } from '@kutup/calendar-core/api'
@@ -27,6 +27,8 @@ import { openPopover, usePopover } from './popoverState'
 import { holdTouches, pressActive } from './press'
 import { useNarrow } from './narrow'
 import { useCalendarPrefs } from './prefs'
+import { SearchBox } from './search/SearchBox'
+import { useCalendarSearch } from './search/useCalendarSearch'
 import { TimeGrid } from './TimeGrid'
 import { AgendaView } from './AgendaView'
 import { useNowMinutes, useToday } from './today'
@@ -36,6 +38,7 @@ import { shownDays, stepDate, useCalendarLocation, VIEWS } from './viewState'
 export function CalendarPage() {
   const { t, i18n } = useTranslation()
   const prefs = useCalendarPrefs()
+  const search = useCalendarSearch()
   const today = useToday(prefs.zone)
   const nowMinutes = useNowMinutes(prefs.zone)
   const location = useCalendarLocation(today)
@@ -87,6 +90,7 @@ export function CalendarPage() {
         { id: 'week', label: t('keys.week'), icon: CalendarRange, keys: ['W'], action: () => go({ view: 'week', range: 0 }) },
         { id: 'month', label: t('keys.month'), icon: MonthIcon, keys: ['M'], action: () => go({ view: 'month', range: 0 }) },
         { id: 'agenda', label: t('keys.agenda'), icon: ListIcon, keys: ['A'], action: () => go({ view: 'agenda', range: 0 }) },
+        { id: 'search', label: t('keys.search'), icon: SearchIcon, keys: ['/'], action: () => document.querySelector<HTMLInputElement>('[data-testid="calendar-search"]')?.focus() },
         { id: 'next', label: t('keys.next'), icon: ChevronRight, keys: ['→'], action: () => go({ date: stepDate(view, date, customRange, 1) }) },
         { id: 'previous', label: t('keys.previous'), icon: ChevronLeft, keys: ['←'], action: () => go({ date: stepDate(view, date, customRange, -1) }) },
       ]
@@ -155,6 +159,7 @@ export function CalendarPage() {
             {t('view.weekNumber', { week: isoWeek(date) })}
           </span>
         ) : null}
+        <SearchBox search={search} />
         <div role="tablist" aria-label={t('view.label')} className="hidden rounded-md border border-border p-0.5 md:flex">
           {VIEWS.map((option) => (
             <button

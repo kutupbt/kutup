@@ -2032,3 +2032,111 @@ fn holiday_calendars_are_the_administrators_list() {
         StatusCode::OK
     );
 }
+
+/// What a browser's search index follows (docs/plans/calendar.md, "Search"):
+/// every event's id with its own and its shared part's revision, by id, in
+/// pages; an edit raises a revision, a deleted event leaves the list, and
+/// someone with no access to the calendar reads none of it.
+#[test]
+fn event_revisions_follow_the_calendar() {
+    let Ok(base) = std::env::var("KUTUP_LIVE_SERVER") else {
+        eprintln!("KUTUP_LIVE_SERVER not set; skipping");
+        return;
+    };
+    let base = base.trim_end_matches('/').to_string();
+    let c = crate::common::client();
+    let ada = owner(&c, &base);
+    let eve = owner(&c, &base);
+    let (calendar, key) = made_calendar(&c, &base, &ada, "Search");
+    let revisions = |user: &User, query: &str| {
+        bearer(
+            c.get(format!(
+                "{base}/api/v1/calendar/calendars/{calendar}/events/revisions{query}"
+            )),
+            &user.token,
+        )
+        .send()
+        .unwrap()
+    };
+    let listed = |query: &str| -> Value {
+        let r = revisions(&ada.user, query);
+        assert_eq!(r.status(), StatusCode::OK);
+        r.json().unwrap()
+    };
+    assert_eq!(listed(""), json!({ "events": [], "next": null }));
+
+    let mut ids = Vec::new();
+    for (uid, summary) in [("a@test", "One"), ("b@test", "Two")] {
+        let event = seal(
+            &fields(uid, "2026-12-01T09:00:00", "2026-12-01T10:00:00", summary),
+            &key,
+            &ada.secret_key,
+        );
+        let results = sync(&c, &base, &ada, &calendar, json!([create(event)]));
+        assert_eq!(results[0]["status"], 200, "{results:?}");
+        ids.push(results[0]["event"]["id"].as_str().unwrap().to_owned());
+    }
+    ids.sort();
+
+    // By id, in pages of one when asked.
+    let first = listed("?limit=1");
+    assert_eq!(first["events"].as_array().unwrap().len(), 1);
+    assert_eq!(first["events"][0][0], ids[0].as_str());
+    assert_eq!(first["next"], ids[0].as_str());
+    let second = listed(&format!("?limit=1&afterId={}", ids[0]));
+    assert_eq!(second["events"][0][0], ids[1].as_str());
+    assert_eq!(second["next"], Value::Null);
+    let all = listed("");
+    assert_eq!(all["events"].as_array().unwrap().len(), 2);
+    let revision_of = |page: &Value, id: &str| -> (i64, i64) {
+        let row = page["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row[0] == id)
+            .unwrap();
+        (row[1].as_i64().unwrap(), row[2].as_i64().unwrap())
+    };
+    let (own, shared) = revision_of(&all, &ids[0]);
+    assert_eq!(own, 1);
+
+    // An edit raises the event's revision: the index reads it again.
+    let later = seal(
+        &fields(
+            "a@test",
+            "2026-12-02T09:00:00",
+            "2026-12-02T10:00:00",
+            "One, moved",
+        ),
+        &key,
+        &ada.secret_key,
+    );
+    let results = sync(
+        &c,
+        &base,
+        &ada,
+        &calendar,
+        json!([{ "update": { "id": ids[0], "baseRevision": 1, "event": later } }]),
+    );
+    assert_eq!(results[0]["status"], 200, "{results:?}");
+    let (own_after, shared_after) = revision_of(&listed(""), &ids[0]);
+    assert!(own_after > own && shared_after >= shared);
+
+    // A deleted event leaves the list: the index drops it.
+    let results = sync(
+        &c,
+        &base,
+        &ada,
+        &calendar,
+        json!([{ "delete": { "id": ids[1], "baseRevision": 1 } }]),
+    );
+    assert_eq!(results[0]["status"], 200, "{results:?}");
+    let left = listed("");
+    assert_eq!(left["events"].as_array().unwrap().len(), 1);
+    assert_eq!(left["events"][0][0], ids[0].as_str());
+
+    // Not Eve's calendar: nothing listed.
+    assert!(!revisions(&eve.user, "").status().is_success());
+
+    drop_calendars(&c, &base, &ada, &[&calendar]);
+}

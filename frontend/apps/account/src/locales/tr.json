@@ -1083,6 +1083,8 @@
         "calendarInvitationsPerOrganizerHint": "Bu sunucudaki bir kişinin bir hesabın takviminde aynı anda bulundurabileceği davetler; sınırı aşınca davetleri yalnızca e-postayla gelir.",
         "calendarFeedRefreshHours": "URL takvimi yenileme (saat)",
         "calendarFeedRefreshHoursHint": "Sunucunun URL'den eklenen her takvimi ne sıklıkla yeniden aldığı.",
+        "calendarRevisionsPage": "Takvim araması: istek başına değişiklik",
+        "calendarRevisionsPageHint": "Bir tarayıcı arama dizini için takvimdeki hangi etkinliklerin değiştiğine bakarken tek isteğin kaç etkinlik listelediği.",
         "calendarFeedsPerAccount": "Hesap başına URL takvimi",
         "calendarFeedsPerAccountHint": "Bir hesabın ekleyebileceği URL takvimi sayısı.",
         "calendarFeedMaxBytes": "En büyük takvim akışı",

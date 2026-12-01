@@ -133,7 +133,7 @@ function people(message: MailMessage): string {
 }
 
 /** One IndexedDB database of sealed records, by id. */
-class SealedStore {
+export class SealedStore {
   private constructor(private readonly db: IDBDatabase) {}
 
   /** `onClosed`: another tab deletes the database, so this one lets go. */

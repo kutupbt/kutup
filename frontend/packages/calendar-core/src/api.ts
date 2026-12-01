@@ -274,6 +274,8 @@ export interface EventRow {
   sequence: number
   /** Starts at 1; each update adds one, and names the one it was made from. */
   revision: number
+  /** The shared row's revision (an organizer's change moves it on a copy too); absent from older servers. */
+  sharedRevision?: number
   modifiedAt: string
   /** The caller's own reminders for it; null: the calendar's defaults. */
   reminders: Reminder[] | null
