@@ -30,8 +30,9 @@ test('a second time zone shows its hours beside the view and is kept while hidde
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('calendar-secondary-zone')).toHaveText('GMT+9', { timeout: 30_000 })
   const hours = page.getByTestId('calendar-secondary-hours').locator('div')
-  await expect(hours.nth(9)).toHaveText('15:00')
-  await expect(hours.nth(20)).toHaveText('02:00')
+  // In the app language's clock: 15:00 or 3:00 PM.
+  await expect(hours.nth(9)).toHaveText(/^(15:00|3:00\sPM)$/)
+  await expect(hours.nth(20)).toHaveText(/^(02:00|2:00\sAM)$/)
 
   // On the account: there after a reload.
   await page.reload()

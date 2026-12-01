@@ -37,6 +37,10 @@ test('a holiday calendar is added from the directory, once', async ({ browser })
 
   // Added already: the dialog says so.
   await page.getByTestId('calendar-add-holidays').click()
+  await dialog.getByTestId('holidays-country').click({ timeout: 30_000 })
+  await page.getByRole('option', { name: /^(Türkiye|Turkey)$/ }).click()
+  await dialog.getByTestId('holidays-language').click()
+  await page.getByRole('option', { name: 'Turkish', exact: true }).click()
   await expect(dialog.getByTestId('holidays-added')).toBeVisible({ timeout: 30_000 })
   await expect(dialog.getByTestId('holidays-add')).toBeDisabled()
   await context.close()
