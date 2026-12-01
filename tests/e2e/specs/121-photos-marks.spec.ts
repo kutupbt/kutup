@@ -68,8 +68,11 @@ test('the viewer zooms in and back out', async ({ browser }) => {
   await chooser.setFiles(['one.png', 'two.png'].map((name) => ({ name, mimeType: 'image/png', buffer: PNG })))
   await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
 
-  await page.getByRole('button', { name: /^one\.png,/ }).click()
+  // The first photo in the grid: → has one after it.
+  await page.getByRole('button', { name: /\.png,/ }).first().click()
   const stage = page.getByTestId('viewer-zoom')
+  const shown = page.locator('img[data-viewer-image]')
+  const first = await shown.getAttribute('alt', { timeout: 30_000 })
   await expect(stage).toHaveAttribute('data-scale', '1.00', { timeout: 60_000 })
   await stage.dblclick()
   await expect(stage).toHaveAttribute('data-scale', '2.50')
@@ -94,10 +97,9 @@ test('the viewer zooms in and back out', async ({ browser }) => {
 
   // A slideshow goes on by itself and stops at the last photo.
   await page.keyboard.press('ArrowLeft')
-  const shown = page.locator('img[data-viewer-image]')
-  await expect(shown).toHaveAttribute('alt', 'one.png', { timeout: 30_000 })
+  await expect(shown).toHaveAttribute('alt', first!, { timeout: 30_000 })
   await page.getByTestId('viewer-slideshow').click()
-  await expect(shown).toHaveAttribute('alt', 'two.png', { timeout: 15_000 })
+  await expect(shown).not.toHaveAttribute('alt', first!, { timeout: 15_000 })
   await expect(page.getByTestId('viewer-slideshow')).toHaveAttribute('aria-pressed', 'false', { timeout: 15_000 })
   await context.close()
 })
