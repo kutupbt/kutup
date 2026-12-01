@@ -2074,9 +2074,13 @@ fn event_revisions_follow_the_calendar() {
         );
         let results = sync(&c, &base, &ada, &calendar, json!([create(event)]));
         assert_eq!(results[0]["status"], 200, "{results:?}");
-        ids.push(results[0]["event"]["id"].as_str().unwrap().to_owned());
+        ids.push((results[0]["event"]["id"].as_str().unwrap().to_owned(), uid));
     }
+    // By id, as the route lists them; each keeps its own UID (an edit
+    // must name the event's own).
     ids.sort();
+    let uid_of_first = ids[0].1;
+    let ids: Vec<String> = ids.into_iter().map(|(id, _)| id).collect();
 
     // By id, in pages of one when asked.
     let first = listed("?limit=1");
@@ -2103,7 +2107,7 @@ fn event_revisions_follow_the_calendar() {
     // An edit raises the event's revision: the index reads it again.
     let later = seal(
         &fields(
-            "a@test",
+            uid_of_first,
             "2026-12-02T09:00:00",
             "2026-12-02T10:00:00",
             "One, moved",
