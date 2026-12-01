@@ -15,3 +15,4 @@ specs/231-calendar-shortcuts.spec.ts
 specs/233-calendar-settings.spec.ts
 specs/220-calendar-invitation-kutup.spec.ts
 specs/235-calendar-secondary-zone.spec.ts
+specs/236-calendar-favicon-print.spec.ts

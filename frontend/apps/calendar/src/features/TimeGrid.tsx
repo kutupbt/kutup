@@ -334,7 +334,7 @@ export function TimeGrid({
           </div>
         ))}
       </div>
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto" data-testid="calendar-scroller">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto print:flex-none print:overflow-visible" data-testid="calendar-scroller">
         <div className="relative grid" style={{ gridTemplateColumns: `${gutter} repeat(${days.length}, minmax(0, 1fr))`, height: 24 * HOUR_PX }}>
           {shift ? (
             <div aria-hidden data-testid="calendar-secondary-hours">

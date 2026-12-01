@@ -29,12 +29,12 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 
 | Area | ✅ | 🟡 | ❌ |
 |---|---|---|---|
-| Views and navigation | 10 | 0 | 4 |
+| Views and navigation | 13 | 0 | 1 |
 | Creating and moving on the grid | 10 | 0 | 0 |
-| The event editor | 8 | 1 | 1 |
+| The event editor | 9 | 0 | 1 |
 | Recurrence | 5 | 0 | 0 |
 | Reminders and notifications | 6 | 0 | 0 |
-| Time zones | 4 | 1 | 0 |
+| Time zones | 5 | 0 | 0 |
 | Calendars | 8 | 1 | 0 |
 | Settings | 5 | 0 | 1 |
 | Sharing: members and links | 11 | 0 | 2 |
@@ -42,10 +42,10 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Invitations | 10 | 0 | 0 |
 | Import, export and other calendars | 3 | 0 | 1 |
 | Video calls | 1 | 0 | 0 |
-| Search and shortcuts | 1 | 1 | 1 |
+| Search and shortcuts | 2 | 0 | 1 |
 | Booking pages | 0 | 0 | 1 |
-| Other apps and platforms | 3 | 1 | 1 |
-| **All** | **88** | **5** | **13** |
+| Other apps and platforms | 4 | 0 | 1 |
+| **All** | **95** | **1** | **10** |
 
 ## Views and navigation
 
@@ -62,9 +62,9 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Week numbers | `pcc/settings/CalendarLayoutSection.tsx` "Show week numbers" | ✅ | account setting (`weekNumbers`): on each month row, beside the day and week title, and in the mini calendar ([calendar.md, E2 §7](calendar.md)) |
 | Default view | `pcc/settings/ViewPreferenceSelector.tsx` | ✅ | account setting (`defaultView`): where Calendar opens |
 | Agenda (list) view | `VIEWS.AGENDA` (commented out in `ViewSelector.tsx`; search results are the only list) | ❌ | Kutup's own aim (calendar.md §13), not Proton's; comes nearly free with search |
-| Print the shown range | `cal/containers/calendar/CalendarContainerView.tsx` (`only-print`: the zone and the shown calendars above the grid) | ❌ | no print styles; not planned |
-| Today's date in the tab's icon | `cal/hooks/useCalendarFavicon.ts` | ❌ | not planned |
-| Collapse the sidebar | `cal/containers/calendar/CalendarSidebarCollapsedButton.tsx` | ❌ | the shared `AppShell` sidebar is fixed on wide screens; not planned |
+| Print the shown range | `cal/containers/calendar/CalendarContainerView.tsx` (`only-print`: the zone and the shown calendars above the grid) | ✅ | the browser's print: no sidebar, header or toolbar; a head with the range, the zone and the shown calendars; the whole day (`features/CalendarPage.tsx`, spec 236) |
+| Today's date in the tab's icon | `cal/hooks/useCalendarFavicon.ts` | ✅ | `features/favicon.ts`: drawn in the page (no 31 files), in the calendar's zone, changing at midnight |
+| Collapse the sidebar | `cal/containers/calendar/CalendarSidebarCollapsedButton.tsx` | ✅ | `AppShell`'s `collapsible` (opt-in; Calendar uses it): a rail with the logo, "New event" as an icon and the expand button, remembered in this browser |
 | Year view | `VIEWS.YEAR` (commented out) | ➖ | Proton doesn't offer it |
 
 ## Creating and moving on the grid
@@ -91,7 +91,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Delete, with a confirmation | `confirmationModals/DeleteConfirmModal.tsx` | ✅ | |
 | Edited on another device first: told, not overwritten | (sync errors) | ✅ | `events.changedElsewhere`, revision checks |
 | Signature check | `getEventInformation.ts` (verification status) | ✅ | "Not verified" on an event whose signature fails |
-| Start and end time zones apart | `rows/DateTimeRow.tsx` "Show time zones" | 🟡 | one zone for both start and end |
+| Start and end time zones apart | `rows/DateTimeRow.tsx` "Show time zones" | ✅ | "Different end time zone" in the editor (shown when they differ): the end written in its own zone, the order checked as instants (`features/eventDraft.ts`) |
 | Repeat | `inputs/FrequencyInput.tsx`, `CustomFrequencyModal.tsx`, `rows/RepeatEveryRow.tsx`, `RepeatOnRow.tsx`, `EndsRow.tsx` | ✅ | `recurrence/RepeatField.tsx`: Proton's choices and custom (every N, weekdays, monthly by day or nth weekday, ends after or on) |
 | Participants | `rows/RowParticipants.tsx`, `inputs/ParticipantsInput.tsx` | ✅ | E4c: `features/invitations/ParticipantsRow.tsx` |
 | Colour per event | `inputs/EventColorSelect.tsx` "Custom event colors" | ❌ | events take their calendar's colour; not planned |
@@ -126,7 +126,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Primary zone | `pcc/settings/PrimaryTimezoneSection.tsx` | ✅ | the account's (`PUT /api/v1/calendar/settings`): every device shows it, reminders fire in it |
 | Auto-detect the zone, offer to update on a change | `pcc/settings/AutoDetectPrimaryTimezoneSection.tsx`, `cal/containers/settings/AskUpdateTimezoneModal.tsx` | ✅ | `features/reminders/ZonePrompt.tsx`: "Time zone changed — Update", once per new zone; `askZone` turns it off |
 | Secondary zone column | `pcc/settings/SecondaryTimezoneSection.tsx`, `ShowSecondaryTimezoneToggle.tsx` | ✅ | account settings (`secondaryZone`, `showSecondaryZone`), its hours left of the view's in the day and week views (`features/secondaryZone.ts`) |
-| Per-event zones (start and end apart) | `rows/DateTimeRow.tsx` | 🟡 | one zone per event (the editor row above) |
+| Per-event zones (start and end apart) | `rows/DateTimeRow.tsx` | ✅ | "Different end time zone" in the editor (shown when they differ): the end written in its own zone, the order checked as instants (`features/eventDraft.ts`) |
 
 ## Calendars
 
@@ -224,7 +224,7 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 |---|---|---|---|
 | N, T, 1 2 3, ← → | `cal/hooks/useCalendarHotkeys.ts` | ✅ | `features/CalendarPage.tsx` |
 | Search events (`/`): an encrypted index in the browser, results by date | `cal/containers/calendar/search/`, `cal/containers/EncryptedSearchLibraryProvider.tsx` | ❌ | UX parity table; not planned |
-| Shortcuts list (`?`) and the quick actions menu (Meta+K) | `pcc/shortcutsModal/CalendarShortcutsModal.tsx`, `CalendarShortcutsAndCommander.tsx` | 🟡 | `?` lists them with the switch (#459); Proton's set plus D W M; no Meta+K menu |
+| Shortcuts list (`?`) and the quick actions menu (Meta+K) | `pcc/shortcutsModal/CalendarShortcutsModal.tsx`, `CalendarShortcutsAndCommander.tsx` | ✅ | `?` lists them with the switch (#459); Proton's set plus D W M; Meta+K (Ctrl+K) opens the shared `Commander` with Proton's actions (`packages/ui/src/components/commander.tsx`) |
 
 ## Booking pages
 
@@ -238,7 +238,7 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 |---|---|---|---|
 | English and Turkish | many languages | ✅ | `locales/en.json`, `tr.json` |
 | Reminder and link pages only open Calendar's own pages | — | ✅ | the service worker's checks (calendar.md E2b-3) |
-| Narrow screens | "Week and month views only apply to desktop" (`CalendarLayoutSection.tsx`) | 🟡 | the sidebar becomes a sheet (`frontend/packages/ui/src/components/app-shell.tsx`); the week and month grids are not adapted |
+| Narrow screens | "Week and month views only apply to desktop" (`CalendarLayoutSection.tsx`) | ✅ | as Proton: below `md` one day at a time (`features/narrow.ts`), the view tabs hidden; the sidebar becomes a sheet (`AppShell`) |
 | Calendar beside Mail and Drive (side panel) | `cal/helpers/drawer.ts`, `VIEWS.MAIL`, `VIEWS.DRIVE` | ❌ | not planned |
 | Open an event from Mail | `cal/hooks/useOpenEventsFromMail.tsx` | ✅ | E4d: "Open in Calendar" opens its day |
 | Offline | none | ➖ | as Proton; [`../research/16-browser-storage-architecture.md`](../research/16-browser-storage-architecture.md) if ever |

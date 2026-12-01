@@ -34,6 +34,7 @@ import { AlarmWatcher } from '../features/reminders/AlarmWatcher'
 import { refreshPush } from '../features/reminders/push'
 import { useAccountSettings } from '../features/reminders/useAccountSettings'
 import { useEventLink } from '../features/reminders/useEventLink'
+import { useDateFavicon } from '../features/favicon'
 import { usePush } from '../features/reminders/usePush'
 import { openEditor } from '../features/editorState'
 import { useCalendarPrefs } from '../features/prefs'
@@ -132,6 +133,7 @@ export function CalendarShell() {
   useAccountSettings()
   usePush()
   useEventLink()
+  useDateFavicon()
   const upkeep = useKeyUpkeep()
   const [reviewing, setReviewing] = useState<Calendar | null>(null)
   const session = useRequiredSession()
@@ -172,6 +174,21 @@ export function CalendarShell() {
         />
       }
       flush
+      // Proton's collapsed sidebar: a rail with "New event" as an icon.
+      collapsible={{
+        storageKey: 'kutup.calendar.sidebarCollapsed',
+        railAction: (
+          <Button
+            size="icon"
+            aria-label={t('events.new')}
+            disabled={!today || !calendars.data?.calendars.length}
+            onClick={() => today && openEditor({ kind: 'new', date: today })}
+            data-testid="event-new-rail"
+          >
+            <Plus />
+          </Button>
+        ),
+      }}
       primaryAction={
         <Button
           className="w-full"

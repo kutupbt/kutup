@@ -15,7 +15,7 @@ export interface ShortcutSection {
   shortcuts: Shortcut[]
 }
 
-function Kbd({ children }: { children: string }) {
+export function Kbd({ children }: { children: string }) {
   return (
     <kbd className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded border bg-muted px-1.5 font-mono text-xs text-foreground shadow-sm">
       {children}

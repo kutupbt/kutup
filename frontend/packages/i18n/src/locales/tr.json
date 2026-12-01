@@ -27,7 +27,9 @@
     "navigationDescription": "Bu uygulamanın bölümleri",
     "openNavigation": "Gezinmeyi aç",
     "signOut": "Oturumu kapat",
-    "switchApp": "Uygulama değiştir"
+    "switchApp": "Uygulama değiştir",
+    "collapseSidebar": "Kenar çubuğunu daralt",
+    "expandSidebar": "Kenar çubuğunu genişlet"
   },
   "apps": {
     "account": "Hesap",
@@ -654,5 +656,13 @@
         "tzidUnsupported": "Saat dilimi desteklenmiyor"
       }
     }
+  },
+  "commander": {
+    "title": "Hızlı işlemler",
+    "description": "Süzmek için yazın, sonra Enter’a basın.",
+    "placeholder": "Hızlı işlemleri süz",
+    "none": "Eşleşen hızlı işlem yok.",
+    "found_one": "{{count}} işlem bulundu.",
+    "found_other": "{{count}} işlem bulundu."
   }
 }

@@ -22,7 +22,8 @@
     "week": "Hafta görünümü",
     "month": "Ay görünümü",
     "next": "Sonraki dönem",
-    "previous": "Önceki dönem"
+    "previous": "Önceki dönem",
+    "commander": "Hızlı işlemler"
   },
   "meetings": {
     "label": "Görüntülü toplantı",
@@ -137,7 +138,10 @@
     "unverifiedShort": "Doğrulanmadı",
     "unreadable_one": "{{count}} öğe açılamadı ve gösterilmiyor.",
     "unreadable_other": "{{count}} öğe açılamadı ve gösterilmiyor.",
-    "loadFailed": "Etkinlikler yüklenemedi."
+    "loadFailed": "Etkinlikler yüklenemedi.",
+    "startZone": "Başlangıç saat dilimi",
+    "endZone": "Bitiş saat dilimi",
+    "zonesApart": "Farklı bitiş saat dilimi"
   },
   "view": {
     "weekNumber": "{{week}}. hafta",

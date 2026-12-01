@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { isShortcutKey } from '@kutup/session/shortcuts'
+import { isCommanderKey, isShortcutKey } from '@kutup/session/shortcuts'
+import { Commander } from '@kutup/ui/components/commander'
+import type { CommanderItem } from '@kutup/ui/lib/commanderItems'
 import { useNewEventDefaults } from './newEventDefaults'
 import { openShortcuts } from './shortcutsState'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Calendar as MonthIcon, CalendarCheck, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCalendars, useEvents, type Calendar } from '@kutup/calendar-core/api'
@@ -23,6 +25,7 @@ import { openMoved, openNew } from './moves'
 import { covers, placeAll, type Placed } from './placement'
 import { openPopover, usePopover } from './popoverState'
 import { holdTouches, pressActive } from './press'
+import { useNarrow } from './narrow'
 import { useCalendarPrefs } from './prefs'
 import { TimeGrid } from './TimeGrid'
 import { useNowMinutes, useToday } from './today'
@@ -34,7 +37,12 @@ export function CalendarPage() {
   const prefs = useCalendarPrefs()
   const today = useToday(prefs.zone)
   const nowMinutes = useNowMinutes(prefs.zone)
-  const { view, date, range: customRange, go } = useCalendarLocation(today)
+  const location = useCalendarLocation(today)
+  const { date, go } = location
+  // Week and month are for wider screens (Proton's): a phone shows one day.
+  const narrow = useNarrow()
+  const view = narrow ? 'day' : location.view
+  const customRange = narrow ? 0 : location.range
 
   const days = useMemo(() => (date ? shownDays(view, date, customRange, prefs.weekStart) : []), [view, date, customRange, prefs.weekStart])
   // Proton's `handleClickDateWeekView`: a day's header opens that day.
@@ -61,8 +69,33 @@ export function CalendarPage() {
   const newEvents = useNewEventDefaults()
   // Proton's shortcuts (and D W M): ← → through time, T today, the views,
   // N a new event, ? the list. Off for the account: none of them.
+  // At the next half hour from now in the calendar's zone, as Proton's new
+  // event: tomorrow's first once today's last has begun.
+  const newEventNow = () => {
+    if (!today) return
+    const next = newEventStart(nowMinutes, newEvents.duration)
+    void openNew(addDays(today, next.dayOffset), next.start, next.end, prefs.zone)
+  }
+  // Proton's quick actions (Meta+K), its list.
+  const [commander, setCommander] = useState(false)
+  const commanderItems: CommanderItem[] = date
+    ? [
+        { id: 'new-event', label: t('keys.newEvent'), icon: Plus, keys: ['N'], action: newEventNow },
+        { id: 'today', label: t('keys.today'), icon: CalendarCheck, keys: ['T'], action: () => today && go({ date: today, range: 0 }) },
+        { id: 'day', label: t('keys.day'), icon: CalendarDays, keys: ['D'], action: () => go({ view: 'day', range: 0 }) },
+        { id: 'week', label: t('keys.week'), icon: CalendarRange, keys: ['W'], action: () => go({ view: 'week', range: 0 }) },
+        { id: 'month', label: t('keys.month'), icon: MonthIcon, keys: ['M'], action: () => go({ view: 'month', range: 0 }) },
+        { id: 'next', label: t('keys.next'), icon: ChevronRight, keys: ['→'], action: () => go({ date: stepDate(view, date, customRange, 1) }) },
+        { id: 'previous', label: t('keys.previous'), icon: ChevronLeft, keys: ['←'], action: () => go({ date: stepDate(view, date, customRange, -1) }) },
+      ]
+    : []
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (isCommanderKey(e) && date) {
+        e.preventDefault()
+        setCommander(true)
+        return
+      }
       if (!isShortcutKey(e) || !date || pressActive()) return
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
       if (key === 'ArrowLeft') go({ date: stepDate(view, date, customRange, -1) })
@@ -72,12 +105,8 @@ export function CalendarPage() {
       else if (key === '2' || key === 'w') go({ view: 'week', range: 0 })
       else if (key === '3' || key === 'm') go({ view: 'month', range: 0 })
       else if (key === '?') openShortcuts()
-      else if (key === 'n' && today) {
-        // At the next half hour from now in the calendar's zone, as
-        // Proton's new event: tomorrow's first once today's last has begun.
-        const next = newEventStart(nowMinutes, newEvents.duration)
-        void openNew(addDays(today, next.dayOffset), next.start, next.end, prefs.zone)
-      } else return
+      else if (key === 'n' && today) newEventNow()
+      else return
       e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
@@ -89,8 +118,23 @@ export function CalendarPage() {
 
   const unreadable = (calendars.data.unreadable ?? 0) + (events.data?.unreadable ?? 0)
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
+    <div className="flex h-full min-h-0 flex-col print:h-auto">
+      {/* Printed above the grid (Proton's only-print): the zone, the shown calendars, the range. */}
+      <div className="hidden space-y-1 px-4 pb-2 text-sm print:block" data-testid="calendar-print-head">
+        <p className="font-display text-lg font-semibold">{formatTitle(view, date, i18n.language)}</p>
+        <p className="text-muted-foreground">{prefs.zone.replaceAll('_', ' ')}</p>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+          {calendars.data.calendars
+            .filter((calendar) => calendar.display)
+            .map((calendar) => (
+              <li key={calendar.id} className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full [print-color-adjust:exact]" style={{ background: calendar.color }} aria-hidden />
+                {calendar.name}
+              </li>
+            ))}
+        </ul>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 print:hidden">
         <Button variant="outline" size="sm" onClick={() => today && go({ date: today, range: 0 })} data-testid="calendar-today">
           {t('view.today')}
         </Button>
@@ -108,7 +152,7 @@ export function CalendarPage() {
             {t('view.weekNumber', { week: isoWeek(date) })}
           </span>
         ) : null}
-        <div role="tablist" aria-label={t('view.label')} className="flex rounded-md border border-border p-0.5">
+        <div role="tablist" aria-label={t('view.label')} className="hidden rounded-md border border-border p-0.5 md:flex">
           {VIEWS.map((option) => (
             <button
               key={option}
@@ -124,6 +168,7 @@ export function CalendarPage() {
           ))}
         </div>
       </div>
+      <Commander open={commander} onOpenChange={setCommander} items={commanderItems} />
       {unreadable > 0 ? (
         <Alert variant="warn" className="m-3">
           {t('events.unreadable', { count: unreadable })}
