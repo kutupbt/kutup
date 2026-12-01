@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
+import { useCalendarPrefs } from './prefs'
 import { addDays, daysBetween, isCivilDate, startOfWeek, step, viewDays, type CivilDate } from '@kutup/calendar-core/time'
 
 // What the calendar shows, kept in the address (`?view=week&date=…&range=…`)
@@ -51,7 +52,9 @@ export function useCalendarLocation(today: CivilDate | undefined): CalendarLocat
   go: (next: { view?: View; date?: CivilDate; range?: number }) => void
 } {
   const [params, setParams] = useSearchParams()
-  const view: View = VIEWS.includes(params.get('view') as View) ? (params.get('view') as View) : 'week'
+  // An address without a view opens the account's default (E2 §7).
+  const fallback = useCalendarPrefs().defaultView
+  const view: View = VIEWS.includes(params.get('view') as View) ? (params.get('view') as View) : fallback
   const requested = params.get('date')
   const date = requested && isCivilDate(requested) ? requested : today
   const asked = Number(params.get('range'))

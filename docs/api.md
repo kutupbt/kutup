@@ -3271,11 +3271,31 @@ fireAt }] }`: the open app fires its own notifications from these.
 
 ### GET · PUT /api/v1/calendar/settings
 
-`{ zone }`: the IANA zone the account's calendars show in, where all-day
-reminders fire (`null`: UTC). `400 unknownZone` for a zone the bundled
-database doesn't know. Setting it moves the account's all-day alarms
-shortly after: the job recomputes them, `calendarRecomputeBatch` (500)
-events at a time (as for a change of a calendar's default reminders).
+The account's calendar settings (Proton's calendar user settings;
+docs/plans/calendar.md, E2 §7), the same on every device:
+`{ zone, weekStart, hour12, weekNumbers, defaultView, defaultCalendarId,
+askZone }`.
+
+- `zone`: the IANA zone the account's calendars show in, where all-day
+  reminders fire (`null`: UTC). `400 unknownZone` for a zone the bundled
+  database doesn't know. Setting it moves the account's all-day alarms
+  shortly after: the job recomputes them, `calendarRecomputeBatch` (500)
+  events at a time (as for a change of a calendar's default reminders).
+- `weekStart`: 0 Sunday … 6 Saturday; `hour12`: the clock; `null` for
+  either: the locale's.
+- `weekNumbers` (false), `defaultView` (`day`, `week` or `month`; `null`:
+  week).
+- `defaultCalendarId`: where new events go (`null`: the first calendar
+  written to); `403 notWritable` for one the caller doesn't write to, a
+  calendar from a URL included. Deleting the calendar clears it.
+- `askZone` (true): ask to update the zone when the device's changed.
+
+`PUT` changes only the fields sent; `null` clears one that may be empty. A
+value out of range is `400`.
+
+A calendar's default event length (30, 60, 90 or 120 minutes) is the
+member's own: `defaultDuration` on `PUT /api/v1/calendar/calendars/{id}`, listed
+with each calendar.
 
 ### PUT · DELETE /api/v1/calendar/push-subscription
 

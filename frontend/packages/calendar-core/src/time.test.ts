@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, daysBetween, isCivilDate, minutesOf, monthGrid, startOfWeek, step, viewDays, weekday } from './time'
+import { addDays, addMonths, daysBetween, isCivilDate, isoWeek, minutesOf, monthGrid, rowWeek, startOfWeek, step, viewDays, weekday } from './time'
 
 describe('calendar dates', () => {
   it('counts days across months, years and daylight-saving changes', () => {
@@ -36,5 +36,22 @@ describe('calendar dates', () => {
 
   it('reads minutes of a local time', () => {
     expect(minutesOf('2026-10-29T09:30:00')).toBe(570)
+  })
+})
+
+describe('week numbers (ISO 8601)', () => {
+  it('number the weeks around the year ends as ISO does', () => {
+    expect(isoWeek('2026-01-01')).toBe(1)
+    expect(isoWeek('2026-12-31')).toBe(53)
+    expect(isoWeek('2027-01-03')).toBe(53)
+    expect(isoWeek('2027-01-04')).toBe(1)
+    expect(isoWeek('2024-12-30')).toBe(1)
+    expect(isoWeek('2026-11-26')).toBe(48)
+  })
+
+  it('give a row the same number whichever day it starts on', () => {
+    expect(rowWeek(['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'])).toBe(48)
+    expect(rowWeek(['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28'])).toBe(48)
+    expect(rowWeek(['2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'])).toBe(48)
   })
 })

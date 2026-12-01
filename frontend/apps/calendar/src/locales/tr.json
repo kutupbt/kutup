@@ -66,6 +66,9 @@
     }
   },
   "calendars": {
+    "duration": "Etkinlik süresi",
+    "minutes_one": "{{count}} dakika",
+    "minutes_other": "{{count}} dakika",
     "new": "Yeni takvim",
     "newTitle": "Yeni takvim",
     "editTitle": "Takvim",
@@ -131,6 +134,7 @@
     "loadFailed": "Etkinlikler yüklenemedi."
   },
   "view": {
+    "weekNumber": "{{week}}. hafta",
     "today": "Bugün",
     "previous": "Önceki",
     "next": "Sonraki",
@@ -145,16 +149,29 @@
     "moreLabel_one": "{{day}}: {{count}} etkinlik daha",
     "moreLabel_other": "{{day}}: {{count}} etkinlik daha"
   },
+  "zonePrompt": {
+    "title": "Saat dilimi değişti",
+    "text": "Sistem saat diliminiz {{zone}} olarak değişmiş görünüyor. Saat dilimi tercihinizi güncellemek ister misiniz?",
+    "dontAsk": "Bir daha sorma",
+    "keep": "Geçerli saat dilimini koru",
+    "update": "Güncelle"
+  },
   "settings": {
     "title": "Ayarlar",
-    "description": "Takvimlerin burada nasıl gösterileceği.",
+    "description": "Takvimlerin tüm cihazlarınızda nasıl gösterileceği.",
     "zone": "Saat dilimi",
     "weekStart": "Hafta başlangıcı",
     "clock": "Saat",
     "clockAuto": "Dilime göre",
     "clock24": "24 saat",
     "clock12": "12 saat",
-    "thisDevice": "Bu ayarlar bu cihazda tutulur."
+    "defaultView": "Varsayılan görünüm",
+    "defaultCalendar": "Varsayılan takvim",
+    "weekNumbers": "Hafta numaralarını göster",
+    "askZone": "Saat dilimimi güncellemeyi sor",
+    "askZoneHint": "Bu cihazın saat dilimi değiştiğinde, takvimleriniz için onu kullanmayı öner.",
+    "account": "Bu ayarlar hesabınızla gelir; burada seçilen saat dilimi bu cihazın da saat dilimidir.",
+    "saveFailed": "Ayar kaydedilemedi. Yeniden deneyin."
   },
   "grid": {
     "slot": "{{day}}, {{time}}",

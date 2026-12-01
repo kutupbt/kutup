@@ -24,6 +24,7 @@ import { Choice } from './Choice'
 import { zoneOptions } from './format'
 import { openEditor, useEditorTarget } from './editorState'
 import { isRecurring, requestDelete, useDeleteRequest } from './deleteState'
+import { defaultCalendarOf } from './newEventDefaults'
 import { draftOf, endsAfterStart, fieldsOf, formOf, remindersOf, startOf, type Draft } from './eventDraft'
 import { useCalendarPrefs } from './prefs'
 import { refreshPush } from './reminders/push'
@@ -108,7 +109,10 @@ export function EventDialog() {
 
   useEffect(() => {
     if (!target) return
-    const base = draftOf(target, prefs.zone, writable[0]?.id ?? '')
+    // New events go to the default calendar, as long as its length (E2 §7).
+    const into = defaultCalendarOf(writable, prefs.defaultCalendarId)
+    const chosen = target.kind === 'new' && target.calendarId ? writable.find((c) => c.id === target.calendarId) : into
+    const base = draftOf(target, prefs.zone, into?.id ?? '', chosen?.defaultDuration)
     const calendar = writable.find((c) => c.id === base.calendarId)
     const source = target.kind === 'new' ? undefined : target.event
     // A duplicate into another calendar takes that one's defaults.

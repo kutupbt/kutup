@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { defaultCalendarOf } from './newEventDefaults'
 import { AlignLeft, Bell, CalendarDays, Copy, MapPin, Pencil, Trash2, UserRound, Video, X } from 'lucide-react'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -246,7 +247,7 @@ function QuickCreate({ target, calendars }: { target: NewTarget; calendars: Cale
   const account = useMailAccount()
   const writable = useMemo(() => writableOf(calendars), [calendars])
   const [title, setTitle] = useState('')
-  const [calendarId, setCalendarId] = useState(writable[0]?.id ?? '')
+  const [calendarId, setCalendarId] = useState(defaultCalendarOf(writable, prefs.defaultCalendarId)?.id ?? '')
   const save = useCalendarMutation(async () => {
     const calendar = writable.find((c) => c.id === calendarId)
     if (!account.data || !calendar) throw new Error('no calendar')

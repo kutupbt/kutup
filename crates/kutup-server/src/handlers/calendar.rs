@@ -106,6 +106,9 @@ pub struct CalendarView {
     /// The member's default reminders for the calendar's events (Proton's
     /// DefaultPartDayNotifications and DefaultFullDayNotifications).
     pub default_reminders: DefaultReminders,
+    /// A new event's length in this calendar, in minutes (30, 60, 90 or
+    /// 120; Proton's DefaultEventDuration), the member's own.
+    pub default_duration: i16,
     /// This member shows others when they're busy from this calendar
     /// (docs/plans/calendar-e3.md §4).
     pub share_busy: bool,
@@ -180,6 +183,7 @@ struct ViewRow {
     permissions: i32,
     default_reminders_timed: serde_json::Value,
     default_reminders_all_day: serde_json::Value,
+    default_duration: i16,
     share_busy: bool,
     rotation_due: bool,
     created_at: time::OffsetDateTime,
@@ -198,7 +202,7 @@ const VIEW: &str =
         c.key_generation, s.share AS passphrase_share,
         c.metadata_key_packet, c.metadata_data_packet, c.metadata_signature,
         m.permissions, m.default_reminders_timed, m.default_reminders_all_day,
-        m.share_busy, c.rotation_due AND m.account_id = c.owner_account_id AS rotation_due,
+        m.default_duration, m.share_busy, c.rotation_due AND m.account_id = c.owner_account_id AS rotation_due,
         c.created_at, c.updated_at
    FROM calendar_members m
    JOIN calendars c ON c.id = m.calendar_id
@@ -230,6 +234,7 @@ fn view(row: ViewRow) -> CalendarView {
             timed: serde_json::from_value(row.default_reminders_timed).unwrap_or_default(),
             all_day: serde_json::from_value(row.default_reminders_all_day).unwrap_or_default(),
         },
+        default_duration: row.default_duration,
         created_at: row.created_at,
         updated_at: row.updated_at,
     }
@@ -606,6 +611,8 @@ pub struct CalendarUpdate {
     pub default_reminders: Option<DefaultReminders>,
     /// Show others when this member is busy from this calendar (times only).
     pub share_busy: Option<bool>,
+    /// The member's own length for new events: 30, 60, 90 or 120 minutes.
+    pub default_duration: Option<i16>,
 }
 
 /// `PUT /api/v1/calendar/calendars/{id}`
@@ -715,6 +722,21 @@ pub async fn update(
         crate::calendar_alarms::queue_recompute(&mut tx, user_id, Some(id))
             .await
             .map_err(|error| AppError::internal(error.to_string()))?;
+    }
+    if let Some(minutes) = input.default_duration {
+        if ![30, 60, 90, 120].contains(&minutes) {
+            return Err(AppError::bad_request(
+                "a new event lasts 30, 60, 90 or 120 minutes",
+            ));
+        }
+        sqlx::query(
+            "UPDATE calendar_members SET default_duration = $3 WHERE calendar_id = $1 AND account_id = $2",
+        )
+        .bind(id)
+        .bind(user_id)
+        .bind(minutes)
+        .execute(&mut *tx)
+        .await?;
     }
     if let Some(share_busy) = input.share_busy {
         // Busy times are answered from the calendars a person owns: a
@@ -1321,7 +1343,7 @@ pub enum EventChange {
 }
 
 /// A field that was sent, null or not (`None` only when absent).
-fn present<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+pub(crate) fn present<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
 where
     D: serde::Deserializer<'de>,
     T: Deserialize<'de>,

@@ -25,18 +25,18 @@ is said) · ❌ missing · ➖ not for Kutup (Proton lacks it, or decided
 against; not counted). "Planned" names the phase or plan that covers a gap;
 "not planned" means no Kutup plan covers it yet.
 
-**Summary** (rows per area, 2026-11-28):
+**Summary** (rows per area, 2026-11-30):
 
 | Area | ✅ | 🟡 | ❌ |
 |---|---|---|---|
-| Views and navigation | 8 | 0 | 6 |
+| Views and navigation | 10 | 0 | 4 |
 | Creating and moving on the grid | 10 | 0 | 0 |
 | The event editor | 8 | 1 | 1 |
 | Recurrence | 5 | 0 | 0 |
 | Reminders and notifications | 6 | 0 | 0 |
-| Time zones | 1 | 2 | 2 |
-| Calendars | 6 | 1 | 2 |
-| Settings | 3 | 1 | 2 |
+| Time zones | 3 | 1 | 1 |
+| Calendars | 8 | 1 | 0 |
+| Settings | 4 | 0 | 2 |
 | Sharing: members and links | 11 | 0 | 2 |
 | Busy/free | 3 | 0 | 1 |
 | Invitations | 10 | 0 | 0 |
@@ -45,7 +45,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Search and shortcuts | 1 | 1 | 1 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 3 | 1 | 1 |
-| **All** | **79** | **7** | **20** |
+| **All** | **86** | **5** | **15** |
 
 ## Views and navigation
 
@@ -59,8 +59,8 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Custom range (days or weeks dragged on the mini calendar) | `VIEWS.CUSTOM`, `ViewSelector.tsx` "Custom" | ✅ | `features/viewState.ts` (`?range=`): days as a week, a week or more as a month of weeks |
 | A day header opens that day | `handleClickDateWeekView` in `InteractiveCalendarView.tsx` | ✅ | week and month day numbers (`features/TimeGrid.tsx`, `CalendarPage.tsx`) |
 | "+N more" in the month opens the day's events | `cal/components/events/MorePopoverEvent.tsx` | ✅ | `features/CalendarPopovers.tsx` (`DayEvents`) |
-| Week numbers | `pcc/settings/CalendarLayoutSection.tsx` "Show week numbers" | ❌ | planned: E2 settings (calendar.md E2 §7) |
-| Default view | `pcc/settings/ViewPreferenceSelector.tsx` | ❌ | always opens in week; planned: E2 §7 |
+| Week numbers | `pcc/settings/CalendarLayoutSection.tsx` "Show week numbers" | ✅ | account setting (`weekNumbers`): on each month row, beside the day and week title, and in the mini calendar ([calendar.md, E2 §7](calendar.md)) |
+| Default view | `pcc/settings/ViewPreferenceSelector.tsx` | ✅ | account setting (`defaultView`): where Calendar opens |
 | Agenda (list) view | `VIEWS.AGENDA` (commented out in `ViewSelector.tsx`; search results are the only list) | ❌ | Kutup's own aim (calendar.md §13), not Proton's; comes nearly free with search |
 | Print the shown range | `cal/containers/calendar/CalendarContainerView.tsx` (`only-print`: the zone and the shown calendars above the grid) | ❌ | no print styles; not planned |
 | Today's date in the tab's icon | `cal/hooks/useCalendarFavicon.ts` | ❌ | not planned |
@@ -123,8 +123,8 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Feature | Proton | Kutup | Notes / where |
 |---|---|---|---|
 | Correct across DST; all-day and floating times | `psl/date/timezone.ts` | ✅ | jiff with the bundled tzdb (`features/dst.test.ts`) |
-| Primary zone | `pcc/settings/PrimaryTimezoneSection.tsx` | 🟡 | the account has one (`PUT /api/v1/calendar/settings`, reminders use it), but a device may choose its own (`features/prefs.ts`); planned: E2 §7 |
-| Auto-detect the zone, offer to update on a change | `pcc/settings/AutoDetectPrimaryTimezoneSection.tsx`, `cal/containers/settings/AskUpdateTimezoneModal.tsx` | ❌ | E2 §7 names auto-detect; the "Time zone changed — Update" question isn't planned |
+| Primary zone | `pcc/settings/PrimaryTimezoneSection.tsx` | ✅ | the account's (`PUT /api/v1/calendar/settings`): every device shows it, reminders fire in it |
+| Auto-detect the zone, offer to update on a change | `pcc/settings/AutoDetectPrimaryTimezoneSection.tsx`, `cal/containers/settings/AskUpdateTimezoneModal.tsx` | ✅ | `features/reminders/ZonePrompt.tsx`: "Time zone changed — Update", once per new zone; `askZone` turns it off |
 | Secondary zone column | `pcc/settings/SecondaryTimezoneSection.tsx`, `ShowSecondaryTimezoneToggle.tsx` | ❌ | planned: E2 §7 |
 | Per-event zones (start and end apart) | `rows/DateTimeRow.tsx` | 🟡 | one zone per event (the editor row above) |
 
@@ -139,15 +139,15 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Calendars per account limit | `CalendarLimitReachedModal.tsx` | ✅ | an administrators' setting |
 | Old key generations tidied up | none | ✅ | beyond Proton (E3's rotation): `calendars.keys.compact` |
 | Key reset and reactivation after a password reset | `cal/containers/setup/CalendarResetSection.tsx`, `CalendarReactivateSection.tsx` | ➖ | not needed: the passphrase is on the account key (W4), which a recovery keeps |
-| Default calendar | `pcc/settings/MyCalendarsSection.tsx` "Default calendar updated" | ❌ | new events go to the first calendar; planned: E2 §7 |
-| Default event duration per calendar (30, 60, 90, 120) | `PersonalCalendarModal.tsx` "Event duration" | ❌ | fixed 30 minutes; planned: E2 (calendar.md E2 §4, `DefaultEventDuration`) |
+| Default calendar | `pcc/settings/MyCalendarsSection.tsx` "Default calendar updated" | ✅ | account setting (`defaultCalendarId`): new events go there |
+| Default event duration per calendar (30, 60, 90, 120) | `PersonalCalendarModal.tsx` "Event duration" | ✅ | per member and calendar (`calendar_members.default_duration`), set in the calendar's dialog |
 | The address a calendar sends invitations from | `PersonalCalendarModal.tsx` "Email address" | 🟡 | E4: the account's own address; a shared mailbox's is on the roadmap |
 
 ## Settings
 
 | Feature | Proton | Kutup | Notes / where |
 |---|---|---|---|
-| Week start, clock (12/24 h) | `pcc/settings/WeekStartSelector.tsx`, account time format | 🟡 | `features/SettingsDialog.tsx`, kept on this device; planned: E2 §7 moves them to the account |
+| Week start, clock (12/24 h) | `pcc/settings/WeekStartSelector.tsx`, account time format | ✅ | account settings (`weekStart`, `hour12`), the same on every device |
 | Invitation language ("Send in") | `pcc/settings/InviteLocaleSelector.tsx`, `CalendarInvitationsSection.tsx` | ✅ | E4: `features/invitations/InvitationSettings.tsx`, on the account (`calendar_invite_settings`) |
 | "Add to calendar and mark as pending" for received invitations | `CalendarInvitationsSection.tsx` | ✅ | E4: on the account, on by default; Kutup invitations adopted at once (`useAutoAdd`), outside ones added when Mail shows them |
 | Auto-add video links to invitations | `CalendarInvitationsSection.tsx` "Auto-add Meet links" | ❌ | with E5's Chat meetings |
