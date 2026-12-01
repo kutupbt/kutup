@@ -3303,6 +3303,21 @@ A calendar's default event length (30, 60, 90 or 120 minutes) is the
 member's own: `defaultDuration` on `PUT /api/v1/calendar/calendars/{id}`, listed
 with each calendar.
 
+### GET /api/v1/calendar/holidays
+
+The holiday calendars on offer (docs/plans/calendar.md, D-4): `{ holidays:
+[{ id, country, language, name, url }] }` in the administrator's order. A
+client adds one as a calendar from a URL (`feedUrl` on
+`POST /api/v1/calendar/calendars`).
+
+### GET · PUT /api/v1/admin/calendar/holidays
+
+Administrators: the same list, and `PUT { holidays: [{ country, language,
+name, url }] }` replacing it (at most 500; country two letters, language
+two or three, name 1–100 characters, a public https address as a feed's,
+each country and language once; `400` otherwise). Audited
+`calendar.updateHolidays`.
+
 ### PUT · DELETE /api/v1/calendar/push-subscription
 
 `{ endpoint, p256dh, auth }` from the browser's `PushSubscription`

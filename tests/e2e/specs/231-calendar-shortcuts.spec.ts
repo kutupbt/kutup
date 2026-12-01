@@ -76,7 +76,7 @@ test('quick actions open with Ctrl+K and run what is chosen', async ({ browser }
   await page.keyboard.press('Control+k')
   const commander = page.getByTestId('commander')
   await expect(commander).toBeVisible()
-  await expect(commander.getByTestId('commander-item')).toHaveCount(7)
+  await expect(commander.getByTestId('commander-item')).toHaveCount(8)
   await page.keyboard.type('month')
   await expect(commander.getByTestId('commander-item')).toHaveCount(1)
   await page.keyboard.press('Enter')

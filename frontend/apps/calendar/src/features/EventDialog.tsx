@@ -37,6 +37,7 @@ import { RepeatField } from './recurrence/RepeatField'
 import { planOf, runPlan, type Plan } from './recurrence/run'
 import { ParticipantsRow } from './invitations/ParticipantsRow'
 import { MeetingRow } from './meetings/MeetingRow'
+import { clearBusy } from './invitations/busyShown'
 import { draftMeetingInfo } from './meetings/draftMeeting'
 import { followEvent } from '@kutup/calendar-core/meetings'
 
@@ -112,7 +113,8 @@ export function EventDialog() {
     : (existing?.fields.rrule ?? duplicateRule)
 
   useEffect(() => {
-    if (!target) return
+    // Closed: the grid behind shows nobody's busy times.
+    if (!target) return clearBusy()
     // New events go to the default calendar, as long as its length (E2 §7).
     const into = defaultCalendarOf(writable, prefs.defaultCalendarId)
     const chosen = target.kind === 'new' && target.calendarId ? writable.find((c) => c.id === target.calendarId) : into
@@ -126,6 +128,8 @@ export function EventDialog() {
     // A duplicate invites no one (Proton's duplicate drops the participants).
     setParticipants(target.kind === 'edit' ? (target.event.attendees ?? []) : [])
     setZonesApart(base.tzid !== base.endTzid)
+    // A new opening shows nobody's busy times yet.
+    clearBusy()
     setUnsent(null)
     setPending(null)
     plan.current = null

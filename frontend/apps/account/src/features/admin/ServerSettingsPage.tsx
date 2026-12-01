@@ -18,6 +18,7 @@ import { SETTING_LABELS } from './limitLabels'
 import { useAdminSettings, useSettingsRegistry, useUpdateAdminSettings } from './api'
 import { Choice } from './federation/Choice'
 import { ClientVersionsSection } from './ClientVersions'
+import { HolidaySourcesSection } from './HolidaySources'
 import { bytesToGib, gibToBytes } from './helpers'
 
 const MODES: readonly RegistrationMode[] = ['on', 'code', 'off']
@@ -354,6 +355,7 @@ function ServerSettingsForm({ settings, registry }: { settings: AdminSettings; r
         </div>
       </form>
       <ClientVersionsSection />
+      <HolidaySourcesSection />
     </PageBody>
   )
 }

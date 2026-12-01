@@ -23,7 +23,8 @@
     "month": "Month view",
     "next": "Next period",
     "previous": "Previous period",
-    "commander": "Quick actions"
+    "commander": "Quick actions",
+    "agenda": "Agenda view"
   },
   "meetings": {
     "label": "Video meeting",
@@ -157,7 +158,8 @@
     "openDay": "Open {{day}}",
     "newOn": "New event on {{day}}",
     "moreLabel_one": "{{count}} more event on {{day}}",
-    "moreLabel_other": "{{count}} more events on {{day}}"
+    "moreLabel_other": "{{count}} more events on {{day}}",
+    "agenda": "Agenda"
   },
   "zonePrompt": {
     "title": "Time zone changed",
@@ -745,6 +747,24 @@
       "saved": "Preference saved",
       "failed": "The preference wasn't saved."
     },
-    "singleEdits": "This series has occurrences changed on their own: invitations to it are not supported yet."
+    "singleEdits": "This series has occurrences changed on their own: invitations to it are not supported yet.",
+    "busyOf": "{{email}} is busy"
+  },
+  "holidays": {
+    "open": "Add holiday calendar",
+    "title": "Add holiday calendar",
+    "description": "A country's public holidays, kept current by the server.",
+    "country": "Country",
+    "language": "Language",
+    "add": "Add",
+    "added": "{{name}} added.",
+    "already": "This holiday calendar is already added.",
+    "none": "No holiday calendars are offered on this server.",
+    "loadFailed": "The holiday calendars couldn't be loaded.",
+    "addFailed": "The holiday calendar couldn't be added."
+  },
+  "agenda": {
+    "none_one": "No events in the next {{count}} day.",
+    "none_other": "No events in the next {{count}} days."
   }
 }

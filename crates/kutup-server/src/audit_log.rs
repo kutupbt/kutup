@@ -90,6 +90,8 @@ admin_actions! {
     SettingsSetRateLimit = "settings.setRateLimit" ["key", "value", "previous"],
     // The oldest client of a type the server accepts (`null` value: the floor).
     ClientVersionSetMinimum = "clientVersion.setMinimum" ["clientType", "value"],
+    // The holiday calendars on offer, replaced (docs/plans/calendar.md, D-4).
+    CalendarUpdateHolidays = "calendar.updateHolidays" ["count"],
     MapsUpdateSettings = "maps.updateSettings" ["enabled", "providers", "proxy", "cacheMegabytes"],
     LegalPublish = "legal.publish" ["documentId", "kind", "version", "language", "requiredAtSignup"],
     MailUpdateSending = "mail.updateSending" ["perHour", "perDay", "paused", "clearFlag"],

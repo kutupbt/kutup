@@ -1,5 +1,6 @@
 import { expect, test } from '../fixtures/test'
 import { appUrl, newAccount, registerAccount } from '../fixtures/apps'
+import { addEvent, calendarAccount, today } from '../fixtures/calendar'
 
 // Today's date in the tab's icon (Proton's useCalendarFavicon) and printing
 // the shown range (Proton's only-print head): the browser's own print
@@ -89,5 +90,25 @@ test('a phone shows one day at a time', async ({ browser }) => {
   await expect(page.getByTestId('calendar-week').locator('[data-day]')).toHaveCount(1)
   await page.getByTestId('calendar-next').click()
   await expect.poll(() => new URL(page.url()).searchParams.get('date')).toBe('2026-12-04')
+  await context.close()
+})
+
+// The agenda (calendar.md §13): the next 30 days' events as a list, by day;
+// A or 4 opens it, → moves 30 days on, an event opens as on the grid.
+test('the agenda lists the coming days that have events', async ({ browser }) => {
+  test.slow()
+  const { context, page } = await calendarAccount(browser, 'calagenda', PASSWORD, 'Work')
+  await addEvent(page, 11, 'Board meeting')
+  await page.keyboard.press('a')
+  await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('agenda')
+  const day = page.getByTestId('calendar-agenda-day').filter({ hasText: 'Board meeting' })
+  await expect(day).toHaveCount(1, { timeout: 30_000 })
+  await expect(day).toHaveAttribute('data-day', today())
+  await day.getByText('Board meeting').click()
+  await expect(page.getByTestId('event-popover-edit')).toBeVisible()
+  await page.keyboard.press('Escape')
+  // Thirty days on: nothing there.
+  await page.getByTestId('calendar-next').click()
+  await expect(page.getByTestId('calendar-agenda-empty')).toBeVisible({ timeout: 30_000 })
   await context.close()
 })

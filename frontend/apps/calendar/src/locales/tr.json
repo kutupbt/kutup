@@ -23,7 +23,8 @@
     "month": "Ay görünümü",
     "next": "Sonraki dönem",
     "previous": "Önceki dönem",
-    "commander": "Hızlı işlemler"
+    "commander": "Hızlı işlemler",
+    "agenda": "Ajanda görünümü"
   },
   "meetings": {
     "label": "Görüntülü toplantı",
@@ -157,7 +158,8 @@
     "openDay": "{{day}} gününü aç",
     "newOn": "{{day}} için yeni etkinlik",
     "moreLabel_one": "{{day}}: {{count}} etkinlik daha",
-    "moreLabel_other": "{{day}}: {{count}} etkinlik daha"
+    "moreLabel_other": "{{day}}: {{count}} etkinlik daha",
+    "agenda": "Ajanda"
   },
   "zonePrompt": {
     "title": "Saat dilimi değişti",
@@ -745,6 +747,24 @@
       "saved": "Tercih kaydedildi",
       "failed": "Tercih kaydedilemedi."
     },
-    "singleEdits": "Bu serinin tek başına değiştirilmiş tekrarları var: bu seriye davet henüz desteklenmiyor."
+    "singleEdits": "Bu serinin tek başına değiştirilmiş tekrarları var: bu seriye davet henüz desteklenmiyor.",
+    "busyOf": "{{email}} meşgul"
+  },
+  "holidays": {
+    "open": "Tatil takvimi ekle",
+    "title": "Tatil takvimi ekle",
+    "description": "Bir ülkenin resmî tatilleri; sunucu güncel tutar.",
+    "country": "Ülke",
+    "language": "Dil",
+    "add": "Ekle",
+    "added": "{{name}} eklendi.",
+    "already": "Bu tatil takvimi zaten ekli.",
+    "none": "Bu sunucuda tatil takvimi sunulmuyor.",
+    "loadFailed": "Tatil takvimleri yüklenemedi.",
+    "addFailed": "Tatil takvimi eklenemedi."
+  },
+  "agenda": {
+    "none_one": "Sonraki {{count}} günde etkinlik yok.",
+    "none_other": "Sonraki {{count}} günde etkinlik yok."
   }
 }

@@ -29,7 +29,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 
 | Area | ✅ | 🟡 | ❌ |
 |---|---|---|---|
-| Views and navigation | 13 | 0 | 1 |
+| Views and navigation | 14 | 0 | 0 |
 | Creating and moving on the grid | 10 | 0 | 0 |
 | The event editor | 9 | 0 | 1 |
 | Recurrence | 5 | 0 | 0 |
@@ -38,14 +38,14 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Calendars | 8 | 1 | 0 |
 | Settings | 5 | 0 | 1 |
 | Sharing: members and links | 11 | 0 | 2 |
-| Busy/free | 3 | 0 | 1 |
+| Busy/free | 4 | 0 | 0 |
 | Invitations | 10 | 0 | 0 |
-| Import, export and other calendars | 3 | 0 | 1 |
+| Import, export and other calendars | 4 | 0 | 0 |
 | Video calls | 1 | 0 | 0 |
 | Search and shortcuts | 2 | 0 | 1 |
 | Booking pages | 0 | 0 | 1 |
 | Other apps and platforms | 4 | 0 | 1 |
-| **All** | **95** | **1** | **10** |
+| **All** | **98** | **1** | **7** |
 
 ## Views and navigation
 
@@ -61,7 +61,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | "+N more" in the month opens the day's events | `cal/components/events/MorePopoverEvent.tsx` | ✅ | `features/CalendarPopovers.tsx` (`DayEvents`) |
 | Week numbers | `pcc/settings/CalendarLayoutSection.tsx` "Show week numbers" | ✅ | account setting (`weekNumbers`): on each month row, beside the day and week title, and in the mini calendar ([calendar.md, E2 §7](calendar.md)) |
 | Default view | `pcc/settings/ViewPreferenceSelector.tsx` | ✅ | account setting (`defaultView`): where Calendar opens |
-| Agenda (list) view | `VIEWS.AGENDA` (commented out in `ViewSelector.tsx`; search results are the only list) | ❌ | Kutup's own aim (calendar.md §13), not Proton's; comes nearly free with search |
+| Agenda (list) view | `VIEWS.AGENDA` (commented out in `ViewSelector.tsx`; search results are the only list) | ✅ | Kutup's own aim (calendar.md §13), not Proton's: the next 30 days that have events, by day; A or 4 (`features/AgendaView.tsx`) |
 | Print the shown range | `cal/containers/calendar/CalendarContainerView.tsx` (`only-print`: the zone and the shown calendars above the grid) | ✅ | the browser's print: no sidebar, header or toolbar; a head with the range, the zone and the shown calendars; the whole day (`features/CalendarPage.tsx`, spec 236) |
 | Today's date in the tab's icon | `cal/hooks/useCalendarFavicon.ts` | ✅ | `features/favicon.ts`: drawn in the page (no 31 files), in the calendar's zone, changing at midnight |
 | Collapse the sidebar | `cal/containers/calendar/CalendarSidebarCollapsedButton.tsx` | ✅ | `AppShell`'s `collapsible` (opt-in; Calendar uses it): a rail with the logo, "New event" as an icon and the expand button, remembered in this browser |
@@ -180,7 +180,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | "Show others when I'm busy" per calendar | `pcc/calendarModal/BusySlotsCheckbox.tsx` | ✅ | `busy.share` (E3e) |
 | Only the organization may ask; times only | `busy-schedule` API | ✅ | `crates/kutup-server/src/calendar_busy.rs` |
 | Others' busy times beside an event's participants | `cal/components/eventModal/rows/BusyParticipantRow.tsx`, `cal/hooks/useBusySlots.ts` | ✅ | E4c: "Show busy times" per participant, "Availability unknown" (`accessible`), at most `calendar.busy_shown_max` |
-| Their busy blocks drawn on the grid while planning | `cal/store/busySlots` | ❌ | shown as a line under each participant instead; on the roadmap |
+| Their busy blocks drawn on the grid while planning | `cal/store/busySlots` | ✅ | "Show busy times" on a participant draws their busy blocks on the day and week grid behind the editor, a colour per guest, all-day ones in the all-day row (`features/invitations/busyShown.ts`, `useBusyOnGrid.ts`) |
 
 ## Invitations
 
@@ -208,7 +208,7 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 | `.ics` export | `pcc/exportModal/`, `pcc/settings/CalendarExportSection.tsx` | ✅ | E2c: the calendar's dialog, the Rust writer |
 | Import from Google (and Outlook) | `packages/activation` (Easy Switch, OAuth through Proton's server) | ➖ | parked (calendar.md E5b): Google's verification per server; "Add calendar from URL" with Google's secret address, or an `.ics` export, instead |
 | Add calendar from URL (subscribed feeds, statuses) | `pcc/calendarModal/subscribedCalendarModal/`, `pcc/settings/OtherCalendarsSection.tsx` | ✅ | E5a: server fetch every 6 h (admin setting), Proton's statuses and 12-hour "not synced" |
-| Holiday calendars | `pcc/calendarModal/holidaysCalendarModal/` | ❌ | planned: after E5 (D-4) |
+| Holiday calendars | `pcc/calendarModal/holidaysCalendarModal/` | ✅ | "Add holiday calendar": the administrator's directory (country, language, .ics; seeded with Google's public holiday feeds), added as a calendar from a URL (E5a) (`features/HolidaysDialog.tsx`, `handlers/calendar_holidays.rs`) |
 | CalDAV | none | ➖ | as Proton ([`../research/06-webdav-support.md`](../research/06-webdav-support.md)) |
 
 ## Video calls

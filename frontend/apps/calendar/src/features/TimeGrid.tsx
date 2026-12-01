@@ -8,6 +8,7 @@ import { draftCovers, ghostCovers, pressDays, pressShiftDays, type DaySpanGhost 
 import { EventChip } from './EventChip'
 import { formatHour, formatLongDate, formatTime, formatDayNumber, formatWeekday } from './format'
 import { shiftedHour, useZoneShift } from './secondaryZone'
+import { useBusyOnGrid } from './invitations/useBusyOnGrid'
 import { clickSpan, createSpan, DAY_MINUTES, localAt, resizeEnd, shiftLocal, snap, SNAP_MINUTES } from './gridInteraction'
 import { openMoved, openTimes, quickNew } from './moves'
 import { columns, covers, type Placed } from './placement'
@@ -71,6 +72,8 @@ export function TimeGrid({
   // A second zone's hours beside the view's (Proton's), left of them.
   const shift = useZoneShift(days[0], prefs.zone, prefs.secondaryZone)
   const gutter = shift ? '3.5rem 3.5rem' : '3.5rem'
+  // Guests' busy times while an event is planned (Proton's busy slots).
+  const busy = useBusyOnGrid(days, prefs.zone)
   const popover = usePopover()
   const draft = popover?.kind === 'create' && !popover.target.allDay ? popover.target : null
   const [ghost, setGhostState] = useState<Ghost | null>(null)
@@ -321,6 +324,18 @@ export function TimeGrid({
               </span>
             </button>
             <div className="mt-1 space-y-0.5">
+              {busy
+                .filter((b) => b.fullDay && b.start.slice(0, 10) <= day && b.end.slice(0, 10) > day)
+                .map((b) => (
+                  <div
+                    key={`${b.email}:${b.start}`}
+                    className="pointer-events-none h-2 rounded-sm border-l-2"
+                    style={{ borderColor: b.color, background: `repeating-linear-gradient(135deg, ${b.color}40 0 4px, ${b.color}1a 4px 8px)` }}
+                    title={t('invitations.busyOf', { email: b.email })}
+                    data-testid="calendar-busy-day"
+                    aria-hidden
+                  />
+                ))}
               {allDay(day).map((p) => (
                 <EventChip
                   key={p.key}
@@ -406,6 +421,28 @@ export function TimeGrid({
                     data-testid={`calendar-slot-${day}-${slot}`}
                   />
                 ))}
+                {busy
+                  .filter((b) => !b.fullDay)
+                  .flatMap((b) => {
+                    const here = segment(b.start, b.end, day)
+                    return here ? [{ ...b, ...here }] : []
+                  })
+                  .map((b) => (
+                    <div
+                      key={`${b.email}:${b.start}`}
+                      className="pointer-events-none absolute inset-x-0 z-[5] border-l-2"
+                      style={{
+                        top: (b.top / 60) * HOUR_PX,
+                        height: ((b.bottom - b.top) / 60) * HOUR_PX,
+                        borderColor: b.color,
+                        background: `repeating-linear-gradient(135deg, ${b.color}33 0 6px, ${b.color}14 6px 12px)`,
+                      }}
+                      title={t('invitations.busyOf', { email: b.email })}
+                      data-testid="calendar-busy-block"
+                      data-busy-email={b.email}
+                      aria-hidden
+                    />
+                  ))}
                 {day === today ? (
                   <div className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-destructive" style={{ top: (now / 60) * HOUR_PX }} data-testid="calendar-now" aria-hidden>
                     <div className="absolute -left-1 -top-1 size-2.5 rounded-full bg-destructive" />
