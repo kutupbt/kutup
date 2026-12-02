@@ -410,5 +410,29 @@
     "removed_other": "{{count}} copies moved to the trash.",
     "someFailed_one": "{{count}} group couldn't be cleaned up.",
     "someFailed_other": "{{count}} groups couldn't be cleaned up."
+  },
+  "editor": {
+    "open": "Edit",
+    "title": "Edit photo",
+    "reset": "Reset",
+    "download": "Download",
+    "saveCopy": "Save a copy",
+    "saved": "Copy saved in your library.",
+    "saveFailed": "The edited photo couldn't be saved.",
+    "detailsFailed": "The copy was saved, but its date and place couldn't be copied from the original.",
+    "loadFailed": "The photo couldn't be opened for editing.",
+    "crop": "Crop",
+    "transform": "Turn and mirror",
+    "colours": "Colours",
+    "free": "Free",
+    "rotateLeft": "Turn left",
+    "rotateRight": "Turn right",
+    "flipH": "Mirror sideways",
+    "flipV": "Mirror upside down",
+    "brightness": "Brightness",
+    "contrast": "Contrast",
+    "saturation": "Saturation",
+    "blur": "Blur",
+    "invert": "Invert colours"
   }
 }

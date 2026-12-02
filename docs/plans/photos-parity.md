@@ -116,7 +116,7 @@ no table. Both are cheapest before the wipe.
 | Full EXIF view, rename from the info panel, "added by" | `FileInfoComponents.tsx` | 🟡 "added by" in albums; no EXIF list, rename in Drive |
 | Edit date, place, caption | `FileDateTimePicker.tsx`, `EditLocationDialog.tsx` | ✅ one photo (`viewer/EditDetailsDialog.tsx`), place picked on the map |
 | Fix dates or places of many photos | `apps/photos/src/components/FixCreationTime.tsx`, selection → `EditLocationDialog` | ✅ the selection's "Fix date and place": one time for all or each shifted, one place for all or none (`viewer/FixDetailsDialog.tsx`, `batchMedia.ts`) |
-| Image editor: crop, rotate, flip, adjustments, saved as a copy | `new/photos/components/ImageEditorOverlay.tsx` | ❌ |
+| Image editor: crop, rotate, flip, adjustments, saved as a copy | `new/photos/components/ImageEditorOverlay.tsx` | ✅ the viewer's Edit (`editor/`): crop free or 1:1, 4:3, 3:2, 16:9; turn and mirror; brightness, contrast, saturation, blur, invert; download, or a copy in the library with the original's date, place, camera and caption |
 | Slideshow | Cast only on web; mobile `ui/viewer/album_slideshow` | ✅ the viewer's play button or Space: the next photo every 5 s, stopping at the last or on a key |
 
 ## Trash
@@ -177,7 +177,7 @@ What people hit first, with whether the fix needs the server or the schema:
 11. **Album roles** (admin who can share and remove) and **album
     invitations** with Join or Decline on this server: **schema**
     (`drive_collection_shares` gains a role and an accepted state).
-12. **Image editor** saving a copy: client only.
+12. ~~**Image editor** saving a copy~~ (built 2026-12-02): client only.
 13. **Takeout import:** client only (sidecar JSON read on the device).
 14. **Comments and likes on albums:** **schema** (new tables) or built on
     Chat groups; decide which first.

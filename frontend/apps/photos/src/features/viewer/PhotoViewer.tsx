@@ -1,4 +1,4 @@
-import { Aperture, Archive, ArchiveRestore, BookImage, ChevronLeft, Pause, Play, ChevronRight, Copy, Download, Eye, EyeOff, Heart, Info, Keyboard, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
+import { Aperture, Archive, ArchiveRestore, BookImage, ChevronLeft, Pause, Play, ChevronRight, Copy, Download, SlidersHorizontal, Eye, EyeOff, Heart, Info, Keyboard, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -23,6 +23,7 @@ import { Spinner } from '@kutup/ui/components/states'
 import { cn } from '@kutup/ui/lib/cn'
 import { formatTaken } from '../library/format'
 import { ZoomStage } from './ZoomStage'
+import { ImageEditor } from '../editor/ImageEditor'
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog'
 import { canCopyImages, copyAsPng } from './copyPng'
 import { mayWrite } from '../library/catchUp'
@@ -383,6 +384,8 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
   }, [playing, next, onNavigate])
   // Add to album from the viewer (Ente's), as the selection bar does: own photos only.
   const [adding, setAdding] = useState(false)
+  // The image editor (Ente's), over the photo as shown; it saves a copy.
+  const [editingImage, setEditingImage] = useState<string | null>(null)
   const lettersOn = useShortcutsEnabled()
 
   // Full screen (Ente's): the viewer itself, `f` or the button; Escape leaves it first.
@@ -536,6 +539,19 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              {photo.kind === 'image' ? (
+                <DropdownMenuItem
+                  onSelect={() => {
+                    const image = root.current?.querySelector<HTMLImageElement>('img[data-viewer-image]')
+                    if (image?.complete && image.naturalWidth) setEditingImage(image.src)
+                    else toast.error(t('editor.loadFailed'))
+                  }}
+                  data-testid="viewer-edit"
+                >
+                  <SlidersHorizontal />
+                  {t('editor.open')}
+                </DropdownMenuItem>
+              ) : null}
               {canCopyImages() && photo.kind === 'image' ? (
                 <DropdownMenuItem onSelect={() => void copyShown()} data-testid="viewer-copy-png">
                   <Copy />
@@ -603,6 +619,7 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
       ) : null}
       <EditDetailsDialog photo={photo} open={editing} onClose={() => setEditing(false)} />
       <AddToAlbumDialog photos={[photo]} open={adding} onClose={() => setAdding(false)} onAdded={() => setAdding(false)} />
+      {editingImage ? <ImageEditor photo={photo} source={editingImage} onClose={() => setEditingImage(null)} /> : null}
       <ShortcutsDialog
         open={shortcuts}
         onOpenChange={setShortcuts}
