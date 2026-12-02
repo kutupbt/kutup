@@ -96,6 +96,8 @@ export interface PhotoGridProps {
   dropToUpload?: boolean
   /** Beside the title (an album's menu). */
   actions?: ReactNode
+  /** Under the title (the timeline's type filters). */
+  filters?: ReactNode
   /** The album shown: the selection can take photos out of it. */
   album?: Album
 }
@@ -105,7 +107,7 @@ export interface PhotoGridProps {
  * month scrubber, selection, the viewer, and dropping files to upload. The
  * timeline, Favourites, Archive and Hidden are each one of these.
  */
-export function PhotoGrid({ photos, title, empty: emptyState, dropToUpload = true, actions, album }: PhotoGridProps) {
+export function PhotoGrid({ photos, title, empty: emptyState, dropToUpload = true, actions, filters, album }: PhotoGridProps) {
   const { t, i18n } = useTranslation()
   const session = useRequiredSession()
   const { loading, error, upload, preferences, marks } = useLibraryContext()
@@ -236,6 +238,7 @@ export function PhotoGrid({ photos, title, empty: emptyState, dropToUpload = tru
           </div>
         </div>
       )}
+      {selection.length === 0 && filters ? <div className="px-4 pb-2 md:px-8">{filters}</div> : null}
 
       {photos.length === 0 ? (
         <div className="px-4 md:px-8">

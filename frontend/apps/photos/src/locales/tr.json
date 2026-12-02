@@ -43,7 +43,8 @@
     "drop": "Yüklemek için fotoğraf ve videoları bırakın",
     "noFolder": "Yükleme klasörünüz oluşturulamadı. Yeniden deneyin.",
     "notMedia_one": "{{count}} dosya dışarıda bırakıldı: kitaplığa yalnızca fotoğraf ve video girer.",
-    "notMedia_other": "{{count}} dosya dışarıda bırakıldı: kitaplığa yalnızca fotoğraf ve video girer."
+    "notMedia_other": "{{count}} dosya dışarıda bırakıldı: kitaplığa yalnızca fotoğraf ve video girer.",
+    "folder": "Klasör yükle"
   },
   "selection": {
     "count_one": "{{count}} seçili",
@@ -410,5 +411,42 @@
     "removed_other": "{{count}} kopya çöpe taşındı.",
     "someFailed_one": "{{count}} grup temizlenemedi.",
     "someFailed_other": "{{count}} grup temizlenemedi."
+  },
+  "editor": {
+    "open": "Düzenle",
+    "title": "Fotoğrafı düzenle",
+    "reset": "Sıfırla",
+    "download": "İndir",
+    "saveCopy": "Kopyasını kaydet",
+    "saved": "Kopya kitaplığınıza kaydedildi.",
+    "saveFailed": "Düzenlenen fotoğraf kaydedilemedi.",
+    "detailsFailed": "Kopya kaydedildi, ancak tarihi ve yeri asıldan kopyalanamadı.",
+    "loadFailed": "Fotoğraf düzenlemek için açılamadı.",
+    "crop": "Kırp",
+    "transform": "Döndür ve yansıt",
+    "colours": "Renkler",
+    "free": "Serbest",
+    "rotateLeft": "Sola döndür",
+    "rotateRight": "Sağa döndür",
+    "flipH": "Yatay yansıt",
+    "flipV": "Dikey yansıt",
+    "brightness": "Parlaklık",
+    "contrast": "Karşıtlık",
+    "saturation": "Doygunluk",
+    "blur": "Bulanıklık",
+    "invert": "Renkleri ters çevir"
+  },
+  "types": {
+    "label": "Göster",
+    "all": "Tümü",
+    "favourites": "Favoriler",
+    "videos": "Videolar",
+    "live": "Canlı fotoğraflar",
+    "screenshots": "Ekran görüntüleri",
+    "raw": "RAW",
+    "panoramas": "Panoramalar",
+    "portraits": "Portreler",
+    "selfies": "Özçekimler",
+    "motion": "Hareketli fotoğraflar"
   }
 }

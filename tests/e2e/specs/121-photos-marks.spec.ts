@@ -210,3 +210,85 @@ test('duplicates are found and one copy kept', async ({ browser }) => {
   await expect(page.getByTestId('duplicates-group')).toHaveCount(0, { timeout: 60_000 })
   await context.close()
 })
+
+// The image editor (Ente's): a photo turned and saved as a copy, which
+// lands in the library next to the untouched original.
+test('an edited photo is saved as a copy', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('pedit', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles([{ name: 'beach.png', mimeType: 'image/png', buffer: PNG }])
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+
+  await page.getByRole('button', { name: /^beach\.png,/ }).click()
+  await expect(page.locator('img[data-viewer-image]')).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'More actions' }).last().click()
+  await page.getByTestId('viewer-edit').click()
+  const editor = page.getByTestId('image-editor')
+  await expect(editor.getByTestId('editor-save')).toBeDisabled()
+  await editor.getByRole('tab', { name: 'Turn and mirror' }).click()
+  await editor.getByTestId('editor-rotateRight').click()
+  await editor.getByTestId('editor-save').click()
+  await expect(page.getByText('Copy saved in your library.')).toBeVisible({ timeout: 120_000 })
+  await expect(editor).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /^beach \(edited\)\.png,/ })).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByRole('button', { name: /^beach\.png,/ })).toBeVisible()
+  await context.close()
+})
+
+// Google Takeout (Ente's import): a photo with its .json sidecar takes the
+// sidecar's date and description; the sidecar itself is not uploaded.
+test('a Takeout sidecar gives its photo the date and caption', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('ptakeout', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  const sidecar = JSON.stringify({ title: 'sunset.png', description: 'Kaş at sunset', photoTakenTime: { timestamp: '1561975200' }, geoData: { latitude: 0, longitude: 0 } })
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles([
+    { name: 'sunset.png', mimeType: 'image/png', buffer: PNG },
+    { name: 'sunset.png.json', mimeType: 'application/json', buffer: Buffer.from(sidecar) },
+  ])
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+  // 1 July 2019 and its caption: found by both.
+  await page.getByTestId('photos-search').fill('2019 july kaş')
+  await expect(page.getByRole('button', { name: /^sunset\.png,/ })).toBeVisible({ timeout: 60_000 })
+  // The sidecar was read, not uploaded.
+  await page.getByTestId('photos-search').fill('')
+  await expect(page.getByRole('button', { name: /\.json,/ })).toHaveCount(0)
+  await context.close()
+})
+
+// Type filters (Proton's row): a chip for each type the library has; one
+// chosen shows only those, kept in the address.
+test('the timeline filters by type', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('ptypes', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles(['Screenshot 2026-12-02.png', 'garden.png'].map((name) => ({ name, mimeType: 'image/png', buffer: PNG })))
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+
+  await expect(page.getByTestId('photos-type-screenshots')).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByTestId('photos-type-videos')).toHaveCount(0)
+  await page.getByTestId('photos-type-screenshots').click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('type')).toBe('screenshots')
+  await expect(page.getByRole('button', { name: /^Screenshot 2026-12-02\.png,/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^garden\.png,/ })).toHaveCount(0)
+  await page.getByTestId('photos-type-all').click()
+  await expect(page.getByRole('button', { name: /^garden\.png,/ })).toBeVisible()
+  await context.close()
+})
