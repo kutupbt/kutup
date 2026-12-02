@@ -29,7 +29,7 @@ So the PIN moves from Pass to the account, keeps everything Pass relies on, and 
 - **Grant:** setting and removing take a grant of a new purpose, `pin`, in place of Pass's `pass` grant.
   - A grant is one-use and bound to its purpose.
   - The new purpose name goes into `Purpose`, `for_reauth` and the client's `GrantPurpose`.
-  - `auth_grants` has no CHECK on purpose, so this needs no migration.
+  - As built: two CHECK lists name the purpose, `auth_grants_purpose_check` and `opaque_login_states_grant_for_check` (the password check started for a grant). The migration replaces `pass` with `pin` in both; missing the second gave a 500 on every `pin` reauth.
 - **Tables:** `pass_pins` → `account_pins` and `pass_pin_failures` → `account_pin_failures`, renamed by a migration (`ALTER TABLE … RENAME`). Rows and hashes are kept, so nobody sets their PIN again.
   - This is additive after the wipe, not a restructure.
   - The migration number is one above master and open PRs when it is built.

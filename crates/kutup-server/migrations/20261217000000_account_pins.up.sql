@@ -12,3 +12,10 @@ ALTER TABLE auth_grants DROP CONSTRAINT auth_grants_purpose_check;
 ALTER TABLE auth_grants ADD CONSTRAINT auth_grants_purpose_check CHECK (purpose = ANY (ARRAY[
     'pin', 'passwordChange', 'totp', 'adminReset', 'recovery', 'rotate', 'rename', 'close', 'keep',
     'masterKeyRotation']));
+
+-- A password check started for the grant names its purpose too; unfinished
+-- `pass` checks are short-lived and go with it.
+DELETE FROM opaque_login_states WHERE grant_for = 'pass';
+ALTER TABLE opaque_login_states DROP CONSTRAINT opaque_login_states_grant_for_check;
+ALTER TABLE opaque_login_states ADD CONSTRAINT opaque_login_states_grant_for_check CHECK (grant_for = ANY (ARRAY[
+    'pin', 'passwordChange', 'totp', 'adminReset', 'verify', 'rename', 'close', 'masterKeyRotation']));
