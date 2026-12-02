@@ -1,6 +1,6 @@
 # Photos: type filters and album details (proposal)
 
-Status: **proposed 2026-12-02**, for the user's approval. Nothing is built yet.
+Status: **approved 2026-12-02**, with the user's answers below.
 
 This covers two gaps from docs/plans/photos-parity.md that change what is sealed, so they get a note first:
 
@@ -40,7 +40,6 @@ An album is a Drive collection whose name is sealed in its name envelope (`owned
 **Kutup proposal:**
 
 - **Album record:** a sealed **album record** beside the name, `albumMetadataV1`. It holds:
-  - `description`: up to 1000 characters;
   - `coverFileId`: a file of the album;
   - `order`: `newest`, `oldest` or `added`.
 
@@ -54,11 +53,11 @@ An album is a Drive collection whose name is sealed in its name envelope (`owned
 
 1. **Derived filters, no format change:** the filter row with Videos, Live, Screenshots by name, RAW, and Favourites.
 2. **Media tags:** the format field, upload detection (XMP and maker note), catch-up for existing photos, and the remaining chips.
-3. **Album record:** schema and format, then description, cover and order.
+3. **Album record:** schema and format, then cover and order.
 4. **Album list sort,** in the library record.
 
-## Questions for the user
+## Decisions (the user, 2026-12-02)
 
-1. **Screenshots by name alone in slice 1**, before tags exist, as a first step: fine, or wait for the tags so they are found the way Proton finds them?
-2. **Album order:** `newest`, `oldest` and `added` (Ente has the first two; `added` is the order photos were put in). Keep all three?
-3. **Description length:** 1000 characters (Ente has no description; Proton's albums have none either), or leave the description out?
+1. **Screenshots:** found by "screenshot" in the name in slice 1; slice 2 adds Proton's XMP comment through the tags.
+2. **Album order:** `newest`, `oldest` and `added`.
+3. **Description:** left out, as in Ente and Proton. The album record holds the cover and the order only.
