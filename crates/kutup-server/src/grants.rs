@@ -263,7 +263,7 @@ mod tests {
     #[test]
     fn reauth_may_ask_for_these_only() {
         for name in [
-            "pass",
+            "pin",
             "passwordChange",
             "totp",
             "adminReset",
@@ -275,6 +275,8 @@ mod tests {
         assert_eq!(Purpose::for_reauth("recovery"), None);
         assert_eq!(Purpose::for_reauth("rotate"), None);
         assert_eq!(Purpose::for_reauth("keep"), None);
+        // Pass's PIN grant became the account's (account-pin.md).
+        assert_eq!(Purpose::for_reauth("pass"), None);
     }
 
     /// A session sign-in that expired unfinished is a wrong password in its
