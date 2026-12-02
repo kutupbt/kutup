@@ -43,7 +43,8 @@
     "drop": "Drop photos and videos to upload them",
     "noFolder": "Your upload folder could not be made. Try again.",
     "notMedia_one": "{{count}} file was left out: only photos and videos go into the library.",
-    "notMedia_other": "{{count}} files were left out: only photos and videos go into the library."
+    "notMedia_other": "{{count}} files were left out: only photos and videos go into the library.",
+    "folder": "Upload a folder"
   },
   "selection": {
     "count_one": "{{count}} selected",

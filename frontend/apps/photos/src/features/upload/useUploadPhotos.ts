@@ -13,6 +13,7 @@ import { storeThumbnails } from '@kutup/drive-core/thumbnails'
 import { classifyUploadError, isFolderKeyChanged } from '@kutup/drive-ui/uploadError'
 import { uploads } from '@kutup/drive-ui/uploadStore'
 import { looksLive, mediaKindOf, pairLivePhotos, readMedia } from '@kutup/files/media'
+import { matchSidecar, parseSidecar, sidecarKey, withSidecar, type Sidecar } from './takeout'
 import { thumbnailsOfImage, thumbnailsOfVideo } from '@kutup/files/thumbnails'
 import type { PendingUpload } from '@kutup/files/upload/pendingUploads'
 import { resumeUpload, streamUpload, type UploadedFile } from '@kutup/files/upload/streamUpload'
@@ -107,9 +108,10 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
       still: StillOutcome | undefined,
       done: (still: Still | null) => void,
       waiting?: (waiting: boolean) => void,
+      sidecar?: Sidecar,
     ): Promise<'skipped' | undefined> => {
       if (!folder.key) throw new Error('folder is not open')
-      let media = await readMedia(file, signal)
+      let media = withSidecar(await readMedia(file, signal), sidecar)
       // The content's SHA-256, read once: it finds the photo if it is in
       // the library already, and is sealed into its metadata.
       const sha256 = await hashBlob(file, signal)
@@ -157,8 +159,15 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
 
   return useCallback(
     async (files: File[], onUploaded?: (ids: string[]) => void) => {
+      // Google Takeout's sidecars chosen with the photos: read here, not uploaded.
+      const sidecars = new Map<string, Sidecar>()
+      const jsons = files.filter((f) => /\.json$/i.test(f.name))
+      for (const json of jsons) {
+        const parsed = parseSidecar(await json.text().catch(() => ''))
+        if (parsed) sidecars.set(sidecarKey(folderOf(json), json.name), parsed)
+      }
       const media = files.filter((f) => mediaKindOf(f.name, f.type))
-      const left = files.length - media.length
+      const left = files.length - media.length - jsons.length
       if (left > 0) toast.info(t('upload.notMedia', { count: left }))
       if (media.length === 0) return
       let folder: Folder
@@ -193,13 +202,14 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
             own?.settle(value)
             ids.set(file, value?.id ?? null)
           }
+          const sidecar = sidecars.size ? matchSidecar(folderOf(file), file.name, sidecars) : undefined
           const attempt = async (
             signal: AbortSignal,
             progress: (sent: number, total: number) => void,
             waiting: (waiting: boolean) => void,
           ): Promise<'skipped' | undefined> => {
             try {
-              return await uploadOne(folder, file, signal, progress, still, done, waiting)
+              return await uploadOne(folder, file, signal, progress, still, done, waiting, sidecar)
             } catch (error) {
               // Its owner re-keyed it meanwhile: once more, under the new key.
               if (!isFolderKeyChanged(error)) {
@@ -213,7 +223,7 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
                 throw error
               }
               folder = fresh
-              return uploadOne(fresh, file, signal, progress, still, done, waiting).catch((again: unknown) => {
+              return uploadOne(fresh, file, signal, progress, still, done, waiting, sidecar).catch((again: unknown) => {
                 done(null)
                 throw again
               })
@@ -289,4 +299,10 @@ export function useResumePhotos() {
     },
     [settled, t],
   )
+}
+
+/** The folder a chosen file came from (a folder upload's path), '' for single files. */
+function folderOf(file: File): string {
+  const path = file.webkitRelativePath
+  return path && path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : ''
 }

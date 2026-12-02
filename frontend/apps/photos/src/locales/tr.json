@@ -43,7 +43,8 @@
     "drop": "Yüklemek için fotoğraf ve videoları bırakın",
     "noFolder": "Yükleme klasörünüz oluşturulamadı. Yeniden deneyin.",
     "notMedia_one": "{{count}} dosya dışarıda bırakıldı: kitaplığa yalnızca fotoğraf ve video girer.",
-    "notMedia_other": "{{count}} dosya dışarıda bırakıldı: kitaplığa yalnızca fotoğraf ve video girer."
+    "notMedia_other": "{{count}} dosya dışarıda bırakıldı: kitaplığa yalnızca fotoğraf ve video girer.",
+    "folder": "Klasör yükle"
   },
   "selection": {
     "count_one": "{{count}} seçili",

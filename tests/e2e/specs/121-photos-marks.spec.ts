@@ -241,3 +241,29 @@ test('an edited photo is saved as a copy', async ({ browser }) => {
   await expect(page.getByRole('button', { name: /^beach\.png,/ })).toBeVisible()
   await context.close()
 })
+
+// Google Takeout (Ente's import): a photo with its .json sidecar takes the
+// sidecar's date and description; the sidecar itself is not uploaded.
+test('a Takeout sidecar gives its photo the date and caption', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('ptakeout', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  const sidecar = JSON.stringify({ title: 'sunset.png', description: 'Kaş at sunset', photoTakenTime: { timestamp: '1561975200' }, geoData: { latitude: 0, longitude: 0 } })
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles([
+    { name: 'sunset.png', mimeType: 'image/png', buffer: PNG },
+    { name: 'sunset.png.json', mimeType: 'application/json', buffer: Buffer.from(sidecar) },
+  ])
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+  // 1 July 2019 and its caption: found by both.
+  await page.getByTestId('photos-search').fill('2019 july kaş')
+  await expect(page.getByRole('button', { name: /^sunset\.png,/ })).toBeVisible({ timeout: 60_000 })
+  // The sidecar was read, not uploaded.
+  await page.getByTestId('photos-search').fill('')
+  await expect(page.getByRole('button', { name: /\.json,/ })).toHaveCount(0)
+  await context.close()
+})

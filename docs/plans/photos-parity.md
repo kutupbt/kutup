@@ -51,14 +51,14 @@ no table. Both are cheapest before the wipe.
 | Feature | Ente (Proton) | Kutup |
 |---|---|---|
 | Drop anywhere, upload files | `gallery/components/FullScreenDropZone.tsx`, `apps/photos/src/components/Upload.tsx` | ✅ files and drops; non-media left out with a note |
-| Upload a folder, folder → album mapping | `CollectionMappingChoice.tsx` | 🟡 a folder can be uploaded in Drive and added to the library in Settings; no folder upload in Photos, no "one album per folder" |
+| Upload a folder, folder → album mapping | `CollectionMappingChoice.tsx` | 🟡 "Upload a folder" in Photos (everything in it into the upload folder; a Takeout export's sidecars read); no "one album per folder" yet |
 | Upload straight into an album | `CollectionSelector.tsx` | ✅ the album's Upload: into the upload folder, then into the album once the library lists them; ones already in the library go in too (`albums/AlbumPage.tsx`) |
 | Skip duplicates on upload | `gallery/services/upload/upload-service.ts` (`areFilesSame`) | ✅ name + SHA-256 against the library (`upload/useUploadPhotos.ts`); Ente adds the existing file to the target album instead |
 | Live photos (still + video pair) | `media/live-photo.ts` | ✅ paired on upload (`liveOf`), played in the viewer |
 | HEIC, RAW, video thumbnails | `media/formats.ts`, `heic-convert.ts`, `gallery/services/ffmpeg/` | ✅ HEIC (libheif), RAW previews, video frames (`files/src/mediaPreview`, `files/src/media/raw.ts`) |
 | Background read of older photos' details | (on upload only) | ✅ `library/catchUp.ts` fills date, place, hash, thumbnails for files uploaded elsewhere |
 | Resumable uploads after a reload | upload progress UI | ✅ Drive's tus uploads, `InterruptedUploads` |
-| Google Takeout import (sidecar JSON dates, places) | `TakeoutOptions.tsx`, `gallery/services/upload/metadata-json.ts` | ❌ |
+| Google Takeout import (sidecar JSON dates, places) | `TakeoutOptions.tsx`, `gallery/services/upload/metadata-json.ts` | ✅ `upload/takeout.ts`: the `.json` sidecars chosen with the photos (or in an uploaded folder) are read on the device, matched by Takeout's naming (clipped names, moved "(n)", "-edited", `.supplemental-metadata`), and their time and place win over EXIF, the description becoming the caption, as Ente; the time is filed as `exif` (the camera's, as Google records it); sidecars are not uploaded |
 | Download one, a selection, an album as ZIP | `apps/photos/src/services/save.ts`, `gallery/services/save-core.ts` | 🟡 one or a selection as ZIP; large ZIPs need Chrome or Edge (File System Access); no "download album" button; live photos not split |
 | Export to a folder, continuous | `desktop/src/main/services/fs.ts`, `apps/photos/src/services/export.ts` | 🟡 `kutup download` / `kutup sync` of the upload folder (no album structure, no metadata sidecars) |
 | Watch folders | `desktop/src/main/services/watch.ts` | 🟡 `kutup sync --watch` into the upload folder; the CLI writes no media details (Photos fills them later, `catchUp.ts`) |
@@ -178,7 +178,7 @@ What people hit first, with whether the fix needs the server or the schema:
     invitations** with Join or Decline on this server: **schema**
     (`drive_collection_shares` gains a role and an accepted state).
 12. ~~**Image editor** saving a copy~~ (built 2026-12-02): client only.
-13. **Takeout import:** client only (sidecar JSON read on the device).
+13. ~~**Takeout import**~~ (built 2026-12-02): client only (sidecar JSON read on the device).
 14. **Comments and likes on albums:** **schema** (new tables) or built on
     Chat groups; decide which first.
 15. **Faces, people, CLIP search** (slice 6): new asset kinds sealed under
