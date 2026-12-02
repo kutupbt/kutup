@@ -13,6 +13,8 @@ export interface ImageFacts {
   width?: number
   height?: number
   camera?: string
+  /** What kind of photo it is (`MediaMetadataV1.tags`). */
+  tags?: string[]
 }
 
 type Tags = ExifReaderType.ExpandedTags
@@ -112,5 +114,30 @@ export async function readImageFacts(file: Blob): Promise<ImageFacts> {
   if (size) Object.assign(facts, size)
   const name = camera(tags)
   if (name) facts.camera = name
+  const kinds = photoTags(tags)
+  if (kinds.length) facts.tags = kinds
   return facts
+}
+
+/**
+ * What kind of photo it is, as Proton's `tagDetector.ts` reads it: a
+ * screenshot's XMP comment, a panorama's projection, a motion photo, an
+ * Android portrait; a selfie from an Apple lens model naming the front
+ * camera (Proton reads it from Apple's maker note, which ExifReader leaves
+ * undecoded). A screenshot's name is the uploader's check (`readMedia`).
+ */
+export function photoTags(tags: Tags): string[] {
+  const xmp = (tags.xmp ?? {}) as Record<string, { value?: unknown; description?: string }>
+  const text = (tag: { value?: unknown; description?: string } | undefined) =>
+    typeof tag?.value === 'string' ? tag.value : typeof tag?.description === 'string' ? tag.description : undefined
+  const values = (tag: { value?: unknown } | undefined): string[] =>
+    Array.isArray(tag?.value) ? tag.value.flatMap((v: unknown) => (typeof v === 'string' ? [v] : v && typeof v === 'object' && typeof (v as { value?: unknown }).value === 'string' ? [(v as { value: string }).value] : [])) : text(tag) ? [text(tag)!] : []
+  const out: string[] = []
+  if (text(xmp.UserComment) === 'Screenshot') out.push('screenshot')
+  if (text(xmp.ProjectionType) === 'equirectangular') out.push('panorama')
+  if (text(xmp.MotionPhoto) === '1' || text(xmp.MicroVideo) === '1') out.push('motion')
+  if (values(xmp.SpecialTypeID).includes('com.google.android.apps.camera.gallery.specialtype.SpecialType-PORTRAIT')) out.push('portrait')
+  const lens = first(tags.exif?.LensModel as { value?: unknown } | undefined) ?? (tags.exif?.LensModel as { description?: string } | undefined)?.description
+  if (lens && /front camera/i.test(lens)) out.push('selfie')
+  return out
 }

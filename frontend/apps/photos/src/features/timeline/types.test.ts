@@ -28,7 +28,17 @@ describe('type filters', () => {
 
   it('reads a type from the address', () => {
     expect(parseType('raw')).toBe('raw')
-    expect(parseType('panoramas')).toBeNull()
+    expect(parseType('bursts')).toBeNull()
     expect(parseType(null)).toBeNull()
+  })
+
+  it('reads the media tags read at upload', () => {
+    const pano = photo('p', 'PANO_1.jpg', { media: { tags: ['panorama'] } })
+    const selfie = photo('s', 'IMG_9.jpg', { media: { tags: ['selfie', 'screenshot'] } })
+    expect(isOfType(pano, 'panoramas', favourites)).toBe(true)
+    expect(isOfType(selfie, 'selfies', favourites)).toBe(true)
+    // A screenshot by its XMP comment, whatever its name.
+    expect(isOfType(selfie, 'screenshots', favourites)).toBe(true)
+    expect(typesPresent([pano, selfie], new Set())).toEqual(['screenshots', 'panoramas', 'selfies'])
   })
 })

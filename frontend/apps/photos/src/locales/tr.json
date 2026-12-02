@@ -443,6 +443,10 @@
     "videos": "Videolar",
     "live": "Canlı fotoğraflar",
     "screenshots": "Ekran görüntüleri",
-    "raw": "RAW"
+    "raw": "RAW",
+    "panoramas": "Panoramalar",
+    "portraits": "Portreler",
+    "selfies": "Özçekimler",
+    "motion": "Hareketli fotoğraflar"
   }
 }

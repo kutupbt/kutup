@@ -443,6 +443,10 @@
     "videos": "Videos",
     "live": "Live photos",
     "screenshots": "Screenshots",
-    "raw": "RAW"
+    "raw": "RAW",
+    "panoramas": "Panoramas",
+    "portraits": "Portraits",
+    "selfies": "Selfies",
+    "motion": "Motion photos"
   }
 }
