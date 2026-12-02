@@ -267,3 +267,28 @@ test('a Takeout sidecar gives its photo the date and caption', async ({ browser 
   await expect(page.getByRole('button', { name: /\.json,/ })).toHaveCount(0)
   await context.close()
 })
+
+// Type filters (Proton's row): a chip for each type the library has; one
+// chosen shows only those, kept in the address.
+test('the timeline filters by type', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('ptypes', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles(['Screenshot 2026-12-02.png', 'garden.png'].map((name) => ({ name, mimeType: 'image/png', buffer: PNG })))
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+
+  await expect(page.getByTestId('photos-type-screenshots')).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByTestId('photos-type-videos')).toHaveCount(0)
+  await page.getByTestId('photos-type-screenshots').click()
+  await expect.poll(() => new URL(page.url()).searchParams.get('type')).toBe('screenshots')
+  await expect(page.getByRole('button', { name: /^Screenshot 2026-12-02\.png,/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^garden\.png,/ })).toHaveCount(0)
+  await page.getByTestId('photos-type-all').click()
+  await expect(page.getByRole('button', { name: /^garden\.png,/ })).toBeVisible()
+  await context.close()
+})
