@@ -1,6 +1,6 @@
 # Photos: type filters and album details (proposal)
 
-Status: **approved 2026-12-02**, with the user's answers below.
+Status: **approved 2026-12-02**, with the user's answers below. Slices 1 and 2 built on `feat/photos-editor`.
 
 This covers two gaps from docs/plans/photos-parity.md that change what is sealed, so they get a note first:
 
@@ -61,3 +61,10 @@ An album is a Drive collection whose name is sealed in its name envelope (`owned
 1. **Screenshots:** found by "screenshot" in the name in slice 1; slice 2 adds Proton's XMP comment through the tags.
 2. **Album order:** `newest`, `oldest` and `added`.
 3. **Description:** left out, as in Ente and Proton. The album record holds the cover and the order only.
+
+## As built (2026-12-02)
+
+- **Slice 1:** the timeline's chips (`timeline/types.ts`), the type kept in `?type=`.
+- **Slice 2:** `MediaMetadataV1.tags` in `kutup-crypto` (`MAX_TAGS` 8, `MAX_TAG_CHARS` 16, lowercase letters, digits and hyphens, once each), with a canonical vector. Detection is `photoTags` in `packages/files/src/media/exif.ts`. Two limits:
+  - **Selfies:** found from an EXIF lens model naming the front camera, because ExifReader leaves Apple's maker note undecoded.
+  - **Apple portraits:** not found yet, for the same reason. Android portraits are found.
