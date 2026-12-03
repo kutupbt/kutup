@@ -21,6 +21,8 @@ export const HOUR_PX = 48
 const SLOTS = DAY_MINUTES / SNAP_MINUTES
 /** The bottom edge of a timed event that resizes it. */
 const RESIZE_EDGE_PX = 6
+/** How far the now line's dot reaches below the line (`-top-1` of a `size-2.5` dot). */
+const NOW_BELOW = 6
 
 /**
  * What a drag or the keyboard shows before it lands: a new event's span on
@@ -444,7 +446,16 @@ export function TimeGrid({
                     />
                   ))}
                 {day === today ? (
-                  <div className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-destructive" style={{ top: (now / 60) * HOUR_PX }} data-testid="calendar-now" aria-hidden>
+                  // Its dot reaches NOW_BELOW px under the line: kept inside
+                  // the day, or the last minutes of a day make the grid
+                  // taller than 24 hours (the day scrolled and printed past
+                  // its end; master CI at 23:56 UTC, 2026-12-02).
+                  <div
+                    className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-destructive"
+                    style={{ top: Math.min((now / 60) * HOUR_PX, 24 * HOUR_PX - NOW_BELOW) }}
+                    data-testid="calendar-now"
+                    aria-hidden
+                  >
                     <div className="absolute -left-1 -top-1 size-2.5 rounded-full bg-destructive" />
                   </div>
                 ) : null}
