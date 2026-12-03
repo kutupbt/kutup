@@ -109,9 +109,12 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
       done: (still: Still | null) => void,
       waiting?: (waiting: boolean) => void,
       sidecar?: Sidecar,
+      given?: MediaMetadataV1,
     ): Promise<'skipped' | undefined> => {
       if (!folder.key) throw new Error('folder is not open')
       let media = withSidecar(await readMedia(file, signal), sidecar)
+      // A copy of a photo keeps the original's details (its date, place, caption).
+      if (given) media = { ...(media ?? {}), ...given }
       // The content's SHA-256, read once: it finds the photo if it is in
       // the library already, and is sealed into its metadata.
       const sha256 = await hashBlob(file, signal)
@@ -158,7 +161,7 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
   )
 
   return useCallback(
-    async (files: File[], onUploaded?: (ids: string[]) => void) => {
+    async (files: File[], onUploaded?: (ids: string[]) => void, details?: ReadonlyMap<File, MediaMetadataV1>) => {
       // Google Takeout's sidecars chosen with the photos: read here, not uploaded.
       const sidecars = new Map<string, Sidecar>()
       const jsons = files.filter((f) => /\.json$/i.test(f.name))
@@ -203,13 +206,16 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
             ids.set(file, value?.id ?? null)
           }
           const sidecar = sidecars.size ? matchSidecar(folderOf(file), file.name, sidecars) : undefined
+          // Paired again here (`liveOf` names this upload's still, not the original's).
+          const original = details?.get(file)
+          const given = original ? { ...original, liveOf: undefined } : undefined
           const attempt = async (
             signal: AbortSignal,
             progress: (sent: number, total: number) => void,
             waiting: (waiting: boolean) => void,
           ): Promise<'skipped' | undefined> => {
             try {
-              return await uploadOne(folder, file, signal, progress, still, done, waiting, sidecar)
+              return await uploadOne(folder, file, signal, progress, still, done, waiting, sidecar, given)
             } catch (error) {
               // Its owner re-keyed it meanwhile: once more, under the new key.
               if (!isFolderKeyChanged(error)) {
@@ -223,7 +229,7 @@ export function useUploadPhotos(photos: readonly Photo[], preferences: PhotosPre
                 throw error
               }
               folder = fresh
-              return uploadOne(fresh, file, signal, progress, still, done, waiting, sidecar).catch((again: unknown) => {
+              return uploadOne(fresh, file, signal, progress, still, done, waiting, sidecar, given).catch((again: unknown) => {
                 done(null)
                 throw again
               })

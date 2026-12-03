@@ -252,6 +252,47 @@ test("an album keeps its owner's order and cover", async ({ browser }) => {
   await context.close()
 })
 
+// Save a photo shared with you into your own library (Proton's "Save to my
+// photos"): a new photo of yours, beside the one in the album.
+test('a photo in an album shared with you is saved into your own library', async ({ browser }) => {
+  test.slow()
+  const bobAccount = newAccount('psaveb', PASSWORD)
+  const bobContext = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(bobContext, bobAccount)
+  const aliceContext = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(aliceContext, newAccount('psavea', PASSWORD))
+
+  const alice = await aliceContext.newPage()
+  await alice.goto(appUrl('photos', '/albums'))
+  await alice.getByRole('button', { name: 'New album' }).click({ timeout: 120_000 })
+  await alice.getByRole('dialog').getByRole('textbox').fill('Picnic')
+  await alice.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await alice.getByRole('link', { name: /Picnic/ }).first().click({ timeout: 60_000 })
+  await expect(alice.getByTestId('album-upload')).toBeEnabled({ timeout: 60_000 })
+  const [chooser] = await Promise.all([alice.waitForEvent('filechooser'), alice.getByTestId('album-upload').click()])
+  await chooser.setFiles([{ name: 'picnic.png', mimeType: 'image/png', buffer: PNG }])
+  await expect(alice.getByText('1 photo added to Picnic.')).toBeVisible({ timeout: 120_000 })
+  await alice.getByRole('button', { name: 'Album actions' }).click()
+  await alice.getByRole('menuitem', { name: 'Share album' }).click()
+  const dialog = alice.getByRole('dialog')
+  await dialog.getByLabel('Kutup address').fill(bobAccount.address)
+  await dialog.getByRole('button', { name: 'Share', exact: true }).click()
+  await expect(alice.getByText(`Shared with ${bobAccount.username}`, { exact: false }).first()).toBeVisible({ timeout: 60_000 })
+
+  const bob = await bobContext.newPage()
+  await bob.goto(appUrl('photos', '/albums'))
+  await bob.getByRole('link', { name: /Picnic/ }).first().click({ timeout: 120_000 })
+  await bob.getByRole('checkbox', { name: 'Select picnic.png' }).click({ timeout: 60_000 })
+  await bob.getByRole('button', { name: 'More actions', exact: true }).click()
+  await bob.getByTestId('selection-save-to-library').click()
+  await expect(bob.getByText('Saved in your library.')).toBeVisible({ timeout: 120_000 })
+  // Bob's own now: in his timeline, which lists only his photos.
+  await bob.goto(appUrl('photos'))
+  await expect(bob.getByRole('button', { name: /^picnic\.png,/ })).toBeVisible({ timeout: 60_000 })
+  await aliceContext.close()
+  await bobContext.close()
+})
+
 // Duplicates already in the library (Ente's): the same content under two
 // names is one group; one copy stays, the other goes to the trash.
 test('duplicates are found and one copy kept', async ({ browser }) => {

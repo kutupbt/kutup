@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, BookImage, CalendarClock, Download, Eye, EyeOff, Heart, ImageMinus, ImageUp, MoreHorizontal, Share2, Trash2, X } from 'lucide-react'
+import { Archive, ArchiveRestore, BookImage, CalendarClock, Download, Eye, EyeOff, Heart, ImageDown, ImageMinus, ImageUp, MoreHorizontal, Share2, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -18,6 +18,7 @@ import {
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog'
 import { useRemoveFromAlbum, useSetAlbumCover, type Album } from '../albums/albums'
 import { useLibraryContext } from '../library/libraryContext'
+import { notYours, useSaveToLibrary } from '../library/saveToLibrary'
 import type { MarkKind } from '../library/marks'
 import { filesOf, type Photo } from '../library/library'
 import { downloadPhoto, downloadPhotosZip, FsaRequiredError } from './downloads'
@@ -39,6 +40,9 @@ export function SelectionBar({ photos, album, onClear }: { photos: Photo[]; albu
   const writable = photos.filter((p) => mayWrite(p.folder, p.file, session.accountId))
   const removeFromAlbum = useRemoveFromAlbum()
   const setCover = useSetAlbumCover()
+  // Someone else's photos (in their album shared with you): saved as your own.
+  const saveToLibrary = useSaveToLibrary()
+  const theirs = notYours(photos)
   // Only your own photos go in albums (others' are theirs to share).
   const own = photos.filter((p) => p.folder.source === 'owned')
   // In an album: its owner takes out any photo, a member those they put in.
@@ -185,6 +189,18 @@ export function SelectionBar({ photos, album, onClear }: { photos: Photo[]; albu
             >
               <ImageMinus />
               {t('albums.removeFrom')}
+            </DropdownMenuItem>
+          ) : null}
+          {theirs.length > 0 ? (
+            <DropdownMenuItem
+              data-testid="selection-save-to-library"
+              onSelect={() => {
+                void saveToLibrary(theirs)
+                onClear()
+              }}
+            >
+              <ImageDown />
+              {t('saveToLibrary.action', { count: theirs.length })}
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />

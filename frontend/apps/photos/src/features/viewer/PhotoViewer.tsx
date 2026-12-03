@@ -1,4 +1,4 @@
-import { Aperture, Archive, ArchiveRestore, BookImage, ChevronLeft, Pause, Play, ChevronRight, Copy, Download, SlidersHorizontal, Eye, EyeOff, Heart, Info, Keyboard, Maximize, Minimize, MoreVertical, Trash2, X } from 'lucide-react'
+import { Aperture, Archive, ArchiveRestore, BookImage, ChevronLeft, ChevronRight, Copy, Download, Eye, EyeOff, Heart, ImageDown, Info, Keyboard, Maximize, Minimize, MoreVertical, Pause, Play, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -25,6 +25,7 @@ import { formatTaken } from '../library/format'
 import { ZoomStage } from './ZoomStage'
 import { ImageEditor } from '../editor/ImageEditor'
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog'
+import { useSaveToLibrary } from '../library/saveToLibrary'
 import { canCopyImages, copyAsPng } from './copyPng'
 import { mayWrite } from '../library/catchUp'
 import { filesOf, type Photo } from '../library/library'
@@ -384,6 +385,7 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
   }, [playing, next, onNavigate])
   // Add to album from the viewer (Ente's), as the selection bar does: own photos only.
   const [adding, setAdding] = useState(false)
+  const saveToLibrary = useSaveToLibrary()
   // The image editor (Ente's), over the photo as shown; it saves a copy.
   const [editingImage, setEditingImage] = useState<string | null>(null)
   const lettersOn = useShortcutsEnabled()
@@ -563,7 +565,12 @@ export function PhotoViewer({ photos, index, onNavigate, onClose }: Props) {
                   <BookImage />
                   {t('albums.addTo')}
                 </DropdownMenuItem>
-              ) : null}
+              ) : (
+                <DropdownMenuItem onSelect={() => void saveToLibrary([photo])} data-testid="viewer-save-to-library">
+                  <ImageDown />
+                  {t('saveToLibrary.action', { count: 1 })}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onSelect={() => setShortcuts(true)}>
                 <Keyboard />
                 {t('viewer.shortcuts')}

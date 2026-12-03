@@ -415,6 +415,14 @@
     "someFailed_one": "{{count}} fotoğraf değiştirilemedi.",
     "someFailed_other": "{{count}} fotoğraf değiştirilemedi."
   },
+  "saveToLibrary": {
+    "action_one": "Kitaplığıma kaydet",
+    "action_other": "{{count}} fotoğrafı kitaplığıma kaydet",
+    "saved_one": "Kitaplığınıza kaydedildi.",
+    "saved_other": "{{count}} fotoğraf kitaplığınıza kaydedildi.",
+    "readFailed": "Fotoğraf kaydetmek için okunamadı.",
+    "failed": "Fotoğraf kitaplığınıza kaydedilemedi."
+  },
   "duplicates": {
     "title": "Kopyalar",
     "description": "İçeriği aynı olan kopyalar. Her birinden biri kalır (önce açıklaması ya da düzenlenmiş tarihi olan); diğerleri çöpe gider ve kalan, onların bulunduğu albümlerinize eklenir.",

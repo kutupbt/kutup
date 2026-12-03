@@ -79,7 +79,7 @@ no table. Both are cheapest before the wipe.
 | Share with people: view, add photos | `Collections/CollectionShare.tsx` (viewer, collaborator, admin) | 🟡 Can view / Can add photos on this server; other servers view only; no admin role (**schema** for an admin role: `drive_collection_shares` has only `can_upload`, `can_delete`) |
 | Album invitations with Join or Decline, unverified-sender warning | Proton `PhotosWithAlbums/AlbumsInvitations.tsx` | 🟡 other servers through an invite link (`AcceptAlbumInviteDialog.tsx`); on this server the album appears at once |
 | Leave a shared album | `CollectionHeader.tsx` | ✅ your photos leave with you |
-| Save a shared photo into your own library | Proton `toolbar/PhotosSavePhotoButton.tsx` | ❌ |
+| Save a shared photo into your own library | Proton `toolbar/PhotosSavePhotoButton.tsx` | ✅ "Save to my library" in the viewer's menu and the selection's (someone else's photos): read, then uploaded as yours with the original's date, place and caption; a live photo with its video; one already in your library is skipped (`library/saveToLibrary.ts`) |
 | Public album link | `CollectionShare.tsx`, `apps/albums/src/public-album/page/PublicAlbumPage.tsx` | ✅ key in the link, several links, remove; report link; admin block |
 | Link password | `access/components/PasswordUnlockScreen.tsx` | ✅ album link settings and the password page ([`drive-link-password.md`](drive-link-password.md)) |
 | Link expiry | `CollectionShare.tsx` | ✅ album link settings ([`drive-link-password.md`](drive-link-password.md)) |
