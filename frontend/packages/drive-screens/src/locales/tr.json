@@ -1,0 +1,491 @@
+{
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "description": "Adres yanlış yazılmış ya da sayfa taşınmış olabilir."
+  },
+  "nav": {
+    "myFiles": "Dosyalarım",
+    "shared": "Benimle paylaşılanlar",
+    "sharedByMe": "Paylaştıklarım",
+    "trash": "Çöp kutusu",
+    "settings": "Ayarlar"
+  },
+  "explorer": {
+    "sortBy": "Sırala",
+    "fields": {
+      "modified": "Değiştirilme",
+      "name": "Ad",
+      "size": "Boyut",
+      "type": "Tür"
+    },
+    "dir": {
+      "newest": "En yeni önce",
+      "oldest": "En eski önce",
+      "az": "A'dan Z'ye",
+      "za": "Z'den A'ya",
+      "largest": "En büyük önce",
+      "smallest": "En küçük önce"
+    },
+    "foldersFirst": "Önce klasörler",
+    "filter": "Tür",
+    "filterCount_one": "{{count}} tür",
+    "filterCount_other": "{{count}} tür",
+    "showOnly": "Yalnızca göster",
+    "clearFilter": "Tümünü göster",
+    "view": "Görünüm",
+    "views": {
+      "list": "Liste",
+      "grid": "Izgara"
+    },
+    "actions": "İşlemler",
+    "actionsFor": "{{name}} için işlemler",
+    "kinds": {
+      "folder": "Klasörler",
+      "note": "Notlar",
+      "document": "Belgeler",
+      "spreadsheet": "Tablolar",
+      "presentation": "Sunumlar",
+      "whiteboard": "Beyaz tahtalar",
+      "map": "Haritalar",
+      "pdf": "PDF'ler",
+      "image": "Görseller",
+      "video": "Videolar",
+      "audio": "Ses",
+      "code": "Kod",
+      "archive": "Arşivler",
+      "other": "Diğer dosyalar"
+    },
+    "selectAll": "Tümünü seç",
+    "showPreviews": "Önizlemeleri göster",
+    "sharedFile": "Paylaşıldı"
+  },
+  "newMenu": {
+    "new": "Yeni",
+    "folder": "Klasör",
+    "folderTitle": "Yeni klasör",
+    "untitledFolder": "Adsız klasör",
+    "create": "Oluştur",
+    "uploadFiles": "Dosya yükle",
+    "uploadFolder": "Klasör yükle",
+    "createFailed": "Belge oluşturulamadı.",
+    "documents": {
+      "note": "Not",
+      "document": "Belge",
+      "spreadsheet": "Tablo",
+      "presentation": "Sunum",
+      "whiteboard": "Beyaz tahta",
+      "map": "Harita"
+    },
+    "untitled": {
+      "note": "Adsız not",
+      "document": "Adsız belge",
+      "spreadsheet": "Adsız tablo",
+      "presentation": "Adsız sunum",
+      "whiteboard": "Adsız beyaz tahta",
+      "map": "Adsız harita"
+    },
+    "vault": "Parola kasası"
+  },
+  "drive": {
+    "encrypted": "Şifreli öğe",
+    "encryptedFolderTitle": "Bu klasör açılamıyor",
+    "encryptedFolder": "Anahtarı bu cihazda doğrulanamadı. Bozulmuş olabilir ya da anahtarları değişmiş biri tarafından paylaşılmış olabilir.",
+    "folderMissingTitle": "Klasör bulunamadı",
+    "folderMissing": "Çöp kutusuna taşınmış olabilir ya da artık erişiminiz yok.",
+    "loadFailed": "Dosyalarınız yüklenemedi.",
+    "emptyTitle": "Bu klasör boş",
+    "emptyDescription": "Dosyaları buraya bırakın ya da yüklemek veya oluşturmak için Yeni'yi kullanın.",
+    "emptyReadOnly": "Bu klasörde henüz bir şey paylaşılmadı.",
+    "noMatchTitle": "Burada bu türde bir şey yok",
+    "noMatchDescription": "Tümünü görmek için tür filtresini değiştirin.",
+    "selection_one": "{{count}} seçili",
+    "selection_other": "{{count}} seçili",
+    "clearSelection": "Seçimi temizle",
+    "actions": {
+      "open": "Aç",
+      "openInMaps": "Haritalar’da aç",
+      "download": "İndir",
+      "downloadZip": "ZIP olarak indir",
+      "rename": "Yeniden adlandır",
+      "color": "Renk",
+      "share": "Paylaş",
+      "publicLink": "Herkese açık bağlantı al",
+      "trash": "Çöp kutusuna taşı",
+      "copyTo": "Kopyala…",
+      "moveTo": "Taşı…",
+      "quickLook": "Hızlı bakış",
+      "versionHistory": "Sürüm geçmişi",
+      "details": "Ayrıntılar"
+    },
+    "movedToTrash_one": "Çöp kutusuna taşındı",
+    "movedToTrash_other": "{{count}} öğe çöp kutusuna taşındı",
+    "undo": "Geri al",
+    "undoFailed": "Geri yüklenemedi; yeniden denemek için Çöp kutusunu açın.",
+    "trashFailed": "Çöp kutusuna taşınamadı.",
+    "zipping": "ZIP hazırlanıyor…",
+    "zipProgress": "Dosyalar ekleniyor: {{total}} dosyadan {{done}}",
+    "zipEmpty": "Bu klasörde indirilecek dosya yok.",
+    "zipTooLarge": "Bu klasör 1 GB'tan büyük. ZIP olarak indirmek için Chrome ya da Edge kullanın ya da dosyaları tek tek indirin.",
+    "downloadFailed": "İndirme başarısız oldu.",
+    "fileTooLargeForBrowser": "Bu dosya bu tarayıcıda indirilemeyecek kadar büyük. Chrome ya da Edge kullanın ya da Kutup CLI ile indirin.",
+    "dropHere": "{{name}} klasörüne yüklemek için bırakın"
+  },
+  "dialogs": {
+    "rename": {
+      "title": "Yeniden adlandır",
+      "submit": "Yeniden adlandır"
+    },
+    "color": {
+      "title": "Klasör rengi",
+      "default": "Varsayılan",
+      "ice": "Buz",
+      "teal": "Camgöbeği",
+      "amber": "Kehribar",
+      "red": "Kırmızı",
+      "failed": "Renk kaydedilemedi.",
+      "orange": "Turuncu",
+      "green": "Yeşil",
+      "blue": "Mavi",
+      "purple": "Mor",
+      "pink": "Pembe"
+    },
+    "copy": {
+      "title_one": "{{count}} öğeyi kopyala…",
+      "title_other": "{{count}} öğeyi kopyala…",
+      "submit": "Buraya kopyala",
+      "locked": "Bu klasörün anahtarı kullanılamıyor.",
+      "readOnly": "Bu klasöre dosya ekleyemezsin.",
+      "foldersOwnedOnly": "Klasörler yalnızca kendi klasörlerine kopyalanabilir.",
+      "intoItself": "Bir klasör kendi içine kopyalanamaz.",
+      "failed": "Kopyalama başlatılamadı."
+    },
+    "move": {
+      "title_one": "{{count}} öğeyi taşı…",
+      "title_other": "{{count}} öğeyi taşı…",
+      "description": "Hiçbir şey yeniden yüklenmez. Yeni klasörü açabilen herkes oraya taşıdıklarını açabilir.",
+      "submit": "Buraya taşı",
+      "locked": "Bu klasörün anahtarı kullanılamıyor.",
+      "readOnly": "Yalnızca düzenleyebildiğin klasörler arasında taşıyabilirsin.",
+      "otherOwner": "Yalnızca aynı kişiye ait klasörler arasında. Bunun yerine oraya kopyala.",
+      "remote": "Başka bir sunucudaki klasörlere taşınamaz, kopyalanabilir.",
+      "notOwner": "Klasörü yalnızca sahibi taşıyabilir.",
+      "intoItself": "Bir klasör kendi içine ya da içindeki bir klasöre taşınamaz.",
+      "alreadyThere": "Zaten bu klasörde."
+    },
+    "picker": {
+      "expand": "{{name}} klasörünü aç",
+      "collapse": "{{name}} klasörünü kapat"
+    }
+  },
+  "shared": {
+    "emptyTitle": "Henüz sizinle bir şey paylaşılmadı",
+    "emptyDescription": "Başkalarının sizinle paylaştığı klasörler ve dosyalar, diğer Kutup sunucularından gelen klasörler dahil, burada görünür.",
+    "addInvite": "Davet bağlantısından ekle",
+    "leave": "Ayrıl",
+    "leaveTitle": "Bu paylaşılan klasörden ayrılınsın mı?",
+    "leaveDescription": "{{account}} tarafından paylaşılan “{{name}}” Depo'nuzdan kalkar. Sizi yeniden davet edebilir.",
+    "leaveFailed": "Klasörden ayrılınamadı.",
+    "waitingName": "Sahibi bekleniyor",
+    "waiting": "sahibinin erişimi güncellemesi bekleniyor",
+    "editsWait": "sahibi erişimi güncelleyene kadar yalnızca görüntüleme",
+    "waitingHint": "Bu dosya yeni bir anahtara geçti. Sahibi Kutup Depo’yu yeniden açtığında açılır.",
+    "goneName": "Artık paylaşılmıyor",
+    "gone": "artık paylaşılmıyor ya da sunucusuna ulaşılamıyor",
+    "remove": "Kaldır",
+    "removeFileTitle": "Bu dosya Benimle paylaşılanlar’dan kaldırılsın mı?",
+    "removeFileDescription": "“{{name}}” başka bir sunucuda. Artık görmezsiniz; yeniden görmek için yeni bir davet gerekir."
+  },
+  "trash": {
+    "empty": "Çöp kutusunu boşalt",
+    "emptyTitle": "Çöp kutusu boş",
+    "emptyDescription": "Sildiğiniz şeyler kalıcı olarak kaldırılmadan önce bir süre burada durur.",
+    "retention": "Çöp kutusundaki öğeler depolama alanınızdan düşmeye devam eder ve sunucunun saklama süresinden sonra kalıcı olarak kaldırılır.",
+    "restore": "Geri yükle",
+    "restored": "“{{name}}” geri yüklendi",
+    "restoreFailed": "Geri yüklenemedi.",
+    "restoreParentFirst": "Klasörü de çöp kutusunda. Önce klasörü geri yükleyin.",
+    "deleteForever": "Kalıcı olarak sil",
+    "deleteForeverTitle": "Kalıcı olarak silinsin mi?",
+    "deleteForeverDescription": "“{{name}}” ve içindeki her şey şimdi kaldırılır.",
+    "cannotUndo": "Bu geri alınamaz.",
+    "deleteFailed": "Silinemedi.",
+    "emptyConfirmTitle": "Çöp kutusu boşaltılsın mı?",
+    "emptyConfirmDescription_one": "{{count}} öğe kalıcı olarak kaldırılır.",
+    "emptyConfirmDescription_other": "{{count}} öğe kalıcı olarak kaldırılır.",
+    "withFiles_one": "İçinde {{count}} dosya",
+    "withFiles_other": "İçinde {{count}} dosya"
+  },
+  "public": {
+    "title": "Paylaşılan dosyalar",
+    "decrypting": "Bu cihazda şifre çözülüyor…",
+    "description_one": "{{count}} dosya, bu bağlantıdaki anahtarla tarayıcınızda çözüldü.",
+    "description_other": "{{count}} dosya, bu bağlantıdaki anahtarla tarayıcınızda çözüldü.",
+    "emptyTitle": "Dosya yok",
+    "emptyDescription": "Bu klasörde şu anda dosya yok.",
+    "footer": "Kutup · uçtan uca şifreli. Sunucu bu dosyaların içeriğini hiç görmedi.",
+    "player": {
+      "play": "Oynat",
+      "description": "Bu bağlantıdaki anahtarla çözülerek tarayıcında oynar.",
+      "loading": "Açılıyor…"
+    },
+    "failure": {
+      "missingKey": {
+        "title": "Bu bağlantı eksik",
+        "description": "# işaretinden sonraki kısım anahtarı taşır ve eksik. Bağlantının tamamını yeniden isteyin."
+      },
+      "notFound": {
+        "title": "Bu bağlantı yok",
+        "description": "Yanlış yazılmış olabilir ya da klasör silinmiş."
+      },
+      "expired": {
+        "title": "Bu bağlantının süresi doldu",
+        "description": "Paylaşan kişiden yenisini isteyin."
+      },
+      "removed": {
+        "title": "Bu bağlantı kaldırıldı",
+        "description": "Sunucunun yöneticileri onu kaldırdı. Gösterdikleri artık burada yok."
+      },
+      "blocked": {
+        "title": "Bu bağlantı engellendi",
+        "description": "Sunucunun işletmecileri bu bağlantıyı engelledi. Gösterdiği içerik burada artık kullanılamıyor."
+      },
+      "blockedLegal": {
+        "title": "Bu bağlantı hukuki nedenlerle kullanılamıyor",
+        "description": "Sunucunun işletmecileri bir yasal karar üzerine engelledi."
+      },
+      "sharingOff": {
+        "title": "Herkese açık bağlantılar kapalı",
+        "description": "Bu tür bağlantılar şu an bu sunucuda açılmıyor."
+      },
+      "signInRequired": {
+        "title": "Bu bağlantıyı açmak için oturum açın",
+        "description": "Bu sunucuda herkese açık bağlantılar yalnızca oturum açmış kişiler için açılır. Oturum açın, sonra bağlantıyı yeniden açın."
+      },
+      "badKey": {
+        "title": "Bu bağlantının anahtarı uymuyor",
+        "description": "Bağlantı değiştirilmiş ya da eksik kopyalanmış. Bağlantının tamamını yeniden isteyin."
+      },
+      "other": {
+        "title": "Dosyalar açılamadı",
+        "description": "Bağlantınızı kontrol edip sayfayı yenileyin."
+      },
+      "waiting": {
+        "title": "Sahibi bekleniyor",
+        "description": "Bu dosya yeni bir anahtara geçti ve sahibi bu bağlantıyı henüz güncellemedi. Sahibi Kutup Depo’yu açtığında yeniden çalışır."
+      },
+      "newerLink": {
+        "title": "Bu bağlantı daha yeni bir Kutup gerektiriyor",
+        "description": "Bu sunucunun çalıştırdığından daha yeni bir Kutup sürümüyle oluşturulmuş. Paylaşan kişiye sorun ya da sunucu güncellendikten sonra yeniden deneyin."
+      }
+    }
+  },
+  "search": {
+    "label": "Depo'da ara",
+    "placeholder": "Depo'da ara",
+    "clear": "Aramayı temizle",
+    "searching": "“{{query}}” aranıyor…",
+    "results_one": "“{{query}}” için {{count}} sonuç",
+    "results_other": "“{{query}}” için {{count}} sonuç",
+    "noneTitle": "Bir şey bulunamadı",
+    "none": "Adında “{{query}}” geçen dosya ya da klasör yok.",
+    "showInFolder": "Klasöründe göster",
+    "noneFiltered": "Bu süzgeçlerle adında “{{query}}” geçen dosya ya da klasör yok.",
+    "filters": {
+      "label": "Süzgeçler",
+      "any": "Hepsi",
+      "clear": "Süzgeçleri temizle",
+      "modified": "Değiştirilme",
+      "modifiedWithin": {
+        "today": "Bugün",
+        "week": "Son 7 gün",
+        "month": "Son 30 gün",
+        "year": "Son 12 ay"
+      },
+      "place": "Konum",
+      "places": {
+        "mine": "Dosyalarım",
+        "shared": "Benimle paylaşılanlar"
+      },
+      "createdBy": "Oluşturan",
+      "creators": {
+        "me": "Ben",
+        "others": "Başkaları"
+      },
+      "sharedByMe": "Paylaştıklarım"
+    }
+  },
+  "quickLook": {
+    "loading": "Şifre çözülüyor…",
+    "cut": "Yalnızca başı gösteriliyor. Tamamı için dosyayı aç.",
+    "previous": "Önceki dosya",
+    "next": "Sonraki dosya",
+    "openInEditor": "Düzenleyicide aç",
+    "none": {
+      "type": "Bu dosya türü için önizleme yok.",
+      "size": "Bu dosya önizleme için çok büyük. Aç ya da indir.",
+      "failed": "Önizleme yüklenemedi.",
+      "busy": "Bu sekmede çok fazla video ya da ses oynuyor. Bunu oynatmak için birini kapatın."
+    },
+    "picture": {
+      "type": "Önizleme görseli. Tamamını görmek ve düzenlemek için dosyayı aç.",
+      "size": "Önizleme görseli: dosya burada gösterilemeyecek kadar büyük. Aç ya da indir."
+    }
+  },
+  "keys": {
+    "basic": "Temel işlemler",
+    "search": "Ara",
+    "help": "Klavye kısayollarını göster",
+    "list": "Dosya listesinde",
+    "move": "Öğeler arasında gezin",
+    "firstLast": "İlk veya son öğe",
+    "open": "Aç",
+    "quickLook": "Hızlı bakış (dosya)",
+    "extend": "Seçimi genişlet",
+    "all": "Tümünü seç",
+    "clear": "Seçimi temizle",
+    "trash": "Çöp kutusuna taşı"
+  },
+  "settings": {
+    "shortcutsHint": "Görmek için Drive'da ? tuşuna basın.",
+    "title": "Depo ayarları",
+    "description": "Depo'nun dosyalarınızı nasıl sakladığı ve klasörleri nasıl açtığı. Profiliniz ve güvenliğiniz hesap ayarlarınızdadır.",
+    "versions": {
+      "title": "Dosya sürümleri",
+      "description": "Bir belgenin her kaydı geri yükleyebileceğin bir sürüm tutar. Son gün tamamen, son hafta saatte bir, daha eskileri günde bir sürüm olarak saklanır. Adlandırdığın sürümler süresiz saklanır. Sürümler depolama alanına sayılır.",
+      "keep": "Sürümleri şu süre sakla",
+      "failed": "Ayar kaydedilemedi.",
+      "retention": {
+        "d7": "1 hafta",
+        "d30": "30 gün",
+        "d90": "90 gün",
+        "d180": "6 ay",
+        "d365": "1 yıl",
+        "d3650": "10 yıl",
+        "days_one": "{{count}} gün",
+        "days_other": "{{count}} gün"
+      }
+    },
+    "view": {
+      "title": "Varsayılan görünüm",
+      "description": "Klasörlerin bu tarayıcıda nasıl açıldığı.",
+      "list": "Liste",
+      "grid": "Izgara"
+    }
+  },
+  "sharedByMe": {
+    "emptyTitle": "Henüz bir şey paylaşmıyorsunuz",
+    "emptyDescription": "Kişilerle veya bağlantıyla paylaştığınız klasör ve dosyalar burada görünür.",
+    "people_one": "{{count}} kişi",
+    "people_other": "{{count}} kişi",
+    "otherServers_one": "başka sunucuda {{count}} kişi",
+    "otherServers_other": "başka sunucularda {{count}} kişi",
+    "links_one": "herkese açık bağlantı",
+    "links_other": "{{count}} herkese açık bağlantı",
+    "manage": "Paylaşımı yönet"
+  },
+  "versions": {
+    "title": "Sürüm geçmişi",
+    "loading": "Sürümler yükleniyor…",
+    "loadFailed": "Sürüm geçmişi yüklenemedi.",
+    "current": "Geçerli sürüm",
+    "none": "Önceki sürüm yok. Bu dosya her değiştirildiğinde ya da kaydedildiğinde önceki sürüm burada kalır.",
+    "original": "İlk yükleme",
+    "kept": "Hep saklanır",
+    "more": "Sürüm işlemleri",
+    "unknownAuthor": "Bilinmeyen kişi",
+    "preview": "Önizle",
+    "previewOf": "{{date}} tarihli sürüm",
+    "restore": "Sürümü geri yükle",
+    "restoreInEditor": "Düzenleyicide geri yükle",
+    "download": "İndir",
+    "downloadFailed": "Sürüm indirilemedi.",
+    "keep": "Hep sakla",
+    "unkeep": "Hep saklamayı bırak",
+    "updateFailed": "Sürüm değiştirilemedi.",
+    "delete": "Sürümü sil",
+    "groups": {
+      "today": "Bugün",
+      "yesterday": "Dün",
+      "lastWeek": "Geçen hafta"
+    },
+    "retention": "Önceki sürümler {{period}} saklanır: son günün tamamı, sonra bir hafta boyunca saatte bir, ardından günde bir sürüm. Hep saklanan sürümler kalır.",
+    "change": "Değiştir",
+    "restoreTitle": "Bu sürümü geri yükle",
+    "restoreDescription": "{{name}}, {{date}} tarihli sürüme geri döndürülecek. Diğer bütün sürümler saklanmaya devam eder.",
+    "restoreSubmit": "Geri yükle",
+    "restoring": "Sürüm geri yükleniyor…",
+    "restored": "Sürüm geri yüklendi",
+    "restoreFailed": "Sürüm geri yüklenemedi.",
+    "restoreProblem": {
+      "changed": "Dosya bu arada değişti. Geçmişine yeniden bakıp tekrar deneyin.",
+      "ownUpload": "Bu dosyanın açık bir yüklemesi var. Onu bitirin ya da iptal edin, sonra tekrar deneyin.",
+      "othersUpload": "Şu anda biri bu dosyanın yeni bir sürümünü yüklüyor. Bitince tekrar deneyin."
+    },
+    "deleteTitle": "Bu sürümü sil",
+    "deleteDescription": "{{name}}, {{date}} sürüm geçmişinden kalıcı olarak silinsin mi?",
+    "deleteWarning": "Geri getirilemez.",
+    "deleteKept": "Bu sürüm hep saklanmak üzere işaretlenmişti. Geri getirilemez.",
+    "deleteSubmit": "Kalıcı olarak sil",
+    "deleteFailed": "Sürüm silinemedi.",
+    "deleted": "Sürüm silindi"
+  },
+  "details": {
+    "titleFile": "Dosya ayrıntıları",
+    "titleFolder": "Klasör ayrıntıları",
+    "titleItems": "Öge ayrıntıları",
+    "name": "Ad",
+    "location": "Konum",
+    "createdBy": "Oluşturan",
+    "lastUploadedBy": "Son yükleyen",
+    "uploaded": "Yüklenme",
+    "created": "Oluşturulma",
+    "modified": "Değiştirilme",
+    "sharedWithYou": "Sizinle paylaşılma",
+    "type": "Tür",
+    "mediaType": "Medya türü",
+    "size": "Boyut",
+    "sizeHint": "Şifrelenmiş veri, onu güvende tutan şifreleme ve imzalar nedeniyle dosyadan biraz daha büyüktür.",
+    "originalSize": "Özgün boyut",
+    "versions": "Sürümler",
+    "shared": "Paylaşım",
+    "notShared": "Yok",
+    "sharedPeople_one": "{{count}} kişiyle",
+    "sharedPeople_other": "{{count}} kişiyle",
+    "sharedLinks_one": "{{count}} herkese açık bağlantı",
+    "sharedLinks_other": "{{count}} herkese açık bağlantı",
+    "folderShared": "Bulunduğu klasör de paylaşılıyor.",
+    "access": "Erişiminiz",
+    "accessView": "Görüntüleyebilir",
+    "accessEdit": "Ekleyip düzenleyebilir",
+    "accessDelete": "Ekleyebilir, düzenleyebilir ve silebilir",
+    "unknownPerson": "Bilinmeyen kişi",
+    "advanced": "Gelişmiş ayrıntılar",
+    "sizeBytes": "Bayt olarak boyut",
+    "originalSizeBytes": "Bayt olarak özgün boyut",
+    "sha256": "SHA-256",
+    "id": "Kimlik",
+    "count": "Öge sayısı",
+    "countFiles_one": "{{count}} dosya",
+    "countFiles_other": "{{count}} dosya",
+    "countFolders_one": "{{count}} klasör",
+    "countFolders_other": "{{count}} klasör",
+    "totalSize": "Toplam boyut",
+    "totalSizeHint": "Seçili dosyaların boyutu. Klasörler ve notlar sayılmaz.",
+    "kinds": {
+      "folder": "Klasör",
+      "note": "Not",
+      "document": "Belge",
+      "spreadsheet": "Hesap tablosu",
+      "presentation": "Sunu",
+      "whiteboard": "Beyaz tahta",
+      "map": "Harita",
+      "pdf": "PDF",
+      "image": "Görsel",
+      "video": "Video",
+      "audio": "Ses",
+      "code": "Kod",
+      "archive": "Arşiv",
+      "other": "Diğer dosya"
+    }
+  }
+}

@@ -1,14 +1,12 @@
 # Drive screens over a `DriveSource` — plan
 
-**Status:** PR 1 converted (2026-11-26): the Drive screens in
-`apps/drive/src/features` read their data only through `@kutup/drive-source`
-(a lint rule keeps them off drive-core); Kutup's implementation is in
-`apps/drive/src/source`. Nothing changes for Kutup's users. Left for PR 2:
-the app shell (`App.tsx`, `app/`: session, people, the boot), which is
-`SessionSource`'s, and Kutup's public link pages (`apps/drive/src/public`,
-outside the screens). The Kutup Home drive (`kutup-home-drive`,
-plain files in plain folders, no end-to-end encryption) is the second
-implementation this enables; its server is built and waiting for the screens.
+**Status:** PR 1 merged (#458, 2026-11-28): the Drive screens in
+`apps/drive/src/features` read their data only through `@kutup/drive-source`;
+Kutup's implementation is in `apps/drive/src/source`. **PR 2 is proposed below
+("PR 2: the screens move, with a session and public links"), for review before
+any code moves.** The Kutup Home drive (`kutup-home-drive`, plain files in plain
+folders, no end-to-end encryption) is the second implementation this enables;
+its server is built and waiting for the screens.
 
 **Rule for every PR of this series:** Kutup looks and behaves exactly as
 before, Kutup's build never contains a plain implementation, and no PR
@@ -154,6 +152,158 @@ refinements made while implementing:
 - **`kinds.ts` and the restore errors** moved into `@kutup/drive-source`
   (drive-core re-exports them unchanged), so every source decides a file's kind
   and reports a cancelled restore the same way, without a package cycle.
+
+## PR 2: the screens move, with a session and public links
+
+What is left in `apps/drive` that is not Kutup's alone, inventoried on master
+2f60920e:
+
+- **The screens use the session for one thing:** the signed-in account's id
+  (`useRequiredSession().accountId`, in FolderPage, SearchPage, DetailsDialog
+  and VersionHistoryDialog, for "is this mine?"). Besides that: keyboard
+  shortcuts (`@kutup/session/shortcuts`: the pure `isShortcutKey` and the
+  on/off preference), one link into another app (`appUrl('pass', …)`: "New
+  password" in the New menu), and the settings page reads and sets version
+  retention with `api` (`/account`) directly.
+- **The frame (`app/DriveShell.tsx`)** is half generic (sidebar: New, My files,
+  Shared with me, Trash; storage meter) and half the account's (user menu,
+  sign-out, feedback, app switcher, UI preferences, the account head-state
+  banner).
+- **The boot (`app/Boot.tsx`, `App.tsx`)** is Kutup's: `bootChildApp`, fork,
+  key-binding checks, the unauthenticated handler, keeping file shares current,
+  thumbnail listeners. It stays in Kutup's app.
+- **Public link pages (`public/`)** decrypt a link with the key in its URL
+  fragment (`@kutup/editors/public/share`) and reuse the explorer
+  (`features/explorer`). A plain drive serves public links from its server.
+
+### Proposed shape
+
+1. **`@kutup/drive-screens`** (name to agree): `apps/drive/src/features/*` and
+   `public/PublicSharePage` move there unchanged apart from imports, with their
+   locale strings (en, tr) as a namespace the app loads. It exports the routes
+   (`<DriveRoutes />`), the frame's generic part (`<DriveFrame>`), and the
+   public page. It depends on `drive-source`, the UI kit and the editors'
+   viewers, never on drive-core or session (the lint rule moves with it).
+2. **`SessionSource`** (in `@kutup/drive-source`, next to `DriveSource`; as
+   decided in review, data and capabilities only):
+
+   ```ts
+   interface SessionSource {
+     accountId: string                                   // what owners and uploaders are compared with
+     useShortcutsEnabled: () => boolean                  // the shortcuts preference
+     setShortcutsEnabled: (on: boolean) => Promise<void>
+     newPasswordUrl: ((folderId: string) => string) | null   // capability `passwords`
+   }
+   ```
+
+   The account's parts of the frame (user menu with sign-out, app switcher,
+   banner) are props of `DriveFrame`. `isShortcutKey` is a pure helper and moves
+   to the screens package (session re-exports it).
+3. **Version retention through the source:** `useVersionRetention()` (already
+   on `DriveSource`) gains the choices and a setter, and the settings page uses
+   it instead of `api('/account')`.
+4. **`PublicSource`** for the public page: `usePublicShare(token)` (what the
+   link shows: a file, or a folder's listing), with the content, thumbnail and
+   playback reads the page needs. Kutup's implementation is today's
+   `editors/public/share` (the key stays in the fragment and in Kutup's code);
+   the page itself moves with the screens.
+5. **Kutup's app becomes** its boot + `DriveFrame` with Kutup's session parts +
+   `DriveRoutes`, given Kutup's `DriveSource`, `SessionSource` and
+   `PublicSource`.
+
+As in PR 1: this section and the interfaces first; then the move in steps
+(session, retention, public source, then the package move), each with the unit
+tests and the Drive suite green.
+
+### Decided in review (#464, 2026-11-28)
+
+1. **Package name:** `@kutup/drive-screens`.
+2. **Frame:** a generic `DriveFrame` in the package; the account's parts are
+   **props of the frame** (`userMenu`, `appSwitcher`, `banner`), not part of
+   `SessionSource`, which holds only data and capabilities: `accountId`, the
+   shortcuts preference and its setter, and `newPasswordUrl`. No React
+   components in the interface; easy to fake in tests. Kutup's app passes its
+   UserMenu, AppSwitcher and HeadStateBanner when it renders the frame.
+3. **Strings:** the package ships its own namespace (en, tr) and the app loads
+   it; words several apps share stay in `@kutup/i18n` (as `shortcutsSetting`).
+   The en/tr completeness check covers the package's locale folder.
+4. **`PublicSource`:** a separate, third source. The public page runs with no
+   account or session and takes its key from the URL fragment; `DriveSource`
+   assumes a signed-in account. Keeping them apart keeps that trust boundary
+   visible: the public page cannot reach account calls.
+
+Also agreed: `isShortcutKey` moves into the package (session re-exports it);
+the version-retention setter on `DriveSource`.
+
+### Steps
+
+1. **Session** (done): `SessionSource` in `@kutup/drive-source/session`
+   (`accountId`, `useShortcutsEnabled`, `setShortcutsEnabled` returning the
+   save's promise, `newPasswordUrl`), `SessionSourceProvider` /
+   `useSessionSource`. Kutup's is `apps/drive/src/source/kutupSession.ts`
+   (today's `useRequiredSession`, `@kutup/session/shortcuts` and
+   `appUrl('pass', …)`), provided inside `Boot`. The screens read the account
+   id, the shortcuts preference and the vault link from it; the New menu shows
+   "New password vault" only with the capability. The lint rule now also keeps
+   `@kutup/session/store`, `@kutup/session/apps` and the shortcuts preference
+   out of the screens (`isShortcutKey` until step 4).
+2. **Retention** (done): `useVersionRetention()` returns the query
+   (`UseQueryResult<VersionRetention>`: days, and the choices with the current
+   one, sorted) or null where a source has no such setting;
+   `useSetVersionRetention()` is the change (a mutation hook). Kutup's keeps
+   today's query (key `['me']`, `GET /account`, the choices merged as before)
+   and `PATCH /account`. The settings page uses them, shows nothing about
+   versions without the setting, and no screen calls the server directly any
+   more (the lint rule now also forbids `@kutup/session/client`).
+3. **Public source** (done): `PublicSource` in `@kutup/drive-source/public`
+   (`loadShare`, `failure`, `retryAfter`, `readable`, `playable`, `download`,
+   `openPlayback`, and capability `documents`: `documentUrl`), with
+   `PublicFileView` / `PublicShareView` in Kutup's field names and the
+   failure codes; `PublicSourceProvider` on the public route only. Kutup's is
+   `apps/drive/src/source/kutupPublic.ts`: today's `editors/public/share` (app
+   origins loaded first; the key stays in the fragment and in that file).
+   `usePlaybackOf` moved unchanged to `@kutup/drive-source/playback` (drive-core
+   re-exports it; Photos' public album uses it too). A lint rule keeps the
+   public page off drive-core, session, `editors/public/*` and the account
+   sources (`useDriveSource`, `useSessionSource`): the trust boundary of the
+   review.
+4. **Package move** (done): `@kutup/drive-screens`
+   (`frontend/packages/drive-screens`) holds the screens (`src/features/*`, moved
+   unchanged apart from the shortcut keys below), the public page
+   (`./PublicSharePage`) and "not found". It exports:
+   - `<DriveFrame userMenu appSwitcher banner sidebarFooter />`: New, the
+     sidebar's places, the search and the keyboard shortcuts, with the page in
+     an `<Outlet />`. `sidebarFooter` is one prop more than agreed: what Kutup
+     shows under the sidebar (feedback and the storage meter) needs the session
+     and drive-core, so it is the app's as well.
+   - `<DriveRoutes frame={…} />`: the pages in the frame, under the app's
+     catch-all route (Kutup keeps its full-screen file routes beside it).
+   - `./currentFolder` (the provider the app puts around routes and upload
+     panel) and `./LinkDialog` (Kutup's sharing slots show their links in it).
+   - Its strings, `./locales/en.json` and `tr.json`, which the app merges as it
+     does the editors' (`mergeMessages`, which refuses a key defined twice).
+     Kutup's app keeps only the strings of its own code (boot, its sharing
+     dialogs and slots). The package's `i18n.test.ts` checks its locale folder
+     against its sources (en and tr alike, none empty, none missing); Kutup's
+     and the file page's checks load it too.
+
+   Kutup's app is now its boot, its sources, and `KutupFrame` (`DriveFrame` with
+   Kutup's head-state banner, app switcher, user menu, feedback and storage
+   meter; it also keeps the UI preferences and the people's profile keys
+   current, as `DriveShell` did) given to `DriveRoutes`.
+
+   **`isShortcutKey` was not pure:** it also read the account's switch, which is
+   the session's. The pure part, `isShortcutPress` (not while typing, not with a
+   dialog or menu open, not with a modifier), went to `@kutup/ui/lib/shortcutKey`
+   rather than into the screens package: session re-exporting from the screens
+   would make a package cycle (screens → editors → session → screens).
+   `@kutup/session/shortcuts`' `isShortcutKey` is now "switch on and
+   `isShortcutPress`" (Calendar unchanged); the screens combine
+   `isShortcutPress` with `useSessionSource().useShortcutsEnabled()`.
+
+   The lint rules moved with the code: `packages/drive-screens/src/**` may not
+   import drive-core or any of `@kutup/session`, and `src/public/**` keeps its
+   stricter rule. Tailwind scans the package (`packages/ui/src/styles/tokens.css`).
 
 ## Review
 

@@ -3,12 +3,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
-import { useDriveSource } from '@kutup/drive-source/context'
+import { useDriveSource, useSessionSource } from '@kutup/drive-source/context'
 import { editorKindFor } from '@kutup/drive-source/editorKind'
 import type { FileView, FolderView, HistoryEntryView } from '@kutup/drive-source/source'
 import { groupHistory, holdsYjsState, ORIGINAL, type HistoryGroup } from '@kutup/editors/history'
 import { chooseViewer } from '@kutup/editors/viewers/dispatch'
-import { useRequiredSession } from '@kutup/session/store'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -88,7 +87,7 @@ function HistoryBody({
   onOpen: (target: VersionHistoryTarget) => void
 }) {
   const { t, i18n } = useTranslation()
-  const session = useRequiredSession()
+  const session = useSessionSource()
   const source = useDriveSource()
   const { folder, file } = target
   const versionHistory = source.useVersionHistory(folder, file)
@@ -373,8 +372,8 @@ function AuthorName({ entry }: { entry: HistoryEntryView }) {
 function RetentionBanner() {
   const { t } = useTranslation()
   const retention = useDriveSource().useVersionRetention()
-  if (!retention) return null
-  const days = retention.days
+  if (!retention?.data) return null
+  const days = retention.data.days
   const period = NAMED_RETENTION_DAYS.has(days) ? t(`settings.versions.retention.d${days}`) : t('settings.versions.retention.days', { count: days })
   return (
     <div className="flex items-center justify-between gap-3 rounded-md bg-muted/60 px-3 py-2" data-testid="version-retention">

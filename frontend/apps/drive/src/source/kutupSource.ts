@@ -26,7 +26,7 @@ import { useMove } from './kutup/drive/useMove'
 import { thumbnailUrl } from '@kutup/drive-core/thumbnails'
 import { getSession } from '@kutup/session/store'
 import { backfill } from './kutup/thumbnails/backfill'
-import { useKutupAuthorName, useKutupVersionHistory, useKutupVersionRetention } from './kutup/versions'
+import { useKutupAuthorName, useKutupSetVersionRetention, useKutupVersionHistory, useKutupVersionRetention } from './kutup/versions'
 import { useKutupFileDetails, useKutupFolderCreator, useKutupSharingSummary } from './kutup/details'
 import { KutupSignatureBanner } from './kutup/SignatureBanner'
 import { useKutupPublicLink } from './kutup/sharing/publicLink'
@@ -137,6 +137,7 @@ export const kutupDriveSource: DriveSource = {
   useVersionHistory: useKutupVersionHistory as DriveSource['useVersionHistory'],
   useAuthorName: useKutupAuthorName,
   useVersionRetention: useKutupVersionRetention,
+  useSetVersionRetention: useKutupSetVersionRetention,
   downloadVersion: (file, version) => downloadRevision(file as DriveFile, version as HistoryEntry),
   downloadFolderZip: (folder, onProgress) => downloadFolderZip(folder as Folder, onProgress),
   downloadSelectionZip: (items, archive, onProgress) => downloadSelectionZip(items as MoveSource[], archive, onProgress),

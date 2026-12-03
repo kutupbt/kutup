@@ -129,6 +129,13 @@ export type ItemRef = { folder: FolderView; file?: undefined } | { folder: Folde
 /** Why an item cannot be moved into a folder (the screens say it in words). */
 export type MoveRefusal = 'locked' | 'readOnly' | 'otherOwner' | 'remote' | 'notOwner' | 'intoItself' | 'alreadyThere'
 
+/** How long earlier versions are kept, and the periods the person may choose from. */
+export interface VersionRetention {
+  days: number
+  /** Sorted; the current period is always among them. */
+  choices: number[]
+}
+
 /** A version of a file from its history. */
 export interface VersionView {
   id: string
@@ -367,8 +374,13 @@ export interface DriveSource {
   useVersionHistory: (folder: FolderView, file: FileView) => VersionHistory
   /** Who saved a version, as a name to show; null when not known. */
   useAuthorName: (entry: HistoryEntryView) => string | null
-  /** How long earlier versions are kept, where the person can change it (null: nothing to show). */
-  useVersionRetention: () => { days: number } | null
+  /**
+   * How long earlier versions are kept and the periods the person may choose (null where the
+   * source has no such setting: nothing to show).
+   */
+  useVersionRetention: () => UseQueryResult<VersionRetention> | null
+  /** Sets how long earlier versions are kept, in days (one of the choices). */
+  useSetVersionRetention: () => UseMutationResult<void, Error, number>
 
   /** Saves a version from a file's history under the file's name. */
   downloadVersion: (file: FileView, version: VersionView) => Promise<void>

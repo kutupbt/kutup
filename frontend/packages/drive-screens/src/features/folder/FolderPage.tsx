@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { dataTransferToFolderEntries } from '@kutup/files/upload/uploadFolder'
-import { useRequiredSession } from '@kutup/session/store'
 import { Alert } from '@kutup/ui/components/alert'
 import { Breadcrumb, type Crumb } from '@kutup/ui/components/breadcrumb'
 import { Button } from '@kutup/ui/components/button'
@@ -22,7 +21,7 @@ import { isWithin } from '@kutup/drive-source/tree'
 import { canonicalName } from '@kutup/drive-source/names'
 import { folderPath, openFile } from '@kutup/editors/paths'
 import { isListName } from '@kutup/map/list'
-import { useDriveSource } from '@kutup/drive-source/context'
+import { useDriveSource, useSessionSource } from '@kutup/drive-source/context'
 import type { DriveSource, FileView, FolderTree, FolderView, ItemRef, MoveRefusal } from '@kutup/drive-source/source'
 import { draggedItems, endItemDrag } from '../explorer/dragItems'
 import { Explorer, type ExplorerAction } from '../explorer/Explorer'
@@ -98,7 +97,7 @@ export function FolderPage() {
   const navigate = useNavigate()
   const source = useDriveSource()
   const { create: createPublicLink, dialog: publicLinkDialog } = source.usePublicLink()
-  const session = useRequiredSession()
+  const session = useSessionSource()
   const params = useParams()
   const folders = source.useFolders()
   const folder = folders.data ? resolveFolder(folders.data, params.id, params.shareId) : undefined

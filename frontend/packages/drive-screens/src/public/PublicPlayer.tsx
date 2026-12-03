@@ -1,7 +1,8 @@
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePlaybackOf } from '@kutup/drive-core/playback'
-import { openPublicFilePlayback, type PublicFile } from '@kutup/editors/public/share'
+import { usePublicSource } from '@kutup/drive-source/context'
+import { usePlaybackOf } from '@kutup/drive-source/playback'
+import type { PublicFileView } from '@kutup/drive-source/public'
 import { chooseViewer } from '@kutup/editors/viewers/dispatch'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@kutup/ui/components/dialog'
 import { Spinner } from '@kutup/ui/components/states'
@@ -12,12 +13,13 @@ import { Spinner } from '@kutup/ui/components/states'
  * (docs/plans/drive-block-format.md §4), or read whole where no worker
  * controls the page.
  */
-export function PublicPlayer({ token, file, onClose }: { token: string; file: PublicFile; onClose: () => void }) {
+export function PublicPlayer({ token, file, onClose }: { token: string; file: PublicFileView; onClose: () => void }) {
   const { t } = useTranslation()
+  const source = usePublicSource()
   const name = file.name ?? ''
   const viewer = chooseViewer(name)
   const playback = usePlaybackOf(
-    (signal, onProgress, onFallback) => openPublicFilePlayback(token, file, signal, onProgress, onFallback),
+    (signal, onProgress, onFallback) => source.openPlayback(token, file, signal, onProgress, onFallback),
     `${token}/${file.row.id}`)
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>

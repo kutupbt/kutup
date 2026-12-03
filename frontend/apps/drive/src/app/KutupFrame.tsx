@@ -1,25 +1,21 @@
 import { FeedbackButton } from '@kutup/ui/components/feedback'
 import { feedbackServices } from '@kutup/session/feedback'
-import { BookUser, CalendarDays, FileType, HardDrive, Images, KeyRound, Mail as MailIcon, Map as MapIcon, MessagesSquare, Settings, Share2, Trash2, UserRound, Users } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { BookUser, CalendarDays, FileType, HardDrive, Images, KeyRound, Mail as MailIcon, Map as MapIcon, MessagesSquare, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Outlet } from 'react-router-dom'
 import { appUrl } from '@kutup/session/apps'
 import { signOut } from '@kutup/session/signOut'
 import { useRequiredSession } from '@kutup/session/store'
 import { useAccountUiPreferences } from '@kutup/session/uiPreferences'
-import { DriveShortcuts } from '../features/shortcuts/DriveShortcuts'
-import { AppShell, SidebarNavLink } from '@kutup/ui/components/app-shell'
+import { DriveFrame } from '@kutup/drive-screens/DriveFrame'
 import { AppSwitcher } from '@kutup/ui/components/app-switcher'
 import { UserMenu } from '@kutup/ui/components/user-menu'
 import { usePeople } from '@kutup/drive-core/people'
-import { SearchBox } from '../features/search/SearchBox'
 import { StorageMeter } from '@kutup/drive-ui/StorageMeter'
 import { useAccountHeadState } from '@kutup/session/useAccountHeadState'
 import { HeadStateBanner } from '@kutup/ui/components/head-state-banner'
 
-/** Drive's frame: New, My files / Shared with me / Trash, storage, account menu. */
-export function DriveShell({ primaryAction }: { primaryAction?: ReactNode }) {
+/** Drive's frame with Kutup's account parts: banner, app switcher, user menu, feedback and storage. */
+export function KutupFrame() {
   const { t } = useTranslation()
   const session = useRequiredSession()
   // The account's state here: a rolled-back or forked history, or a long absence.
@@ -28,13 +24,9 @@ export function DriveShell({ primaryAction }: { primaryAction?: ReactNode }) {
   // Exchange profile keys with the people you share with while Drive is open.
   usePeople()
   return (
-    <>
-    <DriveShortcuts />
-    <AppShell
+    <DriveFrame
       banner={<HeadStateBanner {...accountHeadState} />}
-      appName={t('apps.drive')}
-      flush
-      switcher={
+      appSwitcher={
         <AppSwitcher
           currentId="drive"
           apps={[
@@ -51,24 +43,13 @@ export function DriveShell({ primaryAction }: { primaryAction?: ReactNode }) {
           ]}
         />
       }
-      primaryAction={primaryAction}
-      nav={
-        <>
-          <SidebarNavLink to="/" end icon={<HardDrive />} label={t('nav.myFiles')} />
-          <SidebarNavLink to="/shared" end icon={<Users />} label={t('nav.shared')} />
-          <SidebarNavLink to="/shared-by-me" icon={<Share2 />} label={t('nav.sharedByMe')} />
-          <SidebarNavLink to="/trash" icon={<Trash2 />} label={t('nav.trash')} />
-          <SidebarNavLink to="/settings" icon={<Settings />} label={t('nav.settings')} />
-        </>
-      }
       sidebarFooter={
         <div className="space-y-2">
           <FeedbackButton app="drive" services={feedbackServices} />
           <StorageMeter />
         </div>
       }
-      headerStart={<SearchBox />}
-      headerEnd={
+      userMenu={
         <UserMenu
           name={session.username ?? session.address}
           address={session.address}
@@ -78,9 +59,6 @@ export function DriveShell({ primaryAction }: { primaryAction?: ReactNode }) {
           }}
         />
       }
-    >
-      <Outlet />
-    </AppShell>
-    </>
+    />
   )
 }

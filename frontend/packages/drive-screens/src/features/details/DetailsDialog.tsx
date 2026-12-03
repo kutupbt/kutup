@@ -1,10 +1,9 @@
 import { ChevronDown, Info } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDriveSource } from '@kutup/drive-source/context'
+import { useDriveSource, useSessionSource } from '@kutup/drive-source/context'
 import type { FileView, FolderTree, FolderView, PersonLookup, SharingSummary } from '@kutup/drive-source/source'
 import { holdsYjsState } from '@kutup/editors/history'
-import { useRequiredSession } from '@kutup/session/store'
 import { Button } from '@kutup/ui/components/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@kutup/ui/components/dialog'
 import { Tooltip } from '@kutup/ui/components/tooltip'
@@ -223,7 +222,7 @@ function FolderDetails({ folder, index }: { folder: FolderView; index: FolderTre
 
 function FileDetails({ folder, file, index }: { folder: FolderView; file: FileView; index: FolderTree }) {
   const { t, i18n } = useTranslation()
-  const session = useRequiredSession()
+  const session = useSessionSource()
   const source = useDriveSource()
   const location = useWhere(index, { folder, file })
   const details = source.useFileDetails(folder, file)

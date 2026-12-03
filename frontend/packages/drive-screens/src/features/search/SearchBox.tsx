@@ -1,8 +1,9 @@
 import { Search, X } from 'lucide-react'
-import { isShortcutKey } from '@kutup/session/shortcuts'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useSessionSource } from '@kutup/drive-source/context'
+import { isShortcutPress } from '@kutup/ui/lib/shortcutKey'
 import { cn } from '@kutup/ui/lib/cn'
 
 const SEARCH_PATH = '/search'
@@ -18,6 +19,8 @@ export function SearchBox() {
   const location = useLocation()
   const [params] = useSearchParams()
   const onSearch = location.pathname === SEARCH_PATH
+  const { useShortcutsEnabled } = useSessionSource()
+  const shortcuts = useShortcutsEnabled()
   const [value, setValue] = useState(onSearch ? (params.get('q') ?? '') : '')
   const input = useRef<HTMLInputElement>(null)
   // Where to go back to when the search is cleared.
@@ -53,13 +56,13 @@ export function SearchBox() {
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       // A shortcut: off with the account's switch, never while typing.
-      if (event.key !== '/' || !isShortcutKey(event)) return
+      if (event.key !== '/' || !shortcuts || !isShortcutPress(event)) return
       event.preventDefault()
       input.current?.focus()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [shortcuts])
 
   return (
     <search className="w-full max-w-2xl">
