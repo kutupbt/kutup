@@ -315,7 +315,7 @@ mod tests {
             (Some(user), "session", None, None),
             (Some(user), "session", None, None),
             (None, "session", None, None),
-            (Some(user), "reauth", Some(session), Some("pass")),
+            (Some(user), "reauth", Some(session), Some("pin")),
         ] {
             sqlx::query(
                 "INSERT INTO opaque_login_states (login_id, canonical_name, account_id, purpose,
