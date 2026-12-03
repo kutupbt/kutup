@@ -48,6 +48,7 @@ pub mod account_records;
 pub mod account_ref;
 pub mod account_rename;
 pub mod account_roots;
+pub mod album_record;
 pub mod asset;
 pub mod blocks;
 #[cfg(feature = "calendar")]

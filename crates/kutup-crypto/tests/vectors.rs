@@ -46,6 +46,8 @@ struct CryptoVectors {
     file_metadata: FileMetadataVec,
     #[serde(rename = "photosLibrary")]
     photos_library: PhotosLibraryVec,
+    #[serde(rename = "albumRecord")]
+    album_record: AlbumRecordVec,
     #[serde(rename = "collabFrame")]
     collab_frame: CollabFrameVec,
     #[serde(rename = "localState")]
@@ -70,6 +72,21 @@ struct PhotosLibraryVec {
     record_id: String,
     first: PhotosLibraryRecordVec,
     second: PhotosLibraryRecordVec,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct AlbumRecordVec {
+    album_key: String,
+    album_id: String,
+    owner_id: String,
+    epoch: u32,
+    revision: u64,
+    plaintext: String,
+    nonce: String,
+    envelope: String,
+    invalid: Vec<String>,
+    newer: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -942,6 +959,71 @@ fn photos_library_matches_canonical_vector() {
         assert_eq!(opened, record.plaintext.as_bytes());
         photos_library::decode_library(&opened).unwrap();
     }
+}
+
+fn album_record_context(
+    v: &AlbumRecordVec,
+) -> kutup_crypto::drive_envelope::DriveEnvelopeContextV1 {
+    kutup_crypto::drive_envelope::DriveEnvelopeContextV1::new(
+        kutup_crypto::drive_envelope::DriveEnvelopePurpose::AlbumRecord,
+        v.epoch,
+        v.revision,
+        &v.album_id,
+        &v.owner_id,
+    )
+    .unwrap()
+}
+
+fn seal_album_record_vector(v: &AlbumRecordVec) -> Vec<u8> {
+    kutup_crypto::drive_envelope::seal_with_nonce(
+        v.plaintext.as_bytes(),
+        &b64(&v.album_key),
+        album_record_context(v),
+        &b64(&v.nonce),
+    )
+    .unwrap()
+}
+
+#[test]
+fn album_record_matches_canonical_vector() {
+    use kutup_crypto::{album_record, drive_envelope};
+    let v = load_crypto().album_record;
+    let sealed = seal_album_record_vector(&v);
+    assert_eq!(sealed, b64(&v.envelope));
+    let opened =
+        drive_envelope::open(&sealed, &b64(&v.album_key), album_record_context(&v)).unwrap();
+    assert_eq!(opened, v.plaintext.as_bytes());
+    let record = album_record::decode_album_record(&opened).unwrap();
+    assert_eq!(album_record::encode_album_record(&record).unwrap(), opened);
+    for bad in &v.invalid {
+        assert!(
+            !album_record::decode_album_record(bad.as_bytes())
+                .unwrap_err()
+                .is_newer(),
+            "{bad}"
+        );
+    }
+    for newer in &v.newer {
+        assert!(
+            album_record::decode_album_record(newer.as_bytes())
+                .unwrap_err()
+                .is_newer(),
+            "{newer}"
+        );
+    }
+}
+
+/// Prints the `albumRecord` envelope:
+/// `cargo test -p kutup-crypto --test vectors print_album_record_vector -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn print_album_record_vector() {
+    use base64::Engine as _;
+    let v = load_crypto().album_record;
+    println!(
+        "envelope {}",
+        base64::engine::general_purpose::STANDARD.encode(seal_album_record_vector(&v))
+    );
 }
 
 /// Prints the `photosLibrary` envelopes for the plaintexts and nonces in
