@@ -293,6 +293,27 @@ test('a photo in an album shared with you is saved into your own library', async
   await bobContext.close()
 })
 
+// The right-click menu (Ente's): the selection's actions for one photo.
+test('a right click on a photo offers its actions', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('pctx', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles([{ name: 'menu.png', mimeType: 'image/png', buffer: PNG }])
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+  const tile = page.getByRole('button', { name: /^menu\.png,/ })
+  await tile.click({ button: 'right', timeout: 60_000 })
+  const menu = page.getByTestId('photo-context-menu')
+  await expect(menu.getByRole('menuitem', { name: 'Download' })).toBeVisible()
+  await menu.getByRole('menuitem', { name: 'Favourite' }).click()
+  await expect(page.getByText('Added to favourites')).toBeVisible({ timeout: 60_000 })
+  await context.close()
+})
+
 // Duplicates already in the library (Ente's): the same content under two
 // names is one group; one copy stays, the other goes to the trash.
 test('duplicates are found and one copy kept', async ({ browser }) => {

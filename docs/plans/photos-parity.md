@@ -36,7 +36,7 @@ no table. Both are cheapest before the wipe.
 | Fast scroll bar with month labels | none in Ente web; Proton `PhotosWithAlbums/FastScrollBar.tsx` | ✅ `timeline/Scrubber.tsx`, "Jump to a month" |
 | Grid size / zoom levels | automatic columns (`new/photos/components/utils/thumbnail-grid-layout.ts`); pinch zoom on mobile | 🟡 automatic columns from the width, smaller tiles on narrow screens; no zoom control |
 | Select, select a day, Shift range | `FileList.tsx` (`handleRangeSelect`) | ✅ tile check, "Select all of {day}", Shift-click |
-| Right-click menu on a photo | `apps/photos/src/components/FileContextMenu.tsx` | ❌ actions only in the selection bar |
+| Right-click menu on a photo | `apps/photos/src/components/FileContextMenu.tsx` | ✅ the selection bar's actions, for the selection when the photo is in it, else for that photo (`timeline/PhotoContextMenu.tsx`, one list in `selectionActions.tsx`) |
 | Favourites | special collection (`media/collection.ts`), shareable | ✅ account-private marks (`library/marks.ts`, the photos-library record), also for photos shared with you; not shareable as an album |
 | Archive | `Sidebar.tsx` shortcut | ✅ Archive page; archived photos leave the timeline and Places |
 | Hidden, behind re-authentication | `Sidebar.tsx`; hidden view asks to re-authenticate | 🟡 Hidden page; no lock on it (photos.md open question: "not in these slices") |
