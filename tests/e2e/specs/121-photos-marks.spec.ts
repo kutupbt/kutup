@@ -211,6 +211,39 @@ test('duplicates are found and one copy kept', async ({ browser }) => {
   await context.close()
 })
 
+// Large files (Ente's): your photos biggest first; the chosen ones go to
+// the trash.
+test('large files are listed biggest first and moved to the trash', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('plarge', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  // The same picture, one with 200 kB after its end (decoders stop at IEND).
+  const big = Buffer.concat([PNG, Buffer.alloc(200_000)])
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles([
+    { name: 'small.png', mimeType: 'image/png', buffer: PNG },
+    { name: 'big.png', mimeType: 'image/png', buffer: big },
+  ])
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+
+  await page.goto(appUrl('photos', '/settings'))
+  await page.getByTestId('settings-large-files').click({ timeout: 60_000 })
+  const items = page.getByTestId('large-files-item')
+  await expect(items).toHaveCount(2, { timeout: 60_000 })
+  await expect(items.first()).toHaveAttribute('data-name', 'big.png')
+  await page.getByRole('checkbox', { name: 'Choose big.png' }).click()
+  await page.getByTestId('large-files-remove').click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Move to trash' }).click()
+  await expect(page.getByText(/^1 file moved to the trash/)).toBeVisible({ timeout: 60_000 })
+  await expect(items).toHaveCount(1, { timeout: 60_000 })
+  await expect(items.first()).toHaveAttribute('data-name', 'small.png')
+  await context.close()
+})
+
 // The image editor (Ente's): a photo turned and saved as a copy, which
 // lands in the library next to the untouched original.
 test('an edited photo is saved as a copy', async ({ browser }) => {

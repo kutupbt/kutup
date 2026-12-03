@@ -139,6 +139,13 @@ export function SettingsPage() {
           </Link>
         </Button>
       </Section>
+      <Section title={t('largeFiles.title')} description={t('largeFiles.settingsHint')}>
+        <Button asChild variant="outline">
+          <Link to="/large-files" data-testid="settings-large-files">
+            {t('largeFiles.open')}
+          </Link>
+        </Button>
+      </Section>
     </PageBody>
   )
 }
