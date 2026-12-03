@@ -89,9 +89,26 @@ pub fn open(
 /// The newest library version this reader knows.
 pub const PHOTOS_LIBRARY_VERSION: u16 = 1;
 
+/// How the album list is sorted (docs/plans/photos-tags-album-details.md,
+/// slice 4): the account's preference, on each of its devices.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AlbumSort {
+    /// The album changed last (photos put in, renamed) first: the default.
+    #[default]
+    Updated,
+    /// By name.
+    Name,
+    /// The album made last first.
+    Newest,
+    /// The album made first first.
+    Oldest,
+}
+
 /// What the record holds: `v` first (docs/plans/format-evolution.md), then
-/// file ids, each set sorted and without repeats, then any fields a newer
-/// writer added, kept and written back.
+/// file ids, each set sorted and without repeats, then the album list's sort
+/// when one was chosen, then any fields a newer writer added, kept and
+/// written back.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PhotosLibraryV1 {
     pub v: u16,
@@ -100,6 +117,8 @@ pub struct PhotosLibraryV1 {
     pub favourites: Vec<String>,
     pub archived: Vec<String>,
     pub hidden: Vec<String>,
+    #[serde(rename = "albumSort", default, skip_serializing_if = "Option::is_none")]
+    pub album_sort: Option<AlbumSort>,
     #[serde(flatten, default, skip_serializing_if = "Extra::is_empty")]
     pub extra: Extra,
 }
@@ -112,6 +131,7 @@ impl Default for PhotosLibraryV1 {
             favourites: Vec::new(),
             archived: Vec::new(),
             hidden: Vec::new(),
+            album_sort: None,
             extra: Extra::new(),
         }
     }
@@ -255,6 +275,20 @@ mod tests {
             encode_library(&newer.canonicalize().unwrap()).unwrap(),
             br#"{"v":1,"favourites":[],"archived":[],"hidden":[],"albums":[{"n":1}]}"#
         );
+        // The album list's sort, after the marks; an unknown one is refused.
+        let sorted = decode_library(
+            br#"{"v":1,"favourites":[],"archived":[],"hidden":[],"albumSort":"name"}"#,
+        )
+        .unwrap();
+        assert_eq!(sorted.album_sort, Some(AlbumSort::Name));
+        assert_eq!(
+            encode_library(&sorted).unwrap(),
+            br#"{"v":1,"favourites":[],"archived":[],"hidden":[],"albumSort":"name"}"#
+        );
+        assert!(decode_library(
+            br#"{"v":1,"favourites":[],"archived":[],"hidden":[],"albumSort":"size"}"#
+        )
+        .is_err());
         for newer in [
             &br#"{"v":2,"favourites":[],"archived":[],"hidden":[]}"#[..],
             br#"{"v":3,"min":2,"marks":{}}"#,

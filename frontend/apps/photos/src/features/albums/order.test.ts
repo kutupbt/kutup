@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Photo } from '../library/library'
-import { coverOf, inAlbumOrder } from './order'
+import type { Album } from './albums'
+import { coverOf, inAlbumOrder, sortAlbums } from './order'
 
 const photo = (id: string, takenAt: number, addedAt?: string) => ({ id, takenAt, addedAt }) as Photo
 
@@ -34,5 +35,21 @@ describe("an album's cover", () => {
   it("is a live photo's still when its video was chosen", () => {
     const live = { ...a, live: photo('a-video', 300) } as Photo
     expect(coverOf({ order: 'newest', coverFileId: 'a-video' }, [b, live])?.id).toBe('a')
+  })
+})
+
+describe('the album list', () => {
+  const album = (id: string, name: string, createdAt: string, updatedAt: string) =>
+    ({ id, name, updatedAt, folder: { createdAt } }) as Album
+  const trip = album('1', 'Trip 10', '2026-01-01', '2026-01-05')
+  const alps = album('2', 'alps', '2026-02-01', '2026-02-02')
+  const trip2 = album('3', 'Trip 9', '2026-03-01', '2026-03-01')
+  const ids = (list: Album[]) => list.map((a) => a.id)
+
+  it("sorts by the account's choice", () => {
+    expect(ids(sortAlbums([trip, alps, trip2], 'updated'))).toEqual(['3', '2', '1'])
+    expect(ids(sortAlbums([trip, alps, trip2], 'name', 'en'))).toEqual(['2', '3', '1'])
+    expect(ids(sortAlbums([trip, alps, trip2], 'newest'))).toEqual(['3', '2', '1'])
+    expect(ids(sortAlbums([trip2, alps, trip], 'oldest'))).toEqual(['1', '2', '3'])
   })
 })

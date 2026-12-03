@@ -188,7 +188,8 @@ test('photos uploaded from an album land in it', async ({ browser }) => {
 
 // An album's record (docs/plans/photos-tags-album-details.md): its owner
 // sets the order of its photos and its cover, and both come back after a
-// reload, sealed under the album's key.
+// reload, sealed under the album's key; the album list's sort is the
+// account's, in its library record.
 test("an album keeps its owner's order and cover", async ({ browser }) => {
   test.slow()
   const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
@@ -226,6 +227,20 @@ test("an album keeps its owner's order and cover", async ({ browser }) => {
   await expect.poll(shown, { timeout: 60_000 }).toEqual([...newest].reverse())
   await page.goto(appUrl('photos', '/albums'))
   await expect(page.getByTestId('album-card')).toHaveAttribute('data-cover', chosen, { timeout: 60_000 })
+
+  // The album list's sort is the account's, kept in its library record.
+  await page.getByRole('button', { name: 'New album' }).click()
+  await page.getByRole('dialog').getByRole('textbox').fill('Alps')
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  const cards = page.getByTestId('album-card')
+  await expect(cards).toHaveCount(2, { timeout: 60_000 })
+  await expect(cards.first()).toContainText('Alps')
+  await page.getByTestId('albums-sort').click()
+  await page.getByRole('menuitemradio', { name: 'Oldest album first' }).click()
+  await expect(cards.first()).toContainText('Coast', { timeout: 60_000 })
+  await page.reload()
+  await expect(cards).toHaveCount(2, { timeout: 120_000 })
+  await expect(cards.first()).toContainText('Coast', { timeout: 60_000 })
   await context.close()
 })
 

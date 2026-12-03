@@ -71,7 +71,7 @@ no table. Both are cheapest before the wipe.
 | Add to album, remove from album | `SelectedFileOptions.tsx` | ✅ own photos only (others' are theirs to share) |
 | Album description | `EditAlbumDetailsDialog.tsx` | ❌ left out, as in Proton (decided 2026-12-02) |
 | Cover photo | `PickCoverPhotoDialog.tsx`; Proton `toolbar/PhotosMakeCoverButton.tsx` | ✅ "Set as cover" in the selection menu (the owner, one photo), kept in the album's sealed record (`albums/order.ts`); the newest photo until set, or when the cover leaves the album |
-| Album sort (name, created, updated) and photo order in an album | `CollectionsSortOptions.tsx`, `CollectionHeader.tsx` | 🟡 photo order: newest, oldest or recently added (no day headings), set by the owner in the album's sealed record and seen by members and links; albums by last change only (slice 4) |
+| Album sort (name, created, updated) and photo order in an album | `CollectionsSortOptions.tsx`, `CollectionHeader.tsx` | ✅ photo order: newest, oldest or recently added (no day headings), set by the owner in the album's sealed record and seen by members and links; the album list by last change, name, newest or oldest, the account's choice in its library record |
 | Album list filters (shared, received, links, pinned, archived, hidden) | `Collections/AllAlbums.tsx`; Proton `Tags.tsx` (All, Mine, Shared, Shared with me) | ❌ one list; shared albums say who shared them |
 | Pin, archive, hide an album | `CollectionHeader.tsx` | ❌ (**format**: the account's library record) |
 | Album layouts (grouped, masonry, trip) | `layout` in `media/collection.ts`, `apps/albums/.../TripLayout/` | ❌ |

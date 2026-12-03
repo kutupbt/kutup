@@ -89,6 +89,18 @@ An album is a Drive collection whose name is sealed in its name envelope (`owned
   members read it, it goes with the album), `order.test.ts`, and spec 121's
   "an album keeps its owner's order and cover".
 
+## Slice 4 as built
+
+- The Photos library record (`photos_library`) gains `albumSort`: `updated`
+  (the default: the album changed last, photos put in or renamed, first),
+  `name`, `newest` or `oldest` (by when the album was made). It is a typed
+  field after the marks; an older reader keeps it among the fields it does
+  not know, as format-evolution rule 3 says. No schema, no new record.
+- The Albums page's "Sort" menu sets it; every device of the account
+  follows. Ties fall to the name.
+- Tests: the record's unit test, `order.test.ts`, and the end of spec 121's
+  album test (the sort survives a reload).
+
 ## Decisions (the user, 2026-12-02)
 
 1. **Screenshots:** found by "screenshot" in the name in slice 1; slice 2 adds Proton's XMP comment through the tags.

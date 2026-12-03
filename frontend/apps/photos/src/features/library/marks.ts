@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react'
 import {
   openPhotosLibrary,
   sealPhotosLibrary,
+  type AlbumSort,
   type PhotosLibraryMarks,
 } from '@kutup/crypto/photosLibrary'
 import { useDriveIdentity, type DriveIdentity } from '@kutup/drive-core/identity'
@@ -110,6 +111,9 @@ export interface Marks {
   error: boolean
   /** Mark or unmark photos; resolves once stored. */
   set: (kind: MarkKind, ids: readonly string[], on: boolean) => Promise<void>
+  /** How the album list is sorted (docs/plans/photos-tags-album-details.md, slice 4). */
+  albumSort: AlbumSort
+  setAlbumSort: (sort: AlbumSort) => Promise<void>
 }
 
 export function useMarks(): Marks {
@@ -138,7 +142,18 @@ export function useMarks(): Marks {
     },
     [me, queryClient],
   )
+  const setAlbumSort = useCallback(
+    (albumSort: AlbumSort) => {
+      if (!me) return Promise.reject(new Error('the library is not ready'))
+      return changeMarks(queryClient, me, (marks) => ({ ...marks, albumSort }))
+    },
+    [me, queryClient],
+  )
+  const albumSort = data?.marks.albumSort ?? 'updated'
   const loading = query.isPending
   const error = query.isError
-  return useMemo(() => ({ ...sets, loading, error, set }), [sets, loading, error, set])
+  return useMemo(
+    () => ({ ...sets, loading, error, set, albumSort, setAlbumSort }),
+    [sets, loading, error, set, albumSort, setAlbumSort],
+  )
 }
