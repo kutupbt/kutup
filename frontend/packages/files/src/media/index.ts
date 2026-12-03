@@ -63,6 +63,9 @@ function clean(media: MediaMetadataV1): MediaMetadataV1 | undefined {
   if (media.camera?.trim()) out.camera = [...media.camera.trim()].slice(0, 100).join('')
   if (media.caption) out.caption = [...media.caption].slice(0, 2000).join('')
   if (media.liveOf && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(media.liveOf)) out.liveOf = media.liveOf
+  // As the Rust record holds them: up to 8 short words, once each.
+  const tags = [...new Set(media.tags ?? [])].filter((tag) => /^[a-z0-9-]{1,16}$/.test(tag)).slice(0, 8)
+  if (tags.length) out.tags = tags
   return Object.keys(out).length ? out : undefined
 }
 
@@ -94,6 +97,10 @@ export async function readMedia(file: File, signal?: AbortSignal): Promise<Media
     durationMs: facts.durationMs,
     camera: facts.camera,
   }
+  // Proton's screenshot name rule beside the XMP one.
+  const tags = new Set(facts.tags ?? [])
+  if (kind === 'image' && file.name.toLowerCase().includes('screenshot')) tags.add('screenshot')
+  if (tags.size) media.tags = [...tags]
   if (facts.taken) {
     media.takenAt = facts.taken.takenAt
     media.takenOffset = facts.taken.takenOffset

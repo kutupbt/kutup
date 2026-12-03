@@ -43,7 +43,8 @@
     "drop": "Drop photos and videos to upload them",
     "noFolder": "Your upload folder could not be made. Try again.",
     "notMedia_one": "{{count}} file was left out: only photos and videos go into the library.",
-    "notMedia_other": "{{count}} files were left out: only photos and videos go into the library."
+    "notMedia_other": "{{count}} files were left out: only photos and videos go into the library.",
+    "folder": "Upload a folder"
   },
   "selection": {
     "count_one": "{{count}} selected",
@@ -424,5 +425,42 @@
     "slowDown": "Too many attempts from here. Wait a minute, then try again.",
     "paused": "Too many wrong passwords: your account is locked for a while, as at sign-in.",
     "unreachable": "Kutup could not be reached to check it. Try again."
+  },
+  "editor": {
+    "open": "Edit",
+    "title": "Edit photo",
+    "reset": "Reset",
+    "download": "Download",
+    "saveCopy": "Save a copy",
+    "saved": "Copy saved in your library.",
+    "saveFailed": "The edited photo couldn't be saved.",
+    "detailsFailed": "The copy was saved, but its date and place couldn't be copied from the original.",
+    "loadFailed": "The photo couldn't be opened for editing.",
+    "crop": "Crop",
+    "transform": "Turn and mirror",
+    "colours": "Colours",
+    "free": "Free",
+    "rotateLeft": "Turn left",
+    "rotateRight": "Turn right",
+    "flipH": "Mirror sideways",
+    "flipV": "Mirror upside down",
+    "brightness": "Brightness",
+    "contrast": "Contrast",
+    "saturation": "Saturation",
+    "blur": "Blur",
+    "invert": "Invert colours"
+  },
+  "types": {
+    "label": "Show",
+    "all": "All",
+    "favourites": "Favourites",
+    "videos": "Videos",
+    "live": "Live photos",
+    "screenshots": "Screenshots",
+    "raw": "RAW",
+    "panoramas": "Panoramas",
+    "portraits": "Portraits",
+    "selfies": "Selfies",
+    "motion": "Motion photos"
   }
 }

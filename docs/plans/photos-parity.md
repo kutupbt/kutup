@@ -40,7 +40,7 @@ no table. Both are cheapest before the wipe.
 | Favourites | special collection (`media/collection.ts`), shareable | ✅ account-private marks (`library/marks.ts`, the photos-library record), also for photos shared with you; not shareable as an album |
 | Archive | `Sidebar.tsx` shortcut | ✅ Archive page; archived photos leave the timeline and Places |
 | Hidden, behind re-authentication | `Sidebar.tsx`; hidden view asks to re-authenticate | ✅ the account's PIN, or the password without one; open in the tab for `photos.hidden_unlock_seconds` (default 300, Ente's five minutes) (`library/HiddenGate.tsx`, docs/plans/account-pin.md) |
-| Type filters (videos, live photos, screenshots, RAW, selfies, panoramas…) | Ente: fileType search; Proton `PhotosWithAlbums/components/Tags.tsx` (`PhotoTag`) | ❌ no filter; the media record has no tag field (**format**: a `tags` list in `MediaMetadataV1`, set on upload like Proton's) |
+| Type filters (videos, live photos, screenshots, RAW, selfies, panoramas…) | Ente: fileType search; Proton `PhotosWithAlbums/components/Tags.tsx` (`PhotoTag`) | ✅ the timeline's chips (`timeline/types.ts`): favourites, videos, live, RAW, screenshots (name or XMP), panoramas, motion photos, portraits (Android), selfies (front camera), the last ones from the media record's tags read at upload (docs/plans/photos-tags-album-details.md); no bursts, no Apple portraits yet |
 | Duplicates finder | `apps/photos/src/pages/duplicates.tsx`, `services/dedup.ts` | ✅ Settings → Find duplicates: same content (sealed SHA-256) and size, your own; one kept (a caption, else an edited date, else the oldest), the others to the trash, the kept one put in your albums they were in first (`duplicates/`) |
 | Large files, "free up space" | `apps/photos/src/pages/large-files.tsx` | ❌ (Account's storage page shows usage by app) |
 | Memories, "on this day" | mobile only (`mobile/apps/photos/lib/services/smart_memories_service.dart`) | ❌ |
@@ -51,14 +51,14 @@ no table. Both are cheapest before the wipe.
 | Feature | Ente (Proton) | Kutup |
 |---|---|---|
 | Drop anywhere, upload files | `gallery/components/FullScreenDropZone.tsx`, `apps/photos/src/components/Upload.tsx` | ✅ files and drops; non-media left out with a note |
-| Upload a folder, folder → album mapping | `CollectionMappingChoice.tsx` | 🟡 a folder can be uploaded in Drive and added to the library in Settings; no folder upload in Photos, no "one album per folder" |
+| Upload a folder, folder → album mapping | `CollectionMappingChoice.tsx` | 🟡 "Upload a folder" in Photos (everything in it into the upload folder; a Takeout export's sidecars read); no "one album per folder" yet |
 | Upload straight into an album | `CollectionSelector.tsx` | ✅ the album's Upload: into the upload folder, then into the album once the library lists them; ones already in the library go in too (`albums/AlbumPage.tsx`) |
 | Skip duplicates on upload | `gallery/services/upload/upload-service.ts` (`areFilesSame`) | ✅ name + SHA-256 against the library (`upload/useUploadPhotos.ts`); Ente adds the existing file to the target album instead |
 | Live photos (still + video pair) | `media/live-photo.ts` | ✅ paired on upload (`liveOf`), played in the viewer |
 | HEIC, RAW, video thumbnails | `media/formats.ts`, `heic-convert.ts`, `gallery/services/ffmpeg/` | ✅ HEIC (libheif), RAW previews, video frames (`files/src/mediaPreview`, `files/src/media/raw.ts`) |
 | Background read of older photos' details | (on upload only) | ✅ `library/catchUp.ts` fills date, place, hash, thumbnails for files uploaded elsewhere |
 | Resumable uploads after a reload | upload progress UI | ✅ Drive's tus uploads, `InterruptedUploads` |
-| Google Takeout import (sidecar JSON dates, places) | `TakeoutOptions.tsx`, `gallery/services/upload/metadata-json.ts` | ❌ |
+| Google Takeout import (sidecar JSON dates, places) | `TakeoutOptions.tsx`, `gallery/services/upload/metadata-json.ts` | ✅ `upload/takeout.ts`: the `.json` sidecars chosen with the photos (or in an uploaded folder) are read on the device, matched by Takeout's naming (clipped names, moved "(n)", "-edited", `.supplemental-metadata`), and their time and place win over EXIF, the description becoming the caption, as Ente; the time is filed as `exif` (the camera's, as Google records it); sidecars are not uploaded |
 | Download one, a selection, an album as ZIP | `apps/photos/src/services/save.ts`, `gallery/services/save-core.ts` | 🟡 one or a selection as ZIP; large ZIPs need Chrome or Edge (File System Access); no "download album" button; live photos not split |
 | Export to a folder, continuous | `desktop/src/main/services/fs.ts`, `apps/photos/src/services/export.ts` | 🟡 `kutup download` / `kutup sync` of the upload folder (no album structure, no metadata sidecars) |
 | Watch folders | `desktop/src/main/services/watch.ts` | 🟡 `kutup sync --watch` into the upload folder; the CLI writes no media details (Photos fills them later, `catchUp.ts`) |
@@ -116,7 +116,7 @@ no table. Both are cheapest before the wipe.
 | Full EXIF view, rename from the info panel, "added by" | `FileInfoComponents.tsx` | 🟡 "added by" in albums; no EXIF list, rename in Drive |
 | Edit date, place, caption | `FileDateTimePicker.tsx`, `EditLocationDialog.tsx` | ✅ one photo (`viewer/EditDetailsDialog.tsx`), place picked on the map |
 | Fix dates or places of many photos | `apps/photos/src/components/FixCreationTime.tsx`, selection → `EditLocationDialog` | ✅ the selection's "Fix date and place": one time for all or each shifted, one place for all or none (`viewer/FixDetailsDialog.tsx`, `batchMedia.ts`) |
-| Image editor: crop, rotate, flip, adjustments, saved as a copy | `new/photos/components/ImageEditorOverlay.tsx` | ❌ |
+| Image editor: crop, rotate, flip, adjustments, saved as a copy | `new/photos/components/ImageEditorOverlay.tsx` | ✅ the viewer's Edit (`editor/`): crop free or 1:1, 4:3, 3:2, 16:9; turn and mirror; brightness, contrast, saturation, blur, invert; download, or a copy in the library with the original's date, place, camera and caption |
 | Slideshow | Cast only on web; mobile `ui/viewer/album_slideshow` | ✅ the viewer's play button or Space: the next photo every 5 s, stopping at the last or on a key |
 
 ## Trash
@@ -177,8 +177,8 @@ What people hit first, with whether the fix needs the server or the schema:
 11. **Album roles** (admin who can share and remove) and **album
     invitations** with Join or Decline on this server: **schema**
     (`drive_collection_shares` gains a role and an accepted state).
-12. **Image editor** saving a copy: client only.
-13. **Takeout import:** client only (sidecar JSON read on the device).
+12. ~~**Image editor** saving a copy~~ (built 2026-12-02): client only.
+13. ~~**Takeout import**~~ (built 2026-12-02): client only (sidecar JSON read on the device).
 14. **Comments and likes on albums:** **schema** (new tables) or built on
     Chat groups; decide which first.
 15. **Faces, people, CLIP search** (slice 6): new asset kinds sealed under

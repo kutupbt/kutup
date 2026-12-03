@@ -40,6 +40,8 @@ export interface MediaMetadataV1 {
   caption?: string
   /** A live photo's video: the file id of its still. */
   liveOf?: string
+  /** What kind of photo it is: screenshot, panorama, motion, portrait, selfie (newer words kept). */
+  tags?: string[]
 }
 
 /**

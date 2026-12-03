@@ -43,6 +43,11 @@ pub const MAX_TAKEN_AT_MS: i64 = 7_258_118_400_000;
 pub const MAX_OFFSET_MINUTES: i32 = 14 * 60;
 /// Pixels on one side.
 pub const MAX_DIMENSION: u32 = 1_000_000;
+/// What kind of photo it is (docs/plans/photos-tags-album-details.md):
+/// `screenshot`, `panorama`, `motion`, `portrait`, `selfie`; a newer word
+/// is kept as it is.
+pub const MAX_TAGS: usize = 8;
+pub const MAX_TAG_CHARS: usize = 16;
 /// A video's length: at most 10 days.
 pub const MAX_DURATION_MS: u64 = 10 * 24 * 3600 * 1000;
 /// JavaScript's largest exact integer: sizes must survive a browser.
@@ -143,6 +148,9 @@ pub struct MediaMetadataV1 {
     /// A live photo's video names its still (a file id): shown as one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub live_of: Option<String>,
+    /// What kind of photo it is, read at upload (`MAX_TAGS`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
     /// Fields a newer writer added, kept and written back.
     #[serde(flatten, default, skip_serializing_if = "Extra::is_empty")]
     pub extra: Extra,
@@ -283,6 +291,19 @@ impl MediaMetadataV1 {
         if let Some(still) = &self.live_of {
             crate::drive_object::parse_canonical_uuid(still, "live photo still")
                 .map_err(|_| invalid("liveOf"))?;
+        }
+        if self.tags.len() > MAX_TAGS {
+            return Err(invalid("too many tags"));
+        }
+        for (i, tag) in self.tags.iter().enumerate() {
+            let word = !tag.is_empty()
+                && tag.len() <= MAX_TAG_CHARS
+                && tag
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+            if !word || self.tags[..i].contains(tag) {
+                return Err(invalid("tags"));
+            }
         }
         format::check_extra("file metadata media", &self.extra)
     }
@@ -489,6 +510,35 @@ mod tests {
             }),
             ..FileMetadata::new("IMG_0001.jpg", "image/jpeg", 2_345_678, content())
         }
+    }
+
+    #[test]
+    fn media_tags_are_short_known_or_newer_words_once_each() {
+        let tagged = |tags: &[&str]| MediaMetadataV1 {
+            tags: tags.iter().map(|t| t.to_string()).collect(),
+            ..MediaMetadataV1::default()
+        };
+        assert!(tagged(&["panorama", "selfie"]).validate().is_ok());
+        // A word a newer client knows: kept.
+        assert!(tagged(&["night-mode"]).validate().is_ok());
+        assert!(tagged(&[]).validate().is_ok());
+        for bad in [
+            vec!["Panorama"],
+            vec![""],
+            vec!["a-very-long-tag-word"],
+            vec!["selfie", "selfie"],
+            vec!["a", "b", "c", "d", "e", "f", "g", "h", "i"],
+        ] {
+            assert!(tagged(&bad).validate().is_err(), "{bad:?}");
+        }
+        // Written only when there are some, read back the same.
+        let json = serde_json::to_string(&tagged(&["motion"])).unwrap();
+        assert_eq!(json, r#"{"tags":["motion"]}"#);
+        assert_eq!(
+            serde_json::from_str::<MediaMetadataV1>(&json).unwrap(),
+            tagged(&["motion"])
+        );
+        assert_eq!(serde_json::to_string(&tagged(&[])).unwrap(), "{}");
     }
 
     #[test]
