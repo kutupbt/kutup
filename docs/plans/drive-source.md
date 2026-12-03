@@ -352,7 +352,16 @@ the thread, with its three changes folded in:
    vault, the editors' rename and save-as) pass `drive-core`'s
    `isNameTaken`. `canonicalName` comes from `drive-source/names`.
 
-With 1, 3 and 4, the screens' imports no longer reach crypto, collab or the
+5. **Interrupted uploads from the app:** `UploadPanel` imported
+   `InterruptedUploads` (drive-core's folders, the pending-uploads store, the
+   stream upload, the session client) whenever it was mounted. It now takes
+   `interrupted?: (onCount) => ReactNode`: Kutup's Drive and Photos pass
+   `InterruptedUploads` (it reports how many wait, which decides whether the
+   panel shows); an app whose uploads resume another way (tus, the same file
+   chosen again) passes nothing. A render prop rather than a node, so the
+   count still reaches the panel.
+
+With 1, 3, 4 and 5, the screens' imports no longer reach crypto, collab or the
 session client (the home drive's bundle trace, 2026-12-03).
 
 Tests: `fileAddress.test.ts` (each app), `SearchPage.test.tsx` (a server
