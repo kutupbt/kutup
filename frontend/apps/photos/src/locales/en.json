@@ -268,6 +268,20 @@
     "menu": "Album actions",
     "rename": "Rename album",
     "order": "Sort photos",
+    "filter": {
+      "label": "Show albums",
+      "all": "All",
+      "mine": "Mine",
+      "shared": "Shared",
+      "sharedWithMe": "Shared with me",
+      "noneTitle": "No albums here",
+      "none": {
+        "all": "You have no albums yet.",
+        "mine": "You haven't made an album yet.",
+        "shared": "You don't share any of your albums yet.",
+        "sharedWithMe": "Nobody has shared an album with you yet."
+      }
+    },
     "sort": "Sort",
     "sortUpdated": "Recently updated",
     "sortName": "Name",

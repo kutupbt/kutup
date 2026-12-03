@@ -241,6 +241,14 @@ test("an album keeps its owner's order and cover", async ({ browser }) => {
   await page.reload()
   await expect(cards).toHaveCount(2, { timeout: 120_000 })
   await expect(cards.first()).toContainText('Coast', { timeout: 60_000 })
+
+  // Proton's album filters: both are yours, neither is shared yet.
+  await expect(page.getByTestId('albums-filter-mine')).toContainText('2')
+  await page.getByTestId('albums-filter-shared').click()
+  await expect(cards).toHaveCount(0)
+  await expect(page.getByText("You don't share any of your albums yet.")).toBeVisible()
+  await page.getByTestId('albums-filter-mine').click()
+  await expect(cards).toHaveCount(2)
   await context.close()
 })
 

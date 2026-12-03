@@ -34,3 +34,21 @@ export function sortAlbums(albums: readonly Album[], sort: AlbumSort, locale?: s
   }
   return [...albums].sort(by[sort])
 }
+
+/** The album list's filters (Proton's album tags): all, yours, yours that you share, others' shared with you. */
+export const ALBUM_FILTERS = ['all', 'mine', 'shared', 'sharedWithMe'] as const
+export type AlbumFilter = (typeof ALBUM_FILTERS)[number]
+
+/** The albums `filter` keeps; `shared` holds the ids of your albums shared with people, other servers or by link. */
+export function filterAlbums(albums: readonly Album[], filter: AlbumFilter, shared: ReadonlySet<string>): Album[] {
+  switch (filter) {
+    case 'all':
+      return [...albums]
+    case 'mine':
+      return albums.filter((a) => a.owned)
+    case 'shared':
+      return albums.filter((a) => a.owned && shared.has(a.id))
+    case 'sharedWithMe':
+      return albums.filter((a) => !a.owned)
+  }
+}
