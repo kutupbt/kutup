@@ -579,6 +579,8 @@ export function FolderPage() {
       ) : null}
 
       <NameDialog
+
+        nameTaken={source.isNameTaken}
         open={renaming !== null}
         title={t('dialogs.rename.title')}
         initial={renaming ? (renaming.file?.name ?? renaming.folder.name ?? '') : ''}

@@ -25,6 +25,7 @@ import { moveRefusal, type MoveSource } from './kutup/drive/move'
 import { useMove } from './kutup/drive/useMove'
 import { thumbnailUrl } from '@kutup/drive-core/thumbnails'
 import { kutupFileAddress } from '@kutup/editors/paths'
+import { isNameTaken } from '@kutup/drive-core/names'
 import { getSession } from '@kutup/session/store'
 import { backfill } from './kutup/thumbnails/backfill'
 import { useKutupAuthorName, useKutupSetVersionRetention, useKutupVersionHistory, useKutupVersionRetention } from './kutup/versions'
@@ -108,6 +109,7 @@ export const kutupDriveSource: DriveSource = {
 
   useCopy: useCopy as DriveSource['useCopy'],
   useMove: useMove as DriveSource['useMove'],
+  isNameTaken,
   fileAddress: (folder, file) => kutupFileAddress(folder, file),
   read: (folder, file, signal) => readFile(folder as Folder, file as DriveFile, signal),
   readVersion: (file, version, signal) => readRevision(file as DriveFile, version as HistoryEntry, { signal }),

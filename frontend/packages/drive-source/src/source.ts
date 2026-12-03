@@ -343,6 +343,8 @@ export interface DriveSourceBase {
   useMove: () => (tree: FolderTree, items: ItemRef[], dest: FolderView) => Promise<void>
   /** Whether an item can be moved at all by this source's rules (where to is `moveRefusal`'s). */
   mayMove: (item: ItemRef) => boolean
+  /** Whether a failed create or rename means the name is taken (Kutup: 409 with `code: nameTaken`). */
+  isNameTaken: (error: unknown) => boolean
   /** Where a file opens: a route of this app, or another app's address. */
   fileAddress: (folder: FolderView, file: Pick<FileView, 'id' | 'name'>) => FileAddress
   /** A file's current content, for a viewer in the page. */

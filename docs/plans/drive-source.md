@@ -343,9 +343,22 @@ the thread, with its three changes folded in:
    `@kutup/editors/history` re-exports them. The screens import
    `historyGroups`.
 
+4. **"Name taken" through the source** (found by building the screens in
+   the home drive's workspace): `NameDialog` imported `asNameTaken` from
+   `drive-core/names`, which pulls in crypto, the stream upload and the
+   session client, and it knew only Kutup's error shape (409, `code:
+   nameTaken`). It now takes `nameTaken: (error) => boolean`; the screens
+   pass `DriveSource.isNameTaken`, and Kutup's other callers (Pass's new
+   vault, the editors' rename and save-as) pass `drive-core`'s
+   `isNameTaken`. `canonicalName` comes from `drive-source/names`.
+
+With 1, 3 and 4, the screens' imports no longer reach crypto, collab or the
+session client (the home drive's bundle trace, 2026-12-03).
+
 Tests: `fileAddress.test.ts` (each app), `SearchPage.test.tsx` (a server
 search: the order asked for, local midnight, the order kept, locations,
-"Load more"), and the history tests against `historyGroups`.
+"Load more"), the history tests against `historyGroups`, and
+`NameDialog.test.tsx` (the caller's "name taken" check).
 
 ## Review
 

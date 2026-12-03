@@ -201,6 +201,7 @@ export function SharedPage() {
         const s = renaming ? filesById.get(renaming) : undefined
         return (
           <NameDialog
+            nameTaken={source.isNameTaken}
             open={s !== undefined}
             title={t('dialogs.rename.title')}
             initial={s?.file.name ?? ''}

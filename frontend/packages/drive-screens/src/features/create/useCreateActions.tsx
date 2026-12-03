@@ -121,6 +121,7 @@ export function useCreateActions(target: FolderView | null): {
         }}
       />
       <NameDialog
+        nameTaken={source.isNameTaken}
         open={naming}
         title={t('newMenu.folderTitle')}
         initial={t('newMenu.untitledFolder')}
