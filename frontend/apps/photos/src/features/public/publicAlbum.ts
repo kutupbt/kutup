@@ -1,5 +1,5 @@
 import { openFileMetadataV1, openPublicLinkCollectionKeyV1 } from '@kutup/crypto'
-import { openAlbumFileKeyV1 } from '@kutup/crypto/album'
+import { openAlbumFileKeyV1, openAlbumRecordV1, type AlbumRecordV1 } from '@kutup/crypto/album'
 import { DRIVE_ENVELOPE_PURPOSE, openDriveEnvelope } from '@kutup/crypto/driveEnvelope'
 import { toDriveFile } from '@kutup/drive-core/files'
 import { currentContentOf } from '@kutup/drive-core/keyring'
@@ -15,7 +15,7 @@ import api from '@kutup/session/client'
 import { getAccessToken } from '@kutup/session/store'
 import type { FileRow } from '@kutup/session/api-types'
 import { joinLivePhotos, type Photo } from '../library/library'
-import { newestFirst } from '../library/timeline'
+import { inAlbumOrder } from '../albums/order'
 import { parseLinkFragment } from '@kutup/crypto/linkFragment'
 import { goToLinkHome } from '@kutup/session/apps'
 import { forgetLink, linkHeaders, linkKeyOf, linkPasswordFailure, linkRetryAfter, unlockLink } from '@kutup/drive-core/publicLinkPassword'
@@ -68,6 +68,8 @@ interface ShareInfo {
   collectionKind?: string
   nameEnvelope?: string
   nameRevision?: number
+  /** The album's cover and photo order, sealed under its key of `keyEpoch`. */
+  albumRecord?: { envelope: string; revision: number; keyEpoch: number }
 }
 
 interface PublicItem {
@@ -76,6 +78,7 @@ interface PublicItem {
   fileKeyEnvelope: string
   keyGeneration: number
   albumEpoch: number
+  addedAt?: string
 }
 
 /** A photo as the link page shows it: a library photo without a folder of its own. */
@@ -180,13 +183,36 @@ export async function loadPublicAlbum(token: string, password?: string): Promise
           takenAt: taken ?? Date.parse(item.file.createdAt),
           takenOffset: taken !== undefined ? media?.takenOffset : undefined,
           dated: taken !== undefined,
+          addedAt: item.addedAt,
         }
       } catch {
         return null
       }
     }),
   )
-  return { name, owner: share.ownerAccount, photos: newestFirst(joinLivePhotos(photos.filter((p): p is PublicPhoto => Boolean(p)))) }
+  const shown = joinLivePhotos(photos.filter((p): p is PublicPhoto => Boolean(p)))
+  return { name, owner: share.ownerAccount, photos: inAlbumOrder(shown, (await publicRecord(share, albumKey))?.order) }
+}
+
+/**
+ * The album's record when it is sealed at the link's epoch. One sealed
+ * before the album moved to a new key is left out until its owner seals it
+ * again (they do when they next open their albums): the photos show newest
+ * first meanwhile.
+ */
+async function publicRecord(share: ShareInfo, albumKey: Uint8Array): Promise<AlbumRecordV1 | null> {
+  const wire = share.albumRecord
+  if (!wire || wire.keyEpoch !== share.collectionKeyEpoch) return null
+  try {
+    return await openAlbumRecordV1(wire.envelope, albumKey, {
+      albumId: share.targetId,
+      ownerId: share.ownerAccountId,
+      epoch: wire.keyEpoch,
+      revision: wire.revision,
+    })
+  } catch {
+    return null
+  }
 }
 
 /** A photo's thumbnail through the link. */

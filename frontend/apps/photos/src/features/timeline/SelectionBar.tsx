@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, BookImage, CalendarClock, Download, Eye, EyeOff, Heart, ImageMinus, MoreHorizontal, Share2, Trash2, X } from 'lucide-react'
+import { Archive, ArchiveRestore, BookImage, CalendarClock, Download, Eye, EyeOff, Heart, ImageMinus, ImageUp, MoreHorizontal, Share2, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@kutup/ui/components/dropdown-menu'
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog'
-import { useRemoveFromAlbum, type Album } from '../albums/albums'
+import { useRemoveFromAlbum, useSetAlbumCover, type Album } from '../albums/albums'
 import { useLibraryContext } from '../library/libraryContext'
 import type { MarkKind } from '../library/marks'
 import { filesOf, type Photo } from '../library/library'
@@ -38,6 +38,7 @@ export function SelectionBar({ photos, album, onClear }: { photos: Photo[]; albu
   const [fixing, setFixing] = useState(false)
   const writable = photos.filter((p) => mayWrite(p.folder, p.file, session.accountId))
   const removeFromAlbum = useRemoveFromAlbum()
+  const setCover = useSetAlbumCover()
   // Only your own photos go in albums (others' are theirs to share).
   const own = photos.filter((p) => p.folder.source === 'owned')
   // In an album: its owner takes out any photo, a member those they put in.
@@ -145,6 +146,26 @@ export function SelectionBar({ photos, album, onClear }: { photos: Photo[]; albu
             <DropdownMenuItem onSelect={() => setAdding(true)}>
               <BookImage />
               {t('albums.addTo')}
+            </DropdownMenuItem>
+          ) : null}
+          {album?.owned && only && album.record?.coverFileId !== only.id ? (
+            <DropdownMenuItem
+              data-testid="album-set-cover"
+              onSelect={() =>
+                setCover.mutate(
+                  { album, photo: only },
+                  {
+                    onSuccess: () => {
+                      toast.success(t('albums.coverSet'))
+                      onClear()
+                    },
+                    onError: () => toast.error(t('albums.failed')),
+                  },
+                )
+              }
+            >
+              <ImageUp />
+              {t('albums.setCover')}
             </DropdownMenuItem>
           ) : null}
           {album && removable.length > 0 ? (

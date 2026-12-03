@@ -12,6 +12,7 @@ import type { Photo } from '../library/library'
 import { AcceptAlbumInviteDialog } from './AcceptAlbumInviteDialog'
 import { NameAlbumDialog } from './NameAlbumDialog'
 import { AlbumGone, useAlbumItems, useAlbums, useCreateAlbum, type Album } from './albums'
+import { coverOf } from './order'
 
 function Cover({ photo }: { photo: Photo }) {
   const url = useThumbnail(photo.file, 'sm', photo.folder)
@@ -22,14 +23,16 @@ function AlbumCard({ album }: { album: Album }) {
   const { t } = useTranslation()
   const { index, photos } = useLibraryContext()
   const items = useAlbumItems(album, index, photos)
-  const cover = items.data?.[0]
+  const cover = coverOf(album.record, items.data ?? [])
   return (
     <Link
       to={`/albums/${album.id}`}
+      data-testid="album-card"
+      data-cover={cover?.file.name}
       className="group block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-muted">
-        {cover ? <Cover photo={cover} /> : <BookImage className="size-10 text-muted-foreground/60" aria-hidden />}
+        {cover ? <Cover key={cover.id} photo={cover} /> : <BookImage className="size-10 text-muted-foreground/60" aria-hidden />}
       </div>
       <p className="mt-2 truncate text-sm font-medium">{album.name}</p>
       {album.ownerAccount ? <p className="truncate text-xs text-muted-foreground">{t('albums.sharedBy', { owner: album.ownerAccount })}</p> : null}

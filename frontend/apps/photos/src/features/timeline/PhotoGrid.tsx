@@ -11,7 +11,7 @@ import { cn } from '@kutup/ui/lib/cn'
 import { formatDay, formatMonth } from '../library/format'
 import type { Photo } from '../library/library'
 import { useLibraryContext } from '../library/libraryContext'
-import { columnsFor, daysOf, timelineRows, type TimelineRow } from '../library/timeline'
+import { columnsFor, daysOf, flatRows, timelineRows, type TimelineRow } from '../library/timeline'
 import { PhotoViewer } from '../viewer/PhotoViewer'
 import type { Album } from '../albums/albums'
 import { PhotoTile } from './PhotoTile'
@@ -88,7 +88,7 @@ function useDropZone(onFiles: (files: File[]) => void, enabled: boolean): boolea
 }
 
 export interface PhotoGridProps {
-  /** The photos to show, newest first. */
+  /** The photos to show, newest first (an album: in its own order). */
   photos: Photo[]
   title: string
   empty: { title: string; description: string; action?: ReactNode }
@@ -100,6 +100,8 @@ export interface PhotoGridProps {
   filters?: ReactNode
   /** The album shown: the selection can take photos out of it. */
   album?: Album
+  /** Under day and month headings (the default); false keeps the order given, without them. */
+  grouped?: boolean
 }
 
 /**
@@ -107,7 +109,7 @@ export interface PhotoGridProps {
  * month scrubber, selection, the viewer, and dropping files to upload. The
  * timeline, Favourites, Archive and Hidden are each one of these.
  */
-export function PhotoGrid({ photos, title, empty: emptyState, dropToUpload = true, actions, filters, album }: PhotoGridProps) {
+export function PhotoGrid({ photos, title, empty: emptyState, dropToUpload = true, actions, filters, album, grouped = true }: PhotoGridProps) {
   const { t, i18n } = useTranslation()
   const session = useRequiredSession()
   const { loading, error, upload, preferences, marks } = useLibraryContext()
@@ -118,7 +120,7 @@ export function PhotoGrid({ photos, title, empty: emptyState, dropToUpload = tru
   const narrow = width > 0 && width < 640
   const columns = width > 0 ? columnsFor(width, narrow ? 96 : 176, GAP) : 4
   const tile = width > 0 ? (width - GAP * (columns - 1)) / columns : 0
-  const rows = useMemo(() => timelineRows(days, columns), [days, columns])
+  const rows = useMemo(() => (grouped ? timelineRows(days, columns) : flatRows(photos, columns)), [grouped, days, photos, columns])
 
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const anchor = useRef<string | null>(null)
