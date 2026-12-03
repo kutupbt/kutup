@@ -8,7 +8,8 @@ import { EmptyState } from '@kutup/ui/components/states'
 import { ListSkeleton } from '@kutup/ui/components/skeleton'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
 import { useDriveSource } from '@kutup/drive-source/context'
-import { folderPath, openFile } from '@kutup/editors/paths'
+import { folderPath } from '@kutup/drive-source/routes'
+import { openAddress } from '../drive/openAddress'
 import { Explorer } from '../explorer/Explorer'
 import { useExplorerPrefs } from '../explorer/prefs'
 import { filterItems, itemKey, sortItems, type ExplorerItem } from '../explorer/sort'
@@ -63,7 +64,7 @@ export function SharedByMePage() {
   const shown = sortItems(filterItems(items, prefs.kinds), prefs.sort, i18n.language)
 
   const open = (item: SharedByMeView) => {
-    if (item.file) openFile(navigate, item.folder, item.file)
+    if (item.file) openAddress(navigate, source.fileAddress(item.folder, item.file))
     else void navigate(folderPath(item.folder))
   }
   const manage = (item: SharedByMeView) =>

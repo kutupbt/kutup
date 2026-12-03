@@ -16,7 +16,9 @@
     "./tree": "./src/tree.ts",
     "./names": "./src/names.ts",
     "./editorKind": "./src/editorKind.ts",
-    "./documents": "./src/documents.ts"
+    "./documents": "./src/documents.ts",
+    "./search": "./src/search.ts",
+    "./routes": "./src/routes.ts"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5",

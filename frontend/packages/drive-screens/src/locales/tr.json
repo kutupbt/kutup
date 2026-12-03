@@ -289,6 +289,11 @@
     "noneTitle": "Bir şey bulunamadı",
     "none": "Adında “{{query}}” geçen dosya ya da klasör yok.",
     "showInFolder": "Klasöründe göster",
+    "resultsMore_one": "“{{query}}” için {{count}}+ sonuç",
+    "resultsMore_other": "“{{query}}” için {{count}}+ sonuç",
+    "loadMore": "Daha fazla yükle",
+    "failedTitle": "Arama yapılamadı",
+    "failed": "Arama yapılamadı. Yeniden deneyin.",
     "noneFiltered": "Bu süzgeçlerle adında “{{query}}” geçen dosya ya da klasör yok.",
     "filters": {
       "label": "Süzgeçler",
