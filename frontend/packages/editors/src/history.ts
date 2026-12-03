@@ -76,4 +76,3 @@ export function fileHistory(
   if (current) current.current = true
   return entries
 }
-
