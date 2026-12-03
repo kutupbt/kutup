@@ -88,6 +88,10 @@ An album is a Drive collection whose name is sealed in its name envelope (`owned
   `albums_live` (owner only, revision by one, current epoch, exact context,
   members read it, it goes with the album), `order.test.ts`, and spec 121's
   "an album keeps its owner's order and cover".
+- **Not covered by a test:** the cross-server read (`…/album-record`) and
+  `addedAt` on federated items. No test crosses servers for albums yet (their
+  items have none either); a two-server album case in
+  `scripts/test-chat-federation.sh` would cover both.
 
 ## Slice 4 as built
 
