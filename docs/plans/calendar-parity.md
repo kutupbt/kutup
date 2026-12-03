@@ -25,27 +25,27 @@ is said) · ❌ missing · ➖ not for Kutup (Proton lacks it, or decided
 against; not counted). "Planned" names the phase or plan that covers a gap;
 "not planned" means no Kutup plan covers it yet.
 
-**Summary** (rows per area, 2026-11-28):
+**Summary** (rows per area, 2026-11-30):
 
 | Area | ✅ | 🟡 | ❌ |
 |---|---|---|---|
-| Views and navigation | 8 | 0 | 6 |
+| Views and navigation | 14 | 0 | 0 |
 | Creating and moving on the grid | 10 | 0 | 0 |
-| The event editor | 8 | 1 | 1 |
+| The event editor | 9 | 0 | 1 |
 | Recurrence | 5 | 0 | 0 |
 | Reminders and notifications | 6 | 0 | 0 |
-| Time zones | 1 | 2 | 2 |
-| Calendars | 6 | 1 | 2 |
-| Settings | 3 | 1 | 2 |
+| Time zones | 5 | 0 | 0 |
+| Calendars | 8 | 1 | 0 |
+| Settings | 5 | 0 | 1 |
 | Sharing: members and links | 11 | 0 | 2 |
-| Busy/free | 3 | 0 | 1 |
+| Busy/free | 4 | 0 | 0 |
 | Invitations | 10 | 0 | 0 |
-| Import, export and other calendars | 3 | 0 | 1 |
+| Import, export and other calendars | 4 | 0 | 0 |
 | Video calls | 1 | 0 | 0 |
-| Search and shortcuts | 1 | 1 | 1 |
+| Search and shortcuts | 3 | 0 | 0 |
 | Booking pages | 0 | 0 | 1 |
-| Other apps and platforms | 3 | 1 | 1 |
-| **All** | **79** | **7** | **20** |
+| Other apps and platforms | 4 | 0 | 1 |
+| **All** | **99** | **1** | **6** |
 
 ## Views and navigation
 
@@ -59,12 +59,12 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Custom range (days or weeks dragged on the mini calendar) | `VIEWS.CUSTOM`, `ViewSelector.tsx` "Custom" | ✅ | `features/viewState.ts` (`?range=`): days as a week, a week or more as a month of weeks |
 | A day header opens that day | `handleClickDateWeekView` in `InteractiveCalendarView.tsx` | ✅ | week and month day numbers (`features/TimeGrid.tsx`, `CalendarPage.tsx`) |
 | "+N more" in the month opens the day's events | `cal/components/events/MorePopoverEvent.tsx` | ✅ | `features/CalendarPopovers.tsx` (`DayEvents`) |
-| Week numbers | `pcc/settings/CalendarLayoutSection.tsx` "Show week numbers" | ❌ | planned: E2 settings (calendar.md E2 §7) |
-| Default view | `pcc/settings/ViewPreferenceSelector.tsx` | ❌ | always opens in week; planned: E2 §7 |
-| Agenda (list) view | `VIEWS.AGENDA` (commented out in `ViewSelector.tsx`; search results are the only list) | ❌ | Kutup's own aim (calendar.md §13), not Proton's; comes nearly free with search |
-| Print the shown range | `cal/containers/calendar/CalendarContainerView.tsx` (`only-print`: the zone and the shown calendars above the grid) | ❌ | no print styles; not planned |
-| Today's date in the tab's icon | `cal/hooks/useCalendarFavicon.ts` | ❌ | not planned |
-| Collapse the sidebar | `cal/containers/calendar/CalendarSidebarCollapsedButton.tsx` | ❌ | the shared `AppShell` sidebar is fixed on wide screens; not planned |
+| Week numbers | `pcc/settings/CalendarLayoutSection.tsx` "Show week numbers" | ✅ | account setting (`weekNumbers`): on each month row, beside the day and week title, and in the mini calendar ([calendar.md, E2 §7](calendar.md)) |
+| Default view | `pcc/settings/ViewPreferenceSelector.tsx` | ✅ | account setting (`defaultView`): where Calendar opens |
+| Agenda (list) view | `VIEWS.AGENDA` (commented out in `ViewSelector.tsx`; search results are the only list) | ✅ | Kutup's own aim (calendar.md §13), not Proton's: the next 30 days that have events, by day; A or 4 (`features/AgendaView.tsx`) |
+| Print the shown range | `cal/containers/calendar/CalendarContainerView.tsx` (`only-print`: the zone and the shown calendars above the grid) | ✅ | the browser's print: no sidebar, header or toolbar; a head with the range, the zone and the shown calendars; the whole day (`features/CalendarPage.tsx`, spec 236). The now line's dot is kept inside the day: in a day's last minutes it reached below 24 hours and made the grid taller (master CI failed spec 236 at 23:56 UTC, 2026-12-02; `TimeGrid.tsx`) |
+| Today's date in the tab's icon | `cal/hooks/useCalendarFavicon.ts` | ✅ | `features/favicon.ts`: drawn in the page (no 31 files), in the calendar's zone, changing at midnight |
+| Collapse the sidebar | `cal/containers/calendar/CalendarSidebarCollapsedButton.tsx` | ✅ | `AppShell`'s `collapsible` (opt-in; Calendar uses it): a rail with the logo, "New event" as an icon and the expand button, remembered in this browser |
 | Year view | `VIEWS.YEAR` (commented out) | ➖ | Proton doesn't offer it |
 
 ## Creating and moving on the grid
@@ -91,7 +91,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Delete, with a confirmation | `confirmationModals/DeleteConfirmModal.tsx` | ✅ | |
 | Edited on another device first: told, not overwritten | (sync errors) | ✅ | `events.changedElsewhere`, revision checks |
 | Signature check | `getEventInformation.ts` (verification status) | ✅ | "Not verified" on an event whose signature fails |
-| Start and end time zones apart | `rows/DateTimeRow.tsx` "Show time zones" | 🟡 | one zone for both start and end |
+| Start and end time zones apart | `rows/DateTimeRow.tsx` "Show time zones" | ✅ | "Different end time zone" in the editor (shown when they differ): the end written in its own zone, the order checked as instants (`features/eventDraft.ts`) |
 | Repeat | `inputs/FrequencyInput.tsx`, `CustomFrequencyModal.tsx`, `rows/RepeatEveryRow.tsx`, `RepeatOnRow.tsx`, `EndsRow.tsx` | ✅ | `recurrence/RepeatField.tsx`: Proton's choices and custom (every N, weekdays, monthly by day or nth weekday, ends after or on) |
 | Participants | `rows/RowParticipants.tsx`, `inputs/ParticipantsInput.tsx` | ✅ | E4c: `features/invitations/ParticipantsRow.tsx` |
 | Colour per event | `inputs/EventColorSelect.tsx` "Custom event colors" | ❌ | events take their calendar's colour; not planned |
@@ -123,10 +123,10 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Feature | Proton | Kutup | Notes / where |
 |---|---|---|---|
 | Correct across DST; all-day and floating times | `psl/date/timezone.ts` | ✅ | jiff with the bundled tzdb (`features/dst.test.ts`) |
-| Primary zone | `pcc/settings/PrimaryTimezoneSection.tsx` | 🟡 | the account has one (`PUT /api/v1/calendar/settings`, reminders use it), but a device may choose its own (`features/prefs.ts`); planned: E2 §7 |
-| Auto-detect the zone, offer to update on a change | `pcc/settings/AutoDetectPrimaryTimezoneSection.tsx`, `cal/containers/settings/AskUpdateTimezoneModal.tsx` | ❌ | E2 §7 names auto-detect; the "Time zone changed — Update" question isn't planned |
-| Secondary zone column | `pcc/settings/SecondaryTimezoneSection.tsx`, `ShowSecondaryTimezoneToggle.tsx` | ❌ | planned: E2 §7 |
-| Per-event zones (start and end apart) | `rows/DateTimeRow.tsx` | 🟡 | one zone per event (the editor row above) |
+| Primary zone | `pcc/settings/PrimaryTimezoneSection.tsx` | ✅ | the account's (`PUT /api/v1/calendar/settings`): every device shows it, reminders fire in it |
+| Auto-detect the zone, offer to update on a change | `pcc/settings/AutoDetectPrimaryTimezoneSection.tsx`, `cal/containers/settings/AskUpdateTimezoneModal.tsx` | ✅ | `features/reminders/ZonePrompt.tsx`: "Time zone changed — Update", once per new zone; `askZone` turns it off |
+| Secondary zone column | `pcc/settings/SecondaryTimezoneSection.tsx`, `ShowSecondaryTimezoneToggle.tsx` | ✅ | account settings (`secondaryZone`, `showSecondaryZone`), its hours left of the view's in the day and week views (`features/secondaryZone.ts`) |
+| Per-event zones (start and end apart) | `rows/DateTimeRow.tsx` | ✅ | "Different end time zone" in the editor (shown when they differ): the end written in its own zone, the order checked as instants (`features/eventDraft.ts`) |
 
 ## Calendars
 
@@ -139,18 +139,18 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | Calendars per account limit | `CalendarLimitReachedModal.tsx` | ✅ | an administrators' setting |
 | Old key generations tidied up | none | ✅ | beyond Proton (E3's rotation): `calendars.keys.compact` |
 | Key reset and reactivation after a password reset | `cal/containers/setup/CalendarResetSection.tsx`, `CalendarReactivateSection.tsx` | ➖ | not needed: the passphrase is on the account key (W4), which a recovery keeps |
-| Default calendar | `pcc/settings/MyCalendarsSection.tsx` "Default calendar updated" | ❌ | new events go to the first calendar; planned: E2 §7 |
-| Default event duration per calendar (30, 60, 90, 120) | `PersonalCalendarModal.tsx` "Event duration" | ❌ | fixed 30 minutes; planned: E2 (calendar.md E2 §4, `DefaultEventDuration`) |
+| Default calendar | `pcc/settings/MyCalendarsSection.tsx` "Default calendar updated" | ✅ | account setting (`defaultCalendarId`): new events go there |
+| Default event duration per calendar (30, 60, 90, 120) | `PersonalCalendarModal.tsx` "Event duration" | ✅ | per member and calendar (`calendar_members.default_duration`), set in the calendar's dialog |
 | The address a calendar sends invitations from | `PersonalCalendarModal.tsx` "Email address" | 🟡 | E4: the account's own address; a shared mailbox's is on the roadmap |
 
 ## Settings
 
 | Feature | Proton | Kutup | Notes / where |
 |---|---|---|---|
-| Week start, clock (12/24 h) | `pcc/settings/WeekStartSelector.tsx`, account time format | 🟡 | `features/SettingsDialog.tsx`, kept on this device; planned: E2 §7 moves them to the account |
+| Week start, clock (12/24 h) | `pcc/settings/WeekStartSelector.tsx`, account time format | ✅ | account settings (`weekStart`, `hour12`), the same on every device |
 | Invitation language ("Send in") | `pcc/settings/InviteLocaleSelector.tsx`, `CalendarInvitationsSection.tsx` | ✅ | E4: `features/invitations/InvitationSettings.tsx`, on the account (`calendar_invite_settings`) |
 | "Add to calendar and mark as pending" for received invitations | `CalendarInvitationsSection.tsx` | ✅ | E4: on the account, on by default; Kutup invitations adopted at once (`useAutoAdd`), outside ones added when Mail shows them |
-| Auto-add video links to invitations | `CalendarInvitationsSection.tsx` "Auto-add Meet links" | ❌ | with E5's Chat meetings |
+| Auto-add video links to invitations | `CalendarInvitationsSection.tsx` "Auto-add Meet links" | ✅ | `features/meetings/MeetingRow.tsx`: the first guest brings a Kutup meeting; said once, with "Turn off auto-add"; `autoMeeting` account setting ([calendar.md](calendar.md)) |
 | "Show others when I'm busy" default for new calendars | `CalendarEventDefaultsSection.tsx` | ❌ | left out of E3 on purpose (roadmap); not planned |
 | Keyboard shortcuts on or off | `pcc/settings/CalendarOtherPreferencesSection.tsx` | ✅ | one account switch for every app (`account_ui_preferences.shortcuts`, #459): `?` and Settings show it |
 | Quick settings drawer | `cal/components/drawer/CalendarQuickSettings.tsx` | ➖ | the Settings dialog holds the same |
@@ -180,7 +180,7 @@ against; not counted). "Planned" names the phase or plan that covers a gap;
 | "Show others when I'm busy" per calendar | `pcc/calendarModal/BusySlotsCheckbox.tsx` | ✅ | `busy.share` (E3e) |
 | Only the organization may ask; times only | `busy-schedule` API | ✅ | `crates/kutup-server/src/calendar_busy.rs` |
 | Others' busy times beside an event's participants | `cal/components/eventModal/rows/BusyParticipantRow.tsx`, `cal/hooks/useBusySlots.ts` | ✅ | E4c: "Show busy times" per participant, "Availability unknown" (`accessible`), at most `calendar.busy_shown_max` |
-| Their busy blocks drawn on the grid while planning | `cal/store/busySlots` | ❌ | shown as a line under each participant instead; on the roadmap |
+| Their busy blocks drawn on the grid while planning | `cal/store/busySlots` | ✅ | "Show busy times" on a participant draws their busy blocks on the day and week grid behind the editor, a colour per guest, all-day ones in the all-day row (`features/invitations/busyShown.ts`, `useBusyOnGrid.ts`) |
 
 ## Invitations
 
@@ -208,7 +208,7 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 | `.ics` export | `pcc/exportModal/`, `pcc/settings/CalendarExportSection.tsx` | ✅ | E2c: the calendar's dialog, the Rust writer |
 | Import from Google (and Outlook) | `packages/activation` (Easy Switch, OAuth through Proton's server) | ➖ | parked (calendar.md E5b): Google's verification per server; "Add calendar from URL" with Google's secret address, or an `.ics` export, instead |
 | Add calendar from URL (subscribed feeds, statuses) | `pcc/calendarModal/subscribedCalendarModal/`, `pcc/settings/OtherCalendarsSection.tsx` | ✅ | E5a: server fetch every 6 h (admin setting), Proton's statuses and 12-hour "not synced" |
-| Holiday calendars | `pcc/calendarModal/holidaysCalendarModal/` | ❌ | planned: after E5 (D-4) |
+| Holiday calendars | `pcc/calendarModal/holidaysCalendarModal/` | ✅ | "Add holiday calendar": the administrator's directory (country, language, .ics; seeded with Google's public holiday feeds), added as a calendar from a URL (E5a) (`features/HolidaysDialog.tsx`, `handlers/calendar_holidays.rs`) |
 | CalDAV | none | ➖ | as Proton ([`../research/06-webdav-support.md`](../research/06-webdav-support.md)) |
 
 ## Video calls
@@ -223,8 +223,8 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 | Feature | Proton | Kutup | Notes / where |
 |---|---|---|---|
 | N, T, 1 2 3, ← → | `cal/hooks/useCalendarHotkeys.ts` | ✅ | `features/CalendarPage.tsx` |
-| Search events (`/`): an encrypted index in the browser, results by date | `cal/containers/calendar/search/`, `cal/containers/EncryptedSearchLibraryProvider.tsx` | ❌ | UX parity table; not planned |
-| Shortcuts list (`?`) and the quick actions menu (Meta+K) | `pcc/shortcutsModal/CalendarShortcutsModal.tsx`, `CalendarShortcutsAndCommander.tsx` | 🟡 | `?` lists them with the switch (#459); Proton's set plus D W M; no Meta+K menu |
+| Search events (`/`): an encrypted index in the browser, results by date | `cal/containers/calendar/search/`, `cal/containers/EncryptedSearchLibraryProvider.tsx` | ✅ | `features/search/` on Mail's engine (`packages/calendar-core/src/search.ts`), sealed in IndexedDB, followed through `events/revisions`; off until turned on, as Proton; [calendar.md, Search](calendar.md) |
+| Shortcuts list (`?`) and the quick actions menu (Meta+K) | `pcc/shortcutsModal/CalendarShortcutsModal.tsx`, `CalendarShortcutsAndCommander.tsx` | ✅ | `?` lists them with the switch (#459); Proton's set plus D W M; Meta+K (Ctrl+K) opens the shared `Commander` with Proton's actions (`packages/ui/src/components/commander.tsx`) |
 
 ## Booking pages
 
@@ -238,7 +238,7 @@ All planned in E4 (`calendar-e4.md`, slices E4a–E4e) unless said.
 |---|---|---|---|
 | English and Turkish | many languages | ✅ | `locales/en.json`, `tr.json` |
 | Reminder and link pages only open Calendar's own pages | — | ✅ | the service worker's checks (calendar.md E2b-3) |
-| Narrow screens | "Week and month views only apply to desktop" (`CalendarLayoutSection.tsx`) | 🟡 | the sidebar becomes a sheet (`frontend/packages/ui/src/components/app-shell.tsx`); the week and month grids are not adapted |
+| Narrow screens | "Week and month views only apply to desktop" (`CalendarLayoutSection.tsx`) | ✅ | as Proton: below `md` one day at a time (`features/narrow.ts`), the view tabs hidden; the sidebar becomes a sheet (`AppShell`) |
 | Calendar beside Mail and Drive (side panel) | `cal/helpers/drawer.ts`, `VIEWS.MAIL`, `VIEWS.DRIVE` | ❌ | not planned |
 | Open an event from Mail | `cal/hooks/useOpenEventsFromMail.tsx` | ✅ | E4d: "Open in Calendar" opens its day |
 | Offline | none | ➖ | as Proton; [`../research/16-browser-storage-architecture.md`](../research/16-browser-storage-architecture.md) if ever |

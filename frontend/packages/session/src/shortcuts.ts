@@ -68,6 +68,18 @@ export async function setShortcutsEnabled(next: boolean): Promise<void> {
 }
 
 /**
+ * Meta+K (Ctrl+K off Apple), the quick actions (Proton's Commander): with
+ * shortcuts on, not while typing, and not over another open dialog.
+ */
+export function isCommanderKey(event: KeyboardEvent): boolean {
+  if (!enabled || event.defaultPrevented || event.altKey || event.shiftKey || !(event.metaKey || event.ctrlKey)) return false
+  if (event.key.toLowerCase() !== 'k') return false
+  const target = event.target
+  if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select'))) return false
+  return !document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"]')
+}
+
+/**
  * Whether a key press is the app's to take as a shortcut: only with shortcuts
  * on, and only a press that may be one (`isShortcutPress`: not while typing,
  * not with a dialog or menu open, not with a modifier).

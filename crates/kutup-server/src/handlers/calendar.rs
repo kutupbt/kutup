@@ -106,6 +106,9 @@ pub struct CalendarView {
     /// The member's default reminders for the calendar's events (Proton's
     /// DefaultPartDayNotifications and DefaultFullDayNotifications).
     pub default_reminders: DefaultReminders,
+    /// A new event's length in this calendar, in minutes (30, 60, 90 or
+    /// 120; Proton's DefaultEventDuration), the member's own.
+    pub default_duration: i16,
     /// This member shows others when they're busy from this calendar
     /// (docs/plans/calendar-e3.md §4).
     pub share_busy: bool,
@@ -180,6 +183,7 @@ struct ViewRow {
     permissions: i32,
     default_reminders_timed: serde_json::Value,
     default_reminders_all_day: serde_json::Value,
+    default_duration: i16,
     share_busy: bool,
     rotation_due: bool,
     created_at: time::OffsetDateTime,
@@ -198,7 +202,7 @@ const VIEW: &str =
         c.key_generation, s.share AS passphrase_share,
         c.metadata_key_packet, c.metadata_data_packet, c.metadata_signature,
         m.permissions, m.default_reminders_timed, m.default_reminders_all_day,
-        m.share_busy, c.rotation_due AND m.account_id = c.owner_account_id AS rotation_due,
+        m.default_duration, m.share_busy, c.rotation_due AND m.account_id = c.owner_account_id AS rotation_due,
         c.created_at, c.updated_at
    FROM calendar_members m
    JOIN calendars c ON c.id = m.calendar_id
@@ -230,6 +234,7 @@ fn view(row: ViewRow) -> CalendarView {
             timed: serde_json::from_value(row.default_reminders_timed).unwrap_or_default(),
             all_day: serde_json::from_value(row.default_reminders_all_day).unwrap_or_default(),
         },
+        default_duration: row.default_duration,
         created_at: row.created_at,
         updated_at: row.updated_at,
     }
@@ -606,6 +611,8 @@ pub struct CalendarUpdate {
     pub default_reminders: Option<DefaultReminders>,
     /// Show others when this member is busy from this calendar (times only).
     pub share_busy: Option<bool>,
+    /// The member's own length for new events: 30, 60, 90 or 120 minutes.
+    pub default_duration: Option<i16>,
 }
 
 /// `PUT /api/v1/calendar/calendars/{id}`
@@ -715,6 +722,21 @@ pub async fn update(
         crate::calendar_alarms::queue_recompute(&mut tx, user_id, Some(id))
             .await
             .map_err(|error| AppError::internal(error.to_string()))?;
+    }
+    if let Some(minutes) = input.default_duration {
+        if ![30, 60, 90, 120].contains(&minutes) {
+            return Err(AppError::bad_request(
+                "a new event lasts 30, 60, 90 or 120 minutes",
+            ));
+        }
+        sqlx::query(
+            "UPDATE calendar_members SET default_duration = $3 WHERE calendar_id = $1 AND account_id = $2",
+        )
+        .bind(id)
+        .bind(user_id)
+        .bind(minutes)
+        .execute(&mut *tx)
+        .await?;
     }
     if let Some(share_busy) = input.share_busy {
         // Busy times are answered from the calendars a person owns: a
@@ -827,6 +849,9 @@ pub struct EventView {
     pub sequence: i32,
     /// The stored version: a change names it as its `baseRevision`.
     pub revision: i64,
+    /// The shared row's revision: an organizer's change moves it on an
+    /// attendee's copy too (what the search index compares, "Search").
+    pub shared_revision: i64,
     #[serde(with = "time::serde::rfc3339")]
     pub modified_at: time::OffsetDateTime,
     /// The caller's own reminders for it; null: their calendar's defaults.
@@ -891,6 +916,7 @@ pub(crate) struct EventRow {
     range_end_utc: Option<time::OffsetDateTime>,
     sequence: i32,
     revision: i64,
+    shared_revision: i64,
     modified_at: time::OffsetDateTime,
     reminders: Option<serde_json::Value>,
     shared_event_id: Uuid,
@@ -912,6 +938,7 @@ pub(crate) fn event_view_sql(caller: u8) -> String {
         e.calendar_signed, e.calendar_signed_signature,
         e.calendar_encrypted, e.calendar_encrypted_signature,
         se.start_utc, se.end_utc, se.full_day, se.range_end_utc, se.sequence, e.revision,
+        se.revision AS shared_revision,
         GREATEST(e.modified_at, se.modified_at) AS modified_at, r.reminders,
         se.id AS shared_event_id, se.home_calendar_id = e.calendar_id AS home,
         ca.address AS calendar_author_address,
@@ -962,6 +989,7 @@ pub(crate) fn event_view(row: EventRow) -> EventView {
         range_end_utc: row.range_end_utc,
         sequence: row.sequence,
         revision: row.revision,
+        shared_revision: row.shared_revision,
         modified_at: row.modified_at,
         // Stored as checked; one that no longer reads shows as the defaults.
         reminders: row
@@ -1242,6 +1270,67 @@ pub async fn all_events(
     }))
 }
 
+/// One page of a calendar's event revisions.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RevisionsPage {
+    /// `[id, revision, sharedRevision]` per event, by id: an event whose
+    /// numbers changed is read again; one no longer listed is gone.
+    #[schema(value_type = Vec<Vec<String>>)]
+    pub events: Vec<(Uuid, i64, i64)>,
+    /// Pass as `afterId` for the next page; none when this was the last.
+    pub next: Option<Uuid>,
+}
+
+/// `GET /api/v1/calendar/calendars/{id}/events/revisions` — every event's id
+/// and revisions, paged by id: what the browser's search index compares with
+/// what it holds (docs/plans/calendar.md, "Search"). Nothing the server
+/// doesn't already list.
+#[utoipa::path(
+    get,
+    path = "/api/v1/calendar/calendars/{id}/events/revisions",
+    tag = "calendar",
+    security(("BearerAuth" = [])),
+    params(("id" = Uuid, Path), AllEventsQuery),
+    responses((status = 200, body = RevisionsPage), (status = 403), (status = 404))
+)]
+pub async fn event_revisions(
+    State(state): State<AppState>,
+    user: AuthAccount,
+    Path(id): Path<Uuid>,
+    Query(query): Query<AllEventsQuery>,
+) -> AppResult<Json<RevisionsPage>> {
+    let user_id = trusted_uuid(&user.account_id)?;
+    let page = crate::site_settings::CALENDAR_REVISIONS_PAGE
+        .load(&state.pool)
+        .await?;
+    let limit = query.limit.unwrap_or(page).clamp(1, page);
+    let mut conn = state.pool.acquire().await?;
+    if member_permissions(&mut conn, user_id, id).await? & READ == 0 {
+        return Err(AppError::forbidden("this calendar shows busy times only"));
+    }
+    let mut rows: Vec<(Uuid, i64, i64)> = sqlx::query_as(
+        "SELECT e.id, e.revision, se.revision FROM calendar_events e
+           JOIN calendar_shared_events se ON se.id = e.shared_event_id
+          WHERE e.calendar_id = $1 AND ($2::uuid IS NULL OR e.id > $2)
+          ORDER BY e.id
+          LIMIT $3",
+    )
+    .bind(id)
+    .bind(query.after_id)
+    .bind(limit + 1)
+    .fetch_all(&mut *conn)
+    .await?;
+    let next = (rows.len() as i64 > limit).then(|| {
+        rows.truncate(limit as usize);
+        rows.last().map(|row| row.0)
+    });
+    Ok(Json(RevisionsPage {
+        events: rows,
+        next: next.flatten(),
+    }))
+}
+
 /// `GET /api/v1/calendar/calendars/{id}/events/{eventId}`
 #[utoipa::path(
     get,
@@ -1321,7 +1410,7 @@ pub enum EventChange {
 }
 
 /// A field that was sent, null or not (`None` only when absent).
-fn present<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
+pub(crate) fn present<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
 where
     D: serde::Deserializer<'de>,
     T: Deserialize<'de>,

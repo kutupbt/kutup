@@ -58,3 +58,36 @@ test('calendar shortcuts change the view, list themselves, and turn off for the 
   await expect.poll(view).toBe('week')
   await context.close()
 })
+
+// Proton's quick actions: Ctrl+K (Meta+K on Apple) lists the actions, typing
+// filters them, Enter runs the chosen one.
+test('quick actions open with Ctrl+K and run what is chosen', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1400, height: 1000 } })
+  await context.addInitScript(() => {
+    localStorage.setItem('kutup.calendar.notificationBannerDismissed', '1')
+  })
+  await registerAccount(context, newAccount('calcmdk', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('calendar', '/?view=week&date=2026-10-29'))
+  await expect(page.getByTestId('calendar-list-item').first()).toBeVisible({ timeout: 120_000 })
+  const view = () => new URL(page.url()).searchParams.get('view')
+
+  await page.keyboard.press('Control+k')
+  const commander = page.getByTestId('commander')
+  await expect(commander).toBeVisible()
+  await expect(commander.getByTestId('commander-item')).toHaveCount(9)
+  await page.keyboard.type('month')
+  await expect(commander.getByTestId('commander-item')).toHaveCount(1)
+  await page.keyboard.press('Enter')
+  await expect(commander).toBeHidden()
+  await expect.poll(view).toBe('month')
+
+  // ↓ chooses the next one: "Today" after "New event".
+  await page.keyboard.press('Control+k')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect.poll(view).toBe('day')
+  await context.close()
+})

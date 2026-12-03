@@ -2964,8 +2964,9 @@ start and id, which the client sends back for the next page (the cursor is
 the client's, so an event deleted or moved meanwhile never ends or skips a
 page); one of the two without the other is `400`. An EventView is `{ id,
 calendarId, uid, authorAddress, event: SealedEventV1, startUtc, endUtc,
-fullDay, rangeEndUtc, sequence, revision, modifiedAt, reminders }` (`reminders`:
-the caller's own for it, null for their calendar's defaults); the times are what the server read from the shared signed
+fullDay, rangeEndUtc, sequence, revision, sharedRevision, modifiedAt, reminders }`
+(`sharedRevision`: its shared part's, which an organizer's change raises in
+every copy; `reminders`: the caller's own for it, null for their calendar's defaults); the times are what the server read from the shared signed
 part, which a client checks again when it opens the event. A calendar the
 caller isn't a member of is `404`. A changed occurrence of a series (an
 event with a `RECURRENCE-ID`) is listed in every window that the occurrence
@@ -2988,6 +2989,15 @@ last event's id (send it back as `afterId`) or `null` on the last page.
 What an export opens and writes as one `.ics` file in the browser
 (docs/plans/calendar.md, E2 §6). A member who sees busy times only is
 `403`; a calendar the caller isn't a member of `404`.
+
+### GET /api/v1/calendar/calendars/{id}/events/revisions?afterId=&limit=
+
+What a browser's search index follows (docs/plans/calendar.md, "Search"):
+every event's id with its own revision and its shared part's, ordered by id,
+at most `calendarRevisionsPage` (5000) a page: `{ events: [[id, revision,
+sharedRevision]], next }`, paged as `events/all`. The index reads again the
+events whose numbers changed and drops those no longer listed. A member who
+sees busy times only is `403`; a calendar the caller isn't a member of `404`.
 
 ### POST /api/v1/calendar/calendars/{id}/events/sync
 
@@ -3271,11 +3281,52 @@ fireAt }] }`: the open app fires its own notifications from these.
 
 ### GET · PUT /api/v1/calendar/settings
 
-`{ zone }`: the IANA zone the account's calendars show in, where all-day
-reminders fire (`null`: UTC). `400 unknownZone` for a zone the bundled
-database doesn't know. Setting it moves the account's all-day alarms
-shortly after: the job recomputes them, `calendarRecomputeBatch` (500)
-events at a time (as for a change of a calendar's default reminders).
+The account's calendar settings (Proton's calendar user settings;
+docs/plans/calendar.md, E2 §7), the same on every device:
+`{ zone, weekStart, hour12, weekNumbers, defaultView, defaultCalendarId,
+askZone, autoMeeting, secondaryZone, showSecondaryZone }`.
+
+- `zone`: the IANA zone the account's calendars show in, where all-day
+  reminders fire (`null`: UTC). `400 unknownZone` for a zone the bundled
+  database doesn't know. Setting it moves the account's all-day alarms
+  shortly after: the job recomputes them, `calendarRecomputeBatch` (500)
+  events at a time (as for a change of a calendar's default reminders).
+- `weekStart`: 0 Sunday … 6 Saturday; `hour12`: the clock; `null` for
+  either: the locale's.
+- `weekNumbers` (false), `defaultView` (`day`, `week` or `month`; `null`:
+  week).
+- `defaultCalendarId`: where new events go (`null`: the first calendar
+  written to); `403 notWritable` for one the caller doesn't write to, a
+  calendar from a URL included. Deleting the calendar clears it.
+- `askZone` (true): ask to update the zone when the device's changed.
+- `autoMeeting` (`notify`): a Kutup meeting added to an event with its
+  first guest (Proton's auto-add): `notify` adds it and says so once (the
+  client then sets `on`), `on` adds it quietly, `off` never.
+- `secondaryZone` (`null`), `showSecondaryZone` (false): a second zone's
+  hours beside the day and week views (Proton's); the zone is kept while
+  hidden. `400 unknownZone` as for `zone`.
+
+`PUT` changes only the fields sent; `null` clears one that may be empty. A
+value out of range is `400`.
+
+A calendar's default event length (30, 60, 90 or 120 minutes) is the
+member's own: `defaultDuration` on `PUT /api/v1/calendar/calendars/{id}`, listed
+with each calendar.
+
+### GET /api/v1/calendar/holidays
+
+The holiday calendars on offer (docs/plans/calendar.md, D-4): `{ holidays:
+[{ id, country, language, name, url }] }` in the administrator's order. A
+client adds one as a calendar from a URL (`feedUrl` on
+`POST /api/v1/calendar/calendars`).
+
+### GET · PUT /api/v1/admin/calendar/holidays
+
+Administrators: the same list, and `PUT { holidays: [{ country, language,
+name, url }] }` replacing it (at most 500; country two letters, language
+two or three, name 1–100 characters, a public https address as a feed's,
+each country and language once; `400` otherwise). Audited
+`calendar.updateHolidays`.
 
 ### PUT · DELETE /api/v1/calendar/push-subscription
 

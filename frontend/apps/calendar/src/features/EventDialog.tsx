@@ -24,6 +24,7 @@ import { Choice } from './Choice'
 import { zoneOptions } from './format'
 import { openEditor, useEditorTarget } from './editorState'
 import { isRecurring, requestDelete, useDeleteRequest } from './deleteState'
+import { defaultCalendarOf } from './newEventDefaults'
 import { draftOf, endsAfterStart, fieldsOf, formOf, remindersOf, startOf, type Draft } from './eventDraft'
 import { useCalendarPrefs } from './prefs'
 import { refreshPush } from './reminders/push'
@@ -36,6 +37,7 @@ import { RepeatField } from './recurrence/RepeatField'
 import { planOf, runPlan, type Plan } from './recurrence/run'
 import { ParticipantsRow } from './invitations/ParticipantsRow'
 import { MeetingRow } from './meetings/MeetingRow'
+import { clearBusy } from './invitations/busyShown'
 import { draftMeetingInfo } from './meetings/draftMeeting'
 import { followEvent } from '@kutup/calendar-core/meetings'
 
@@ -79,6 +81,10 @@ export function EventDialog() {
   // The participants (docs/plans/calendar-e4.md §4), and what a save's
   // messages didn't reach ("Send again").
   const [participants, setParticipants] = useState<Attendee[]>([])
+  // Each step from no guests to some: a Kutup meeting may come with it (Proton's auto-add).
+  const [firstGuest, setFirstGuest] = useState(0)
+  // The end's zone shown apart (Proton's "Show time zones"): when it differs, or asked for.
+  const [zonesApart, setZonesApart] = useState(false)
   const [unsent, setUnsent] = useState<{ failures: SendFailure[]; messages: InvitationMessage[] } | null>(null)
   const pinned = usePinnedKeys()
   const limits = useQuery({ queryKey: ['calendar', 'invitation-limits'], queryFn: invitationLimits, staleTime: Infinity })
@@ -107,8 +113,12 @@ export function EventDialog() {
     : (existing?.fields.rrule ?? duplicateRule)
 
   useEffect(() => {
-    if (!target) return
-    const base = draftOf(target, prefs.zone, writable[0]?.id ?? '')
+    // Closed: the grid behind shows nobody's busy times.
+    if (!target) return clearBusy()
+    // New events go to the default calendar, as long as its length (E2 §7).
+    const into = defaultCalendarOf(writable, prefs.defaultCalendarId)
+    const chosen = target.kind === 'new' && target.calendarId ? writable.find((c) => c.id === target.calendarId) : into
+    const base = draftOf(target, prefs.zone, into?.id ?? '', chosen?.defaultDuration)
     const calendar = writable.find((c) => c.id === base.calendarId)
     const source = target.kind === 'new' ? undefined : target.event
     // A duplicate into another calendar takes that one's defaults.
@@ -117,6 +127,9 @@ export function EventDialog() {
     setDraft({ ...base, reminders: remindersOf(calendar, own, base.allDay), frequency: repeats ? null : onceModel(base.startDate) })
     // A duplicate invites no one (Proton's duplicate drops the participants).
     setParticipants(target.kind === 'edit' ? (target.event.attendees ?? []) : [])
+    setZonesApart(base.tzid !== base.endTzid)
+    // A new opening shows nobody's busy times yet.
+    clearBusy()
     setUnsent(null)
     setPending(null)
     plan.current = null
@@ -230,6 +243,8 @@ export function EventDialog() {
     setDraft((d) => {
       if (!d) return d
       const next = { ...d, ...change }
+      // One zone for both ends until they are set apart (Proton's).
+      if (change.tzid !== undefined && change.endTzid === undefined && !zonesApart) next.endTzid = change.tzid
       // Another calendar's defaults, until the person sets the event's own.
       if (change.calendarId !== undefined && !d.reminders.custom) next.reminders = remindersOf(writable.find((c) => c.id === change.calendarId), null, next.allDay)
       // The repeat follows the start (Proton's `getFrequencyModelChange`).
@@ -238,7 +253,14 @@ export function EventDialog() {
     })
   const shownReminders = draft ? (draft.allDay ? draft.reminders.allDay : draft.reminders.timed) : []
   const repeated = hasRepeats(shownReminders)
-  const valid = draft !== null && draft.calendarId !== '' && endsAfterStart(draft) && !repeated && draft.frequency !== null && !invitedCopy
+  // The end after the start: as instants when it is in another zone.
+  const ordered = useQuery({
+    queryKey: ['calendar', 'draft-order', draft?.allDay, draft?.startDate, draft?.startTime, draft?.tzid, draft?.endDate, draft?.endTime, draft?.endTzid],
+    enabled: draft !== null,
+    queryFn: () => endsAfterStart(draft!),
+    placeholderData: (previous) => previous,
+  })
+  const valid = draft !== null && draft.calendarId !== '' && ordered.data === true && !repeated && draft.frequency !== null && !invitedCopy
   const resend = useCalendarMutation(async () => {
     if (!account.data || !unsent) return
     const failures = await sendMessages(account.data, pinned ?? (() => undefined), retryMessages(unsent.messages, unsent.failures))
@@ -344,14 +366,21 @@ export function EventDialog() {
                   <Input id="event-end-time" type="time" value={draft.endTime} onChange={(e) => e.target.value && set({ endTime: e.target.value })} data-testid="event-end-time" />
                 </div>
               </div>
-              {!endsAfterStart(draft) ? (
+              {ordered.data === false ? (
                 <p className="text-xs text-destructive" role="alert">
                   {t('events.endBeforeStart')}
                 </p>
               ) : null}
               {!draft.allDay ? (
                 <div className="space-y-1.5">
-                  <Label htmlFor="event-zone">{t('events.timeZone')}</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="event-zone">{zonesApart ? t('events.startZone') : t('events.timeZone')}</Label>
+                    {!zonesApart ? (
+                      <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => setZonesApart(true)} data-testid="event-zones-apart">
+                        {t('events.zonesApart')}
+                      </Button>
+                    ) : null}
+                  </div>
                   <Choice
                     id="event-zone"
                     value={draft.tzid}
@@ -359,6 +388,18 @@ export function EventDialog() {
                     onChange={(tzid) => set({ tzid })}
                     testId="event-zone"
                   />
+                  {zonesApart ? (
+                    <>
+                      <Label htmlFor="event-end-zone">{t('events.endZone')}</Label>
+                      <Choice
+                        id="event-end-zone"
+                        value={draft.endTzid}
+                        options={zoneOptions(zones.data, draft.endTzid)}
+                        onChange={(endTzid) => set({ endTzid })}
+                        testId="event-end-zone"
+                      />
+                    </>
+                  ) : null}
                 </div>
               ) : null}
               <div className="space-y-1.5">
@@ -391,7 +432,10 @@ export function EventDialog() {
                   <Label htmlFor="event-participants-input">{t('invitations.field')}</Label>
                   <ParticipantsRow
                     participants={invitedCopy ? [] : participants}
-                    onChange={setParticipants}
+                    onChange={(next) => {
+                      if (participants.length === 0 && next.length > 0) setFirstGuest((count) => count + 1)
+                      setParticipants(next)
+                    }}
                     isOwnAddress={(address) => account.data?.isOwnAddress(address) ?? false}
                     max={limits.data?.attendeesPerEvent ?? 100}
                     busyShownMax={limits.data?.busyShownMax ?? 10}
@@ -419,7 +463,7 @@ export function EventDialog() {
                 <Label htmlFor="event-location">{t('events.location')}</Label>
                 <Input id="event-location" value={draft.location} onChange={(e) => set({ location: e.target.value })} maxLength={MAX_LOCATION} />
               </div>
-              <MeetingRow draft={draft} weekStart={prefs.weekStart} onChange={(conference) => set({ conference })} />
+              <MeetingRow draft={draft} weekStart={prefs.weekStart} onChange={(conference) => set({ conference })} firstGuest={firstGuest} />
               <div className="space-y-1.5">
                 <Label htmlFor="event-description">{t('events.description')}</Label>
                 <Textarea id="event-description" value={draft.description} onChange={(e) => set({ description: e.target.value })} maxLength={MAX_DESCRIPTION} rows={3} />

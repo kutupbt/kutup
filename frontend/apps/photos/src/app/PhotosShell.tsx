@@ -14,6 +14,7 @@ import { AppSwitcher } from '@kutup/ui/components/app-switcher'
 import { UserMenu } from '@kutup/ui/components/user-menu'
 import { useAccountHeadState } from '@kutup/session/useAccountHeadState'
 import { HeadStateBanner } from '@kutup/ui/components/head-state-banner'
+import { SearchBox } from '../features/search/SearchBox'
 
 /** Photos' frame: Upload, the library and its settings, the storage it shares with Drive. */
 export function PhotosShell({ primaryAction }: { primaryAction?: ReactNode }) {
@@ -27,6 +28,7 @@ export function PhotosShell({ primaryAction }: { primaryAction?: ReactNode }) {
       banner={<HeadStateBanner {...accountHeadState} />}
       appName={t('apps.photos')}
       flush
+      headerStart={<SearchBox />}
       switcher={
         <AppSwitcher
           currentId="photos"

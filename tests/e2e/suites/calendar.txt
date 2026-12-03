@@ -12,4 +12,10 @@ specs/210-calendar-popovers.spec.ts
 specs/218-calendar-ics-import-export.spec.ts
 specs/230-calendar-meetings.spec.ts
 specs/231-calendar-shortcuts.spec.ts
+specs/233-calendar-settings.spec.ts
 specs/220-calendar-invitation-kutup.spec.ts
+specs/235-calendar-secondary-zone.spec.ts
+specs/236-calendar-favicon-print.spec.ts
+specs/237-calendar-busy-grid.spec.ts
+specs/238-calendar-holidays.spec.ts
+specs/234-calendar-search.spec.ts

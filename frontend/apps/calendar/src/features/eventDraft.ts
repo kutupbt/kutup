@@ -1,6 +1,6 @@
 import type { Calendar, CalendarEvent, Reminder } from '@kutup/calendar-core/api'
 import { addDays, timeOf, type CivilDate } from '@kutup/calendar-core/time'
-import type { CalendarTime, EventFields } from '@kutup/crypto/calendar'
+import { localToUtc, type CalendarTime, type EventFields } from '@kutup/crypto/calendar'
 import type { EditorTarget } from './editorState'
 import { DEFAULT_DURATION_MINUTES } from './gridInteraction'
 import type { FormValues } from './recurrence/actions'
@@ -18,7 +18,10 @@ export interface Draft {
   startTime: string
   endDate: CivilDate
   endTime: string
+  /** The start's zone. */
   tzid: string
+  /** The end's (Proton's "Show time zones": a flight's arrival); the start's unless set apart. */
+  endTzid: string
   location: string
   /** The video meeting's link, if the event has one (E5c). */
   conference: string | null
@@ -49,10 +52,16 @@ function hhmm(minutes: number): string {
 }
 
 /** The form a target opens with (its reminders and repeat are read apart). */
-export function draftOf(target: EditorTarget, zone: string, defaultCalendar: string): Omit<Draft, 'reminders' | 'frequency'> {
+export function draftOf(
+  target: EditorTarget,
+  zone: string,
+  defaultCalendar: string,
+  /** A new event's length in the default calendar (E2 §7). */
+  duration = DEFAULT_DURATION_MINUTES,
+): Omit<Draft, 'reminders' | 'frequency'> {
   if (target.kind === 'new') {
     const start = target.minutes ?? 9 * 60
-    const end = target.endMinutes ?? start + DEFAULT_DURATION_MINUTES
+    const end = target.endMinutes ?? start + duration
     const endDate = target.endDate ?? target.date
     return {
       calendarId: target.calendarId ?? defaultCalendar,
@@ -63,6 +72,7 @@ export function draftOf(target: EditorTarget, zone: string, defaultCalendar: str
       endDate: target.allDay ? (target.lastDate ?? target.date) : end >= 24 * 60 ? addDays(endDate, 1) : endDate,
       endTime: hhmm(end),
       tzid: zone,
+      endTzid: zone,
       location: '',
       conference: target.conference ?? null,
       description: '',
@@ -76,16 +86,17 @@ export function draftOf(target: EditorTarget, zone: string, defaultCalendar: str
   const base = { calendarId, title: fields.summary ?? '', location: fields.location ?? '', conference: fields.conference ?? null, description: fields.description ?? '' }
   const moved = target.kind === 'edit' ? target.moved : undefined
   if ('date' in fields.start) {
-    if (moved) return { ...base, allDay: true, startDate: moved.start, startTime: '09:00', endDate: moved.end, endTime: '10:00', tzid: zone }
+    if (moved) return { ...base, allDay: true, startDate: moved.start, startTime: '09:00', endDate: moved.end, endTime: '10:00', tzid: zone, endTzid: zone }
     const end = fields.end && 'date' in fields.end ? fields.end.date : addDays(fields.start.date, 1)
     // DTEND is exclusive; the form shows the last day.
-    return { ...base, allDay: true, startDate: fields.start.date, startTime: '09:00', endDate: addDays(end, -1), endTime: '10:00', tzid: zone }
+    return { ...base, allDay: true, startDate: fields.start.date, startTime: '09:00', endDate: addDays(end, -1), endTime: '10:00', tzid: zone, endTzid: zone }
   }
   const local = (time: EventFields['start'] | null) => (time === null ? null : 'zoned' in time ? time.zoned.local : 'utc' in time ? time.utc.slice(0, 19) : `${time.date}T00:00:00`)
   const tzid = 'zoned' in fields.start ? fields.start.zoned.tzid : 'UTC'
+  const endTzid = fields.end && 'zoned' in fields.end ? fields.end.zoned.tzid : tzid
   const start = moved?.start ?? local(fields.start)!
   const end = moved?.end ?? local(fields.end) ?? start
-  return { ...base, allDay: false, startDate: start.slice(0, 10), startTime: timeOf(start), endDate: end.slice(0, 10), endTime: timeOf(end), tzid }
+  return { ...base, allDay: false, startDate: start.slice(0, 10), startTime: timeOf(start), endDate: end.slice(0, 10), endTime: timeOf(end), tzid, endTzid }
 }
 
 export function startOf(draft: Draft): CalendarTime {
@@ -97,7 +108,7 @@ export async function formOf(draft: Draft, weekStart: number, previous: string |
   const start = startOf(draft)
   return {
     start,
-    end: draft.allDay ? { date: addDays(draft.endDate, 1) } : { zoned: { local: `${draft.endDate}T${draft.endTime}:00`, tzid: draft.tzid } },
+    end: draft.allDay ? { date: addDays(draft.endDate, 1) } : { zoned: { local: `${draft.endDate}T${draft.endTime}:00`, tzid: draft.endTzid } },
     rrule: draft.frequency ? await ruleOf(draft.frequency, start, draft.startDate, weekStart, previous) : null,
     summary: draft.title.trim() || null,
     description: draft.description || null,
@@ -137,8 +148,15 @@ export function fieldsOf(form: FormValues, domain: string, existing?: CalendarEv
   }
 }
 
-/** Whether the end comes after the start (one zone for both, so the local times compare). */
-export function endsAfterStart(draft: Draft): boolean {
+/**
+ * Whether the end comes after the start: their local times compare in one
+ * zone; with the end in another, as instants (the Rust core converts).
+ */
+export async function endsAfterStart(draft: Draft): Promise<boolean> {
   if (draft.allDay) return draft.endDate >= draft.startDate
-  return `${draft.endDate}T${draft.endTime}` > `${draft.startDate}T${draft.startTime}`
+  const start = `${draft.startDate}T${draft.startTime}:00`
+  const end = `${draft.endDate}T${draft.endTime}:00`
+  if (draft.tzid === draft.endTzid) return end > start
+  const [from, to] = await Promise.all([localToUtc(start, draft.tzid), localToUtc(end, draft.endTzid)])
+  return Date.parse(to) > Date.parse(from)
 }

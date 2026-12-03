@@ -1,6 +1,7 @@
 import { FeedbackButton } from '@kutup/ui/components/feedback'
+import { ZonePrompt } from '../features/reminders/ZonePrompt'
 import { feedbackServices } from '@kutup/session/feedback'
-import { BookUser, CalendarDays, FileType, FileUp, HardDrive, Images, KeyRound, Link2, Mail as MailIcon, Map as MapIcon, MessagesSquare, Pencil, Plus, Settings2, UserRound, Users } from 'lucide-react'
+import { BookUser, CalendarDays, FileType, FileUp, HardDrive, Images, KeyRound, Link2, Mail as MailIcon, Map as MapIcon, MessagesSquare, PartyPopper, Pencil, Plus, Settings2, UserRound, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router-dom'
@@ -24,6 +25,7 @@ import { NotificationBanner } from '@kutup/ui/components/notification-banner'
 import { UserMenu } from '@kutup/ui/components/user-menu'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
 import { CalendarDialog } from '../features/CalendarDialog'
+import { HolidaysDialog } from '../features/HolidaysDialog'
 import { EventDeleteFlow } from '../features/EventDelete'
 import { EventDialog } from '../features/EventDialog'
 import { ExportDialog } from '../features/ics/ExportDialog'
@@ -31,8 +33,9 @@ import { ImportDialog } from '../features/ics/ImportDialog'
 import { MiniCalendar } from '../features/MiniCalendar'
 import { AlarmWatcher } from '../features/reminders/AlarmWatcher'
 import { refreshPush } from '../features/reminders/push'
-import { useAccountZone } from '../features/reminders/useAccountZone'
+import { useAccountSettings } from '../features/reminders/useAccountSettings'
 import { useEventLink } from '../features/reminders/useEventLink'
+import { useDateFavicon } from '../features/favicon'
 import { usePush } from '../features/reminders/usePush'
 import { openEditor } from '../features/editorState'
 import { useCalendarPrefs } from '../features/prefs'
@@ -128,9 +131,10 @@ function CalendarRow({ calendar, onEdit, onShare, onReview }: { calendar: Calend
 /** Calendar's frame: new event, the calendars, settings and the shared storage. */
 export function CalendarShell() {
   const { t } = useTranslation()
-  useAccountZone()
+  useAccountSettings()
   usePush()
   useEventLink()
+  useDateFavicon()
   const upkeep = useKeyUpkeep()
   const [reviewing, setReviewing] = useState<Calendar | null>(null)
   const session = useRequiredSession()
@@ -147,6 +151,7 @@ export function CalendarShell() {
   const [settings, setSettings] = useState(false)
   const [sharing, setSharing] = useState<Calendar | null>(null)
   const [importing, setImporting] = useState(false)
+  const [holidays, setHolidays] = useState(false)
   const [exporting, setExporting] = useState<Calendar | null>(null)
 
   return (
@@ -171,6 +176,21 @@ export function CalendarShell() {
         />
       }
       flush
+      // Proton's collapsed sidebar: a rail with "New event" as an icon.
+      collapsible={{
+        storageKey: 'kutup.calendar.sidebarCollapsed',
+        railAction: (
+          <Button
+            size="icon"
+            aria-label={t('events.new')}
+            disabled={!today || !calendars.data?.calendars.length}
+            onClick={() => today && openEditor({ kind: 'new', date: today })}
+            data-testid="event-new-rail"
+          >
+            <Plus />
+          </Button>
+        ),
+      }}
       primaryAction={
         <Button
           className="w-full"
@@ -232,6 +252,17 @@ export function CalendarShell() {
           <li>
             <button
               type="button"
+              onClick={() => setHolidays(true)}
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-chrome-muted hover:bg-chrome-accent/60 hover:text-chrome-foreground"
+              data-testid="calendar-add-holidays"
+            >
+              <PartyPopper className="size-4" aria-hidden />
+              {t('holidays.open')}
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
               onClick={() => setImporting(true)}
               disabled={!calendars.data?.calendars.length}
               className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-chrome-muted hover:bg-chrome-accent/60 hover:text-chrome-foreground disabled:opacity-50"
@@ -247,6 +278,7 @@ export function CalendarShell() {
               type="button"
               onClick={() => setSettings(true)}
               className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-chrome-muted hover:bg-chrome-accent/60 hover:text-chrome-foreground"
+              data-testid="calendar-settings-open"
             >
               <Settings2 className="size-4" aria-hidden />
               {t('settings.title')}
@@ -294,9 +326,11 @@ export function CalendarShell() {
         }}
       />
       <ImportDialog open={importing} onOpenChange={setImporting} />
+      <HolidaysDialog open={holidays} onOpenChange={setHolidays} />
       {exporting ? <ExportDialog calendar={exporting} onClose={() => setExporting(null)} /> : null}
       <SettingsDialog open={settings} onOpenChange={setSettings} />
       <CalendarShortcuts />
+      <ZonePrompt />
       {sharing ? <ShareCalendarDialog calendar={sharing} open onOpenChange={(open) => !open && setSharing(null)} /> : null}
       {reviewing ? (
         <DueRotationDialog

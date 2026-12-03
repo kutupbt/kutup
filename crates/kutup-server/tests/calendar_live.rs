@@ -1784,3 +1784,363 @@ fn calendars_from_a_url() {
     assert_eq!(second.json::<Value>().unwrap()["code"], "feedLimit");
     drop_calendars(&c, &base, &ada, &[&id]);
 }
+
+/// The account's calendar settings (docs/plans/calendar.md, E2 §7): Proton's
+/// calendar user settings on the account; a change keeps what it doesn't
+/// name; the default calendar is one the caller writes to; a calendar's
+/// length for new events is the member's own.
+#[test]
+fn calendar_settings_follow_the_account() {
+    let Ok(base) = std::env::var("KUTUP_LIVE_SERVER") else {
+        eprintln!("KUTUP_LIVE_SERVER not set; skipping");
+        return;
+    };
+    let base = base.trim_end_matches('/').to_string();
+    let c = crate::common::client();
+    let ada = owner(&c, &base);
+    let path = format!("{base}/api/v1/calendar/settings");
+    let get = || -> Value {
+        bearer(c.get(&path), &ada.user.token)
+            .send()
+            .unwrap()
+            .json()
+            .unwrap()
+    };
+    let put = |body: Value| {
+        bearer(c.put(&path), &ada.user.token)
+            .json(&body)
+            .send()
+            .unwrap()
+    };
+    assert_eq!(
+        get(),
+        json!({ "zone": null, "weekStart": null, "hour12": null, "weekNumbers": false,
+                "defaultView": null, "defaultCalendarId": null, "askZone": true,
+                "autoMeeting": "notify", "secondaryZone": null, "showSecondaryZone": false })
+    );
+    let r = put(json!({ "zone": "Europe/Istanbul", "weekStart": 1, "hour12": false }));
+    assert_eq!(r.status(), StatusCode::OK);
+    let r = put(json!({ "weekNumbers": true, "defaultView": "month", "askZone": false }));
+    assert_eq!(r.status(), StatusCode::OK);
+    let now = get();
+    assert_eq!(
+        (
+            now["zone"].as_str(),
+            now["weekStart"].as_i64(),
+            now["hour12"].as_bool()
+        ),
+        (Some("Europe/Istanbul"), Some(1), Some(false))
+    );
+    assert_eq!(
+        (
+            now["weekNumbers"].as_bool(),
+            now["defaultView"].as_str(),
+            now["askZone"].as_bool()
+        ),
+        (Some(true), Some("month"), Some(false))
+    );
+    // Clearing the zone keeps the rest.
+    assert_eq!(put(json!({ "zone": null })).status(), StatusCode::OK);
+    assert_eq!(
+        (get()["zone"].clone(), get()["weekStart"].as_i64()),
+        (Value::Null, Some(1))
+    );
+    // Meetings with guests (Proton's auto-add): said once, then quiet, or off.
+    for auto in ["on", "off", "notify"] {
+        assert_eq!(put(json!({ "autoMeeting": auto })).status(), StatusCode::OK);
+        assert_eq!(get()["autoMeeting"], auto);
+    }
+    // A second zone beside the hours, kept while hidden.
+    let r = put(json!({ "secondaryZone": "Asia/Tokyo", "showSecondaryZone": true }));
+    assert_eq!(r.status(), StatusCode::OK);
+    assert_eq!(
+        put(json!({ "showSecondaryZone": false })).status(),
+        StatusCode::OK
+    );
+    assert_eq!(
+        (
+            get()["secondaryZone"].clone(),
+            get()["showSecondaryZone"].clone()
+        ),
+        (json!("Asia/Tokyo"), json!(false))
+    );
+    for bad in [
+        json!({ "secondaryZone": "Mars/Olympus" }),
+        json!({ "weekStart": 7 }),
+        json!({ "defaultView": "year" }),
+        json!({ "zone": "Mars/Olympus" }),
+        json!({ "autoMeeting": "always" }),
+    ] {
+        assert_eq!(put(bad.clone()).status(), StatusCode::BAD_REQUEST, "{bad}");
+    }
+    // The default calendar: one of Ada's, never someone else's.
+    let (id, _) = made_calendar(&c, &base, &ada, "Work");
+    assert_eq!(
+        put(json!({ "defaultCalendarId": id })).status(),
+        StatusCode::OK
+    );
+    assert_eq!(get()["defaultCalendarId"], json!(id));
+    let bob = owner(&c, &base);
+    let (other, _) = made_calendar(&c, &base, &bob, "Bob's");
+    assert_eq!(
+        put(json!({ "defaultCalendarId": other })).status(),
+        StatusCode::NOT_FOUND
+    );
+    // A calendar's length for new events.
+    let calendar = format!("{base}/api/v1/calendar/calendars/{id}");
+    let set = |minutes: i64| {
+        bearer(c.put(&calendar), &ada.user.token)
+            .json(&json!({ "defaultDuration": minutes }))
+            .send()
+            .unwrap()
+            .status()
+    };
+    assert_eq!(set(45), StatusCode::BAD_REQUEST);
+    assert_eq!(set(90), StatusCode::OK);
+    let list: Value = bearer(
+        c.get(format!("{base}/api/v1/calendar/calendars")),
+        &ada.user.token,
+    )
+    .send()
+    .unwrap()
+    .json()
+    .unwrap();
+    let row = list["calendars"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|calendar| calendar["id"] == json!(id))
+        .unwrap();
+    assert_eq!(row["defaultDuration"], 90);
+    // Deleted, it is no one's default any more.
+    drop_calendars(&c, &base, &ada, &[&id]);
+    assert_eq!(get()["defaultCalendarId"], Value::Null);
+    drop_calendars(&c, &base, &bob, &[&other]);
+}
+
+/// Holiday calendars on offer (docs/plans/calendar.md, D-4): seeded, read by
+/// anyone signed in, replaced by an administrator only, each entry checked
+/// as a feed's address is.
+#[test]
+fn holiday_calendars_are_the_administrators_list() {
+    let (Ok(base), Ok(admin)) = (
+        std::env::var("KUTUP_LIVE_SERVER"),
+        std::env::var("KUTUP_LIVE_ADMIN"),
+    ) else {
+        eprintln!("KUTUP_LIVE_SERVER / KUTUP_LIVE_ADMIN not set; skipping");
+        return;
+    };
+    let base = base.trim_end_matches('/').to_string();
+    let c = crate::common::client();
+    let (name, password) = admin.split_once(':').unwrap();
+    let admin_token = admin_token(&c, &base, password, name);
+    let ada = owner(&c, &base);
+    let read = |token: &str| -> Value {
+        let r = bearer(c.get(format!("{base}/api/v1/calendar/holidays")), token)
+            .send()
+            .unwrap();
+        assert_eq!(r.status(), StatusCode::OK);
+        r.json().unwrap()
+    };
+    let seeded = read(&ada.user.token);
+    let tr = seeded["holidays"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|h| h["country"] == "TR" && h["language"] == "tr")
+        .expect("Türkiye's holidays are seeded");
+    assert!(tr["url"].as_str().unwrap().starts_with("https://"));
+
+    let put = |token: &str, body: Value| {
+        bearer(
+            c.put(format!("{base}/api/v1/admin/calendar/holidays")),
+            token,
+        )
+        .json(&body)
+        .send()
+        .unwrap()
+    };
+    let entry = |country: &str, language: &str, url: &str| json!({ "country": country, "language": language, "name": "Holidays", "url": url });
+    // Not an administrator: refused.
+    assert_eq!(
+        put(&ada.user.token, json!({ "holidays": [] })).status(),
+        StatusCode::FORBIDDEN
+    );
+    // Malformed entries: refused, the list unchanged.
+    for bad in [
+        json!({ "holidays": [entry("TUR", "tr", "https://holidays.example/tr.ics")] }),
+        json!({ "holidays": [entry("TR", "turkish", "https://holidays.example/tr.ics")] }),
+        json!({ "holidays": [entry("TR", "tr", "http://holidays.example/tr.ics")] }),
+        json!({ "holidays": [entry("TR", "tr", "https://127.0.0.1/tr.ics")] }),
+        json!({ "holidays": [entry("TR", "tr", "https://a.example/1.ics"), entry("tr", "TR", "https://a.example/2.ics")] }),
+    ] {
+        assert_eq!(
+            put(&admin_token, bad.clone()).status(),
+            StatusCode::BAD_REQUEST,
+            "{bad}"
+        );
+    }
+    assert_eq!(read(&ada.user.token), seeded);
+
+    // Replaced (webcal:// taken as https), in order; then put back.
+    let r = put(
+        &admin_token,
+        json!({ "holidays": [entry("de", "DE", "webcal://holidays.example/de.ics"), entry("TR", "en", "https://holidays.example/tr.ics")] }),
+    );
+    assert_eq!(
+        r.status(),
+        StatusCode::OK,
+        "{}",
+        r.text().unwrap_or_default()
+    );
+    let now = read(&ada.user.token);
+    let listed: Vec<(String, String, String)> = now["holidays"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| {
+            (
+                h["country"].as_str().unwrap().to_owned(),
+                h["language"].as_str().unwrap().to_owned(),
+                h["url"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        listed,
+        vec![
+            (
+                "DE".into(),
+                "de".into(),
+                "https://holidays.example/de.ics".into()
+            ),
+            (
+                "TR".into(),
+                "en".into(),
+                "https://holidays.example/tr.ics".into()
+            ),
+        ]
+    );
+    let back: Vec<Value> = seeded["holidays"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| json!({ "country": h["country"], "language": h["language"], "name": h["name"], "url": h["url"] }))
+        .collect();
+    assert_eq!(
+        put(&admin_token, json!({ "holidays": back })).status(),
+        StatusCode::OK
+    );
+}
+
+/// What a browser's search index follows (docs/plans/calendar.md, "Search"):
+/// every event's id with its own and its shared part's revision, by id, in
+/// pages; an edit raises a revision, a deleted event leaves the list, and
+/// someone with no access to the calendar reads none of it.
+#[test]
+fn event_revisions_follow_the_calendar() {
+    let Ok(base) = std::env::var("KUTUP_LIVE_SERVER") else {
+        eprintln!("KUTUP_LIVE_SERVER not set; skipping");
+        return;
+    };
+    let base = base.trim_end_matches('/').to_string();
+    let c = crate::common::client();
+    let ada = owner(&c, &base);
+    let eve = owner(&c, &base);
+    let (calendar, key) = made_calendar(&c, &base, &ada, "Search");
+    let revisions = |user: &User, query: &str| {
+        bearer(
+            c.get(format!(
+                "{base}/api/v1/calendar/calendars/{calendar}/events/revisions{query}"
+            )),
+            &user.token,
+        )
+        .send()
+        .unwrap()
+    };
+    let listed = |query: &str| -> Value {
+        let r = revisions(&ada.user, query);
+        assert_eq!(r.status(), StatusCode::OK);
+        r.json().unwrap()
+    };
+    assert_eq!(listed(""), json!({ "events": [], "next": null }));
+
+    let mut ids = Vec::new();
+    for (uid, summary) in [("a@test", "One"), ("b@test", "Two")] {
+        let event = seal(
+            &fields(uid, "2026-12-01T09:00:00", "2026-12-01T10:00:00", summary),
+            &key,
+            &ada.secret_key,
+        );
+        let results = sync(&c, &base, &ada, &calendar, json!([create(event)]));
+        assert_eq!(results[0]["status"], 200, "{results:?}");
+        ids.push((results[0]["event"]["id"].as_str().unwrap().to_owned(), uid));
+    }
+    // By id, as the route lists them; each keeps its own UID (an edit
+    // must name the event's own).
+    ids.sort();
+    let uid_of_first = ids[0].1;
+    let ids: Vec<String> = ids.into_iter().map(|(id, _)| id).collect();
+
+    // By id, in pages of one when asked.
+    let first = listed("?limit=1");
+    assert_eq!(first["events"].as_array().unwrap().len(), 1);
+    assert_eq!(first["events"][0][0], ids[0].as_str());
+    assert_eq!(first["next"], ids[0].as_str());
+    let second = listed(&format!("?limit=1&afterId={}", ids[0]));
+    assert_eq!(second["events"][0][0], ids[1].as_str());
+    assert_eq!(second["next"], Value::Null);
+    let all = listed("");
+    assert_eq!(all["events"].as_array().unwrap().len(), 2);
+    let revision_of = |page: &Value, id: &str| -> (i64, i64) {
+        let row = page["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row[0] == id)
+            .unwrap();
+        (row[1].as_i64().unwrap(), row[2].as_i64().unwrap())
+    };
+    let (own, shared) = revision_of(&all, &ids[0]);
+    assert_eq!(own, 1);
+
+    // An edit raises the event's revision: the index reads it again.
+    let later = seal(
+        &fields(
+            uid_of_first,
+            "2026-12-02T09:00:00",
+            "2026-12-02T10:00:00",
+            "One, moved",
+        ),
+        &key,
+        &ada.secret_key,
+    );
+    let results = sync(
+        &c,
+        &base,
+        &ada,
+        &calendar,
+        json!([{ "update": { "id": ids[0], "baseRevision": 1, "event": later } }]),
+    );
+    assert_eq!(results[0]["status"], 200, "{results:?}");
+    let (own_after, shared_after) = revision_of(&listed(""), &ids[0]);
+    assert!(own_after > own && shared_after >= shared);
+
+    // A deleted event leaves the list: the index drops it.
+    let results = sync(
+        &c,
+        &base,
+        &ada,
+        &calendar,
+        json!([{ "delete": { "id": ids[1], "baseRevision": 1 } }]),
+    );
+    assert_eq!(results[0]["status"], 200, "{results:?}");
+    let left = listed("");
+    assert_eq!(left["events"].as_array().unwrap().len(), 1);
+    assert_eq!(left["events"][0][0], ids[0].as_str());
+
+    // Not Eve's calendar: nothing listed.
+    assert!(!revisions(&eve.user, "").status().is_success());
+
+    drop_calendars(&c, &base, &ada, &[&calendar]);
+}

@@ -1340,6 +1340,10 @@ fn build_router(state: AppState) -> Router {
             get(handlers::calendar::all_events),
         )
         .route(
+            "/api/v1/calendar/calendars/:id/events/revisions",
+            get(handlers::calendar::event_revisions),
+        )
+        .route(
             "/api/v1/calendar/calendars/:id/events/sync",
             post(handlers::calendar::sync),
         )
@@ -1358,6 +1362,10 @@ fn build_router(state: AppState) -> Router {
         .route(
             "/api/v1/calendar/invitations/events/:id",
             delete(handlers::calendar_invitations::leave),
+        )
+        .route(
+            "/api/v1/calendar/holidays",
+            get(handlers::calendar_holidays::holidays),
         )
         .route(
             "/api/v1/calendar/feed-key",
@@ -2669,6 +2677,11 @@ fn build_router(state: AppState) -> Router {
                     "/api/v1/admin/accounts/:id/mail-domains",
                     get(handlers::mail_domains_admin::overrides)
                         .put(handlers::mail_domains_admin::set_overrides),
+                )
+                .route(
+                    "/api/v1/admin/calendar/holidays",
+                    get(handlers::calendar_holidays::admin_holidays)
+                        .put(handlers::calendar_holidays::set_holidays),
                 )
                 .route(
                     "/api/v1/admin/client-versions",

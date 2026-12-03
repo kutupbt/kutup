@@ -355,6 +355,7 @@ export interface AdminSettings {
   calendarInvitationsPerOrganizer: number
   /** Calendars from a URL (docs/plans/calendar.md, E5a). */
   calendarFeedRefreshHours: number
+  calendarRevisionsPage: number
   calendarFeedsPerAccount: number
   calendarFeedMaxBytes: number
   calendarFeedMaxEvents: number

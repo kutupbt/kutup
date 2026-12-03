@@ -13,6 +13,7 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
+use crate::handlers::calendar::present;
 use crate::handlers::trusted_uuid;
 use crate::middleware::AuthAccount;
 use crate::site_settings::CALENDAR_ALARMS_PAGE;
@@ -126,12 +127,126 @@ pub async fn alarms(
     }))
 }
 
-#[derive(Debug, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+/// The account's calendar settings (Proton's calendar user settings; E2 §7),
+/// the same on every device.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct CalendarSettings {
     /// The IANA zone the account's calendars show in; all-day reminders
     /// fire in it. Null: UTC until set.
     pub zone: Option<String>,
+    /// 0 Sunday … 6 Saturday; null: the locale's.
+    pub week_start: Option<i16>,
+    /// null: the locale's clock.
+    pub hour12: Option<bool>,
+    pub week_numbers: bool,
+    /// `day`, `week` or `month`; null: week.
+    pub default_view: Option<String>,
+    /// Where new events go; null: the first calendar written to.
+    pub default_calendar_id: Option<Uuid>,
+    /// Ask to update the zone when the device's changed (Proton's).
+    pub ask_zone: bool,
+    /// A Kutup meeting added with an event's first guest (Proton's
+    /// AutoAddConferenceLink): `notify` (and say so once), `on` or `off`.
+    pub auto_meeting: String,
+    /// A second zone beside the hours (Proton's), kept while hidden.
+    pub secondary_zone: Option<String>,
+    pub show_secondary_zone: bool,
+}
+
+/// A change to the settings: a field left out stays as it is; `null`
+/// clears one that may be empty.
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CalendarSettingsChange {
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>)]
+    pub zone: Option<Option<String>>,
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<i16>)]
+    pub week_start: Option<Option<i16>>,
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<bool>)]
+    pub hour12: Option<Option<bool>>,
+    #[serde(default)]
+    pub week_numbers: Option<bool>,
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>)]
+    pub default_view: Option<Option<String>>,
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<Uuid>)]
+    pub default_calendar_id: Option<Option<Uuid>>,
+    #[serde(default)]
+    pub ask_zone: Option<bool>,
+    #[serde(default)]
+    pub auto_meeting: Option<String>,
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>)]
+    pub secondary_zone: Option<Option<String>>,
+    #[serde(default)]
+    pub show_secondary_zone: Option<bool>,
+}
+
+type SettingsRow = (
+    Option<String>,
+    Option<i16>,
+    Option<bool>,
+    bool,
+    Option<String>,
+    Option<Uuid>,
+    bool,
+    String,
+    Option<String>,
+    bool,
+);
+
+async fn load_settings<'e, E: sqlx::PgExecutor<'e>>(
+    executor: E,
+    user_id: Uuid,
+) -> AppResult<CalendarSettings> {
+    let row: Option<SettingsRow> = sqlx::query_as(
+        "SELECT zone, week_start, hour12, week_numbers, default_view, default_calendar_id, ask_zone,
+                auto_meeting, secondary_zone, show_secondary
+           FROM calendar_account_settings WHERE account_id = $1",
+    )
+    .bind(user_id)
+    .fetch_optional(executor)
+    .await?;
+    let (
+        zone,
+        week_start,
+        hour12,
+        week_numbers,
+        default_view,
+        default_calendar_id,
+        ask_zone,
+        auto_meeting,
+        secondary_zone,
+        show_secondary_zone,
+    ) = row.unwrap_or((
+        None,
+        None,
+        None,
+        false,
+        None,
+        None,
+        true,
+        "notify".to_owned(),
+        None,
+        false,
+    ));
+    Ok(CalendarSettings {
+        zone,
+        week_start,
+        hour12,
+        week_numbers,
+        default_view,
+        default_calendar_id,
+        ask_zone,
+        auto_meeting,
+        secondary_zone,
+        show_secondary_zone,
+    })
 }
 
 /// `GET /api/v1/calendar/settings`
@@ -147,32 +262,36 @@ pub async fn settings(
     user: AuthAccount,
 ) -> AppResult<Json<CalendarSettings>> {
     let user_id = trusted_uuid(&user.account_id)?;
-    let zone: Option<String> =
-        sqlx::query_scalar("SELECT zone FROM calendar_account_settings WHERE account_id = $1")
-            .bind(user_id)
-            .fetch_optional(&state.pool)
-            .await?;
-    Ok(Json(CalendarSettings { zone }))
+    Ok(Json(load_settings(&state.pool, user_id).await?))
 }
 
-/// `PUT /api/v1/calendar/settings` — the account's calendar zone; its all-day
-/// reminders move with it (shortly: the reminder job recomputes them).
+/// `PUT /api/v1/calendar/settings` — change the account's calendar settings
+/// (only what is sent). A new zone moves its all-day reminders with it
+/// (shortly: the reminder job recomputes them).
 #[utoipa::path(
     put,
     path = "/api/v1/calendar/settings",
     tag = "calendar",
     security(("BearerAuth" = [])),
-    request_body = CalendarSettings,
-    responses((status = 200, body = CalendarSettings), (status = 400, description = "Not a known zone (unknownZone)"))
+    request_body = CalendarSettingsChange,
+    responses(
+        (status = 200, body = CalendarSettings),
+        (status = 400, description = "Not a known zone (unknownZone), or a value out of range"),
+        (status = 403, description = "The default calendar isn't one the caller writes to (notWritable)"),
+    )
 )]
 pub async fn put_settings(
     State(state): State<AppState>,
     user: AuthAccount,
-    Json(input): Json<CalendarSettings>,
+    Json(input): Json<CalendarSettingsChange>,
 ) -> AppResult<Json<CalendarSettings>> {
     let user_id = trusted_uuid(&user.account_id)?;
     crate::handlers::calendar::limited(user_id)?;
-    if let Some(zone) = &input.zone {
+    for zone in [&input.zone, &input.secondary_zone]
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
         // The bundled time zone database knows it.
         if kutup_crypto::calendar_event::utc_to_local("2026-01-01T00:00:00Z", zone).is_err() {
             return Err(coded(
@@ -181,32 +300,91 @@ pub async fn put_settings(
             ));
         }
     }
-    let mut tx = state.pool.begin().await?;
-    match &input.zone {
-        Some(zone) => {
-            sqlx::query(
-                "INSERT INTO calendar_account_settings (account_id, zone) VALUES ($1, $2)
-                 ON CONFLICT (account_id) DO UPDATE SET zone = EXCLUDED.zone, updated_at = now()",
-            )
-            .bind(user_id)
-            .bind(zone)
-            .execute(&mut *tx)
-            .await?;
-        }
-        None => {
-            sqlx::query("DELETE FROM calendar_account_settings WHERE account_id = $1")
-                .bind(user_id)
-                .execute(&mut *tx)
-                .await?;
+    if let Some(Some(day)) = input.week_start {
+        if !(0..=6).contains(&day) {
+            return Err(AppError::bad_request("the week starts on day 0 to 6"));
         }
     }
+    if let Some(Some(view)) = &input.default_view {
+        if !["day", "week", "month"].contains(&view.as_str()) {
+            return Err(AppError::bad_request(
+                "the default view is day, week or month",
+            ));
+        }
+    }
+    if let Some(auto) = &input.auto_meeting {
+        if !["notify", "on", "off"].contains(&auto.as_str()) {
+            return Err(AppError::bad_request(
+                "adding meetings is notify, on or off",
+            ));
+        }
+    }
+    let mut tx = state.pool.begin().await?;
+    if let Some(Some(calendar)) = input.default_calendar_id {
+        let permissions =
+            crate::handlers::calendar::member_permissions(&mut tx, user_id, calendar).await?;
+        if permissions & crate::handlers::calendar::WRITE == 0 {
+            return Err(coded(
+                AppError::forbidden("new events can only go to a calendar you write to"),
+                "notWritable",
+            ));
+        }
+        crate::handlers::calendar_feeds::refuse_feed(&mut *tx, calendar).await?;
+    }
+    let current = load_settings(&mut *tx, user_id).await?;
+    let zone_changed = input
+        .zone
+        .as_ref()
+        .is_some_and(|zone| *zone != current.zone);
+    let next = CalendarSettings {
+        zone: input.zone.unwrap_or(current.zone),
+        week_start: input.week_start.unwrap_or(current.week_start),
+        hour12: input.hour12.unwrap_or(current.hour12),
+        week_numbers: input.week_numbers.unwrap_or(current.week_numbers),
+        default_view: input.default_view.unwrap_or(current.default_view),
+        default_calendar_id: input
+            .default_calendar_id
+            .unwrap_or(current.default_calendar_id),
+        ask_zone: input.ask_zone.unwrap_or(current.ask_zone),
+        auto_meeting: input.auto_meeting.unwrap_or(current.auto_meeting),
+        secondary_zone: input.secondary_zone.unwrap_or(current.secondary_zone),
+        show_secondary_zone: input
+            .show_secondary_zone
+            .unwrap_or(current.show_secondary_zone),
+    };
+    sqlx::query(
+        "INSERT INTO calendar_account_settings (account_id, zone, week_start, hour12, week_numbers,
+             default_view, default_calendar_id, ask_zone, auto_meeting, secondary_zone, show_secondary)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+         ON CONFLICT (account_id) DO UPDATE SET zone = EXCLUDED.zone,
+             week_start = EXCLUDED.week_start, hour12 = EXCLUDED.hour12,
+             week_numbers = EXCLUDED.week_numbers, default_view = EXCLUDED.default_view,
+             default_calendar_id = EXCLUDED.default_calendar_id, ask_zone = EXCLUDED.ask_zone,
+             auto_meeting = EXCLUDED.auto_meeting, secondary_zone = EXCLUDED.secondary_zone,
+             show_secondary = EXCLUDED.show_secondary, updated_at = now()",
+    )
+    .bind(user_id)
+    .bind(&next.zone)
+    .bind(next.week_start)
+    .bind(next.hour12)
+    .bind(next.week_numbers)
+    .bind(&next.default_view)
+    .bind(next.default_calendar_id)
+    .bind(next.ask_zone)
+    .bind(&next.auto_meeting)
+    .bind(&next.secondary_zone)
+    .bind(next.show_secondary_zone)
+    .execute(&mut *tx)
+    .await?;
     // The caller's all-day alarms fire in the new zone: the job recomputes
     // their alarms (they may have many events).
-    crate::calendar_alarms::queue_recompute(&mut tx, user_id, None)
-        .await
-        .map_err(|error| AppError::internal(error.to_string()))?;
+    if zone_changed {
+        crate::calendar_alarms::queue_recompute(&mut tx, user_id, None)
+            .await
+            .map_err(|error| AppError::internal(error.to_string()))?;
+    }
     tx.commit().await?;
-    Ok(Json(input))
+    Ok(Json(next))
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

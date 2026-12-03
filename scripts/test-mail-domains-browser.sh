@@ -89,13 +89,18 @@ if [[ ! -f "$root_dir/nginx/certs/fullchain.pem" ]]; then
   made_certs=1
 fi
 
-# A zone file as the mail gate's live test writes them (TTL 1s).
+# A zone file as the mail gate's live test writes them (TTL 1s). CoreDNS
+# loads a zone again only when its SOA serial grows: each write takes one
+# above the last.
+zone_serial=0
 write_zone() {
-  local origin="$1"
+  local origin="$1" now
   shift
+  now="$(date +%s)"
+  zone_serial=$((now > zone_serial ? now : zone_serial + 1))
   {
     printf '$ORIGIN %s.\n$TTL 1\n' "$origin"
-    printf '@ IN SOA ns.%s. admin.%s. %s 1 1 1 1\n@ IN NS ns.%s.\nns IN A 127.0.0.1\n' "$origin" "$origin" "$(date +%s)" "$origin"
+    printf '@ IN SOA ns.%s. admin.%s. %s 1 1 1 1\n@ IN NS ns.%s.\nns IN A 127.0.0.1\n' "$origin" "$origin" "$zone_serial" "$origin"
     printf '%s\n' "$@"
   } >"$KUTUP_MAIL_DNS_DIR/$origin.zone"
 }

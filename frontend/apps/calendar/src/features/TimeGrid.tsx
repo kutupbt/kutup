@@ -1,4 +1,5 @@
 import { ShieldAlert } from 'lucide-react'
+import { useNewEventDefaults } from './newEventDefaults'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { addDays, minutesOf, type CivilDate } from '@kutup/calendar-core/time'
@@ -6,6 +7,8 @@ import { cn } from '@kutup/ui/lib/cn'
 import { draftCovers, ghostCovers, pressDays, pressShiftDays, type DaySpanGhost } from './DaySpan'
 import { EventChip } from './EventChip'
 import { formatHour, formatLongDate, formatTime, formatDayNumber, formatWeekday } from './format'
+import { shiftedHour, useZoneShift } from './secondaryZone'
+import { useBusyOnGrid } from './invitations/useBusyOnGrid'
 import { clickSpan, createSpan, DAY_MINUTES, localAt, resizeEnd, shiftLocal, snap, SNAP_MINUTES } from './gridInteraction'
 import { openMoved, openTimes, quickNew } from './moves'
 import { columns, covers, type Placed } from './placement'
@@ -18,6 +21,8 @@ export const HOUR_PX = 48
 const SLOTS = DAY_MINUTES / SNAP_MINUTES
 /** The bottom edge of a timed event that resizes it. */
 const RESIZE_EDGE_PX = 6
+/** How far the now line's dot reaches below the line (`-top-1` of a `size-2.5` dot). */
+const NOW_BELOW = 6
 
 /**
  * What a drag or the keyboard shows before it lands: a new event's span on
@@ -60,10 +65,17 @@ export function TimeGrid({
 }) {
   const { t, i18n } = useTranslation()
   const prefs = useCalendarPrefs()
+  // A click makes an event as long as the default calendar's (E2 §7).
+  const newEvents = useNewEventDefaults()
   const scroller = useRef<HTMLDivElement>(null)
   const columnsRef = useRef<(HTMLDivElement | null)[]>([])
   const cells = useRef(new Map<string, HTMLButtonElement>())
   const now = useNowMinutes(prefs.zone)
+  // A second zone's hours beside the view's (Proton's), left of them.
+  const shift = useZoneShift(days[0], prefs.zone, prefs.secondaryZone)
+  const gutter = shift ? '3.5rem 3.5rem' : '3.5rem'
+  // Guests' busy times while an event is planned (Proton's busy slots).
+  const busy = useBusyOnGrid(days, prefs.zone)
   const popover = usePopover()
   const draft = popover?.kind === 'create' && !popover.target.allDay ? popover.target : null
   const [ghost, setGhostState] = useState<Ghost | null>(null)
@@ -133,7 +145,7 @@ export function TimeGrid({
           if (g?.kind === 'create') void quickNew(days[g.day], g.start, g.end, prefs.zone, column)
         },
         click: () => {
-          const span = clickSpan(pressSlot)
+          const span = clickSpan(pressSlot, newEvents.duration)
           void quickNew(days[dayIndex], span.start, span.end, prefs.zone, column)
         },
         cancel: () => setGhost(null),
@@ -186,7 +198,7 @@ export function TimeGrid({
     cells.current.get(`${focusDay}-${focus.slot}`)?.focus({ preventScroll: false })
   }, [focusDay, focus.slot])
   const keySpan = (f: typeof focus) => {
-    const span = f.anchor === null ? clickSpan(f.slot * SNAP_MINUTES) : createSpan(f.anchor * SNAP_MINUTES, f.slot * SNAP_MINUTES)
+    const span = f.anchor === null ? clickSpan(f.slot * SNAP_MINUTES, newEvents.duration) : createSpan(f.anchor * SNAP_MINUTES, f.slot * SNAP_MINUTES)
     return span
   }
   const onSlotKey = (event: ReactKeyboardEvent, dayIndex: number, slot: number) => {
@@ -268,8 +280,17 @@ export function TimeGrid({
       <div className="sr-only" role="status" aria-live="polite" data-testid="calendar-announce">
         {said}
       </div>
-      <div ref={dayRow} className="grid border-b border-border" style={{ gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))` }}>
-        <div />
+      <div ref={dayRow} className="grid border-b border-border" style={{ gridTemplateColumns: `${gutter} repeat(${days.length}, minmax(0, 1fr))` }}>
+        {shift ? (
+          <>
+            <div className="self-end pb-1 pr-2 text-right text-[11px] text-muted-foreground" data-testid="calendar-secondary-zone">
+              {shift.label}
+            </div>
+            <div className="self-end pb-1 pr-2 text-right text-[11px] text-muted-foreground">{shift.ownLabel}</div>
+          </>
+        ) : (
+          <div />
+        )}
         {days.map((day) => (
           <div
             key={day}
@@ -305,6 +326,18 @@ export function TimeGrid({
               </span>
             </button>
             <div className="mt-1 space-y-0.5">
+              {busy
+                .filter((b) => b.fullDay && b.start.slice(0, 10) <= day && b.end.slice(0, 10) > day)
+                .map((b) => (
+                  <div
+                    key={`${b.email}:${b.start}`}
+                    className="pointer-events-none h-2 rounded-sm border-l-2"
+                    style={{ borderColor: b.color, background: `repeating-linear-gradient(135deg, ${b.color}40 0 4px, ${b.color}1a 4px 8px)` }}
+                    title={t('invitations.busyOf', { email: b.email })}
+                    data-testid="calendar-busy-day"
+                    aria-hidden
+                  />
+                ))}
               {allDay(day).map((p) => (
                 <EventChip
                   key={p.key}
@@ -318,8 +351,17 @@ export function TimeGrid({
           </div>
         ))}
       </div>
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto" data-testid="calendar-scroller">
-        <div className="relative grid" style={{ gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))`, height: 24 * HOUR_PX }}>
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto print:flex-none print:overflow-visible" data-testid="calendar-scroller">
+        <div className="relative grid" style={{ gridTemplateColumns: `${gutter} repeat(${days.length}, minmax(0, 1fr))`, height: 24 * HOUR_PX }}>
+          {shift ? (
+            <div aria-hidden data-testid="calendar-secondary-hours">
+              {Array.from({ length: 24 }, (_, hour) => (
+                <div key={hour} className="pr-2 text-right text-[11px] text-muted-foreground/80" style={{ height: HOUR_PX }}>
+                  {hour === 0 ? null : formatTime(shiftedHour(hour, shift.minutes), i18n.language, prefs.hour12)}
+                </div>
+              ))}
+            </div>
+          ) : null}
           <div>
             {Array.from({ length: 24 }, (_, hour) => (
               <div key={hour} className="pr-2 text-right text-[11px] text-muted-foreground" style={{ height: HOUR_PX }}>
@@ -381,8 +423,39 @@ export function TimeGrid({
                     data-testid={`calendar-slot-${day}-${slot}`}
                   />
                 ))}
+                {busy
+                  .filter((b) => !b.fullDay)
+                  .flatMap((b) => {
+                    const here = segment(b.start, b.end, day)
+                    return here ? [{ ...b, ...here }] : []
+                  })
+                  .map((b) => (
+                    <div
+                      key={`${b.email}:${b.start}`}
+                      className="pointer-events-none absolute inset-x-0 z-[5] border-l-2"
+                      style={{
+                        top: (b.top / 60) * HOUR_PX,
+                        height: ((b.bottom - b.top) / 60) * HOUR_PX,
+                        borderColor: b.color,
+                        background: `repeating-linear-gradient(135deg, ${b.color}33 0 6px, ${b.color}14 6px 12px)`,
+                      }}
+                      title={t('invitations.busyOf', { email: b.email })}
+                      data-testid="calendar-busy-block"
+                      data-busy-email={b.email}
+                      aria-hidden
+                    />
+                  ))}
                 {day === today ? (
-                  <div className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-destructive" style={{ top: (now / 60) * HOUR_PX }} data-testid="calendar-now" aria-hidden>
+                  // Its dot reaches NOW_BELOW px under the line: kept inside
+                  // the day, or the last minutes of a day make the grid
+                  // taller than 24 hours (the day scrolled and printed past
+                  // its end; master CI at 23:56 UTC, 2026-12-02).
+                  <div
+                    className="pointer-events-none absolute inset-x-0 z-20 h-0.5 bg-destructive"
+                    style={{ top: Math.min((now / 60) * HOUR_PX, 24 * HOUR_PX - NOW_BELOW) }}
+                    data-testid="calendar-now"
+                    aria-hidden
+                  >
                     <div className="absolute -left-1 -top-1 size-2.5 rounded-full bg-destructive" />
                   </div>
                 ) : null}

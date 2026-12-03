@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { addDays, addMonths, monthGrid, type CivilDate } from '@kutup/calendar-core/time'
+import { addDays, addMonths, monthGrid, rowWeek, type CivilDate } from '@kutup/calendar-core/time'
 import { cn } from '@kutup/ui/lib/cn'
 import { ordered } from './DaySpan'
 import { formatDayNumber, formatLongDate, formatWeekday } from './format'
@@ -122,6 +122,7 @@ export function MiniCalendar() {
       <table className="w-full table-fixed select-none border-collapse text-center text-xs" role="grid" aria-label={monthLabel(shownMonth, i18n.language)}>
         <thead>
           <tr>
+            {prefs.weekNumbers ? <th scope="col" className="w-6 pb-1 font-normal text-chrome-muted" aria-label={t('view.week')} /> : null}
             {weeks[0].map((day) => (
               <th key={day} scope="col" className="pb-1 font-normal text-chrome-muted">
                 <abbr title={formatWeekday(day, i18n.language, 'long')} className="no-underline">
@@ -134,6 +135,11 @@ export function MiniCalendar() {
         <tbody>
           {weeks.map((week) => (
             <tr key={week[0]}>
+              {prefs.weekNumbers ? (
+                <th scope="row" className="p-0 text-[10px] font-normal text-chrome-muted" data-testid="mini-week-number">
+                  {rowWeek(week)}
+                </th>
+              ) : null}
               {week.map((day) => {
                 const inRange = markFrom !== null && markTo !== null && markFrom <= day && day <= markTo
                 const selected = day === date

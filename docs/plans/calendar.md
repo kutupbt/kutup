@@ -197,7 +197,9 @@ widgets in Mail. English and Turkish.
   registers (and Google's verification for the calendar scope);
   self-hosting.md documents the registration, and the import is off where
   none is configured.
-- **D-4: holiday calendars come later**, in a phase after E5.
+- **D-4: holiday calendars come later**, in a phase after E5. Built
+  2026-11-30 (see "Holiday calendars" below): the user chose an
+  administrator's directory of feeds over server-computed holidays.
 - **Confirmed:** event times, time zones, all-day, recurrence, exceptions
   and reminders stay readable by the server, as Proton's (needed for
   reminders, busy/free and time-window queries); titles, descriptions,
@@ -1101,6 +1103,62 @@ is a repeating event.
   the hand-over unit tests; browser spec 230 (needs the call server, as
   spec 41).
 
+
+### Meetings added with guests (2026-11-30)
+
+Proton's "Auto-add Meet links" (`shouldAutoAddMeetingLink`,
+`useAutoAddMeetLinkNotification`), copied:
+
+- When an event goes from no guests to its first, the editor adds a Kutup
+  meeting, unless the event has a link already (any link: Proton leaves a
+  Zoom link as it is), the account turned it off, or the server hosts no
+  meetings. A duplicate drops its guests (as Proton's), so it adds none.
+- The account setting `autoMeeting` (`calendar_account_settings`) is
+  `notify` at first, as Proton's default (`Provider: Meet,
+  DisplayNotification: 1`): the first meeting added says so, "We added a
+  Kutup meeting to this event", with "Turn off auto-add" (one minute), and
+  sets `on`. Settings → invitations has the switch (`on` / `off`).
+- A toast's action over the open editor takes the click and leaves the
+  editor open (`DialogContent` ignores clicks inside the toaster; the
+  toaster takes pointer events under a modal).
+
+### A second time zone beside the hours (2026-11-30)
+
+Proton's "Show secondary time zone" (`SecondaryTimezoneSection`,
+`TimeGrid`'s `calendar-aside`), copied: the account's `secondaryZone` and
+`showSecondaryZone` (`calendar_account_settings`, kept while hidden). The
+day and week views draw its hours in a column left of the view's own, each
+column headed by its offset (`GMT+9`, `GMT+3`). One shift for the whole view,
+read at noon of its first day, as Proton's
+`getNoonDateForTimeZoneOffset`: a DST change inside the shown week moves
+neither column. The month view has no hours, so no column.
+
+### Guests' busy times on the grid (2026-11-30)
+
+Proton's busy slots (`store/busySlots`), copied: "Show busy times" on a
+participant in the editor (at most `busyShownMax` at once, as before) now
+also draws that guest's busy blocks on the day and week grid behind the
+editor, hatched in a colour of their own (the participant's row shows it),
+all-day ones as a strip in the all-day row. They come from the same
+`GET /api/v1/calendar/busy` as the row, for the days on screen, in the
+view's zone. Removing the guest, or closing the editor, takes them away.
+
+### Holiday calendars (D-4, 2026-11-30)
+
+Proton serves its own holiday calendars; a self-hosted server can't, so the
+user chose (2026-11-30) an administrator's directory of public `.ics` feeds:
+
+- `calendar_holiday_sources` (country ISO 3166-1, the language of its
+  names, the calendar's name, the address), seeded with Google's public
+  holiday calendars for 16 country/language pairs; Administration → Server
+  settings → Holiday calendars edits it (`PUT /api/v1/admin/calendar/holidays`,
+  the whole list, audited `calendar.updateHolidays`). An address is checked
+  as a feed's is (public https, `webcal://` taken as https).
+- Calendar → "Add holiday calendar": the browser's country in its language
+  first, then any country and language on offer; the one added is a
+  calendar from a URL (E5a), so the server fetches and refreshes it, the
+  name sealed like any calendar's. One already added is said so.
+- Calendars already added keep their address when the directory changes.
 ### E5b: import from Google (D-3: in the browser)
 
 OAuth with PKCE in the browser, Google's Calendar API read from there, every
@@ -1152,3 +1210,36 @@ client. The design below is kept for then.
 - **UI.** Calendar's Import dialog gets "Import from Google" beside the file
   picker, shown only with a client id; progress per calendar; the report as
   the file import's.
+
+## Search (approved 2026-11-28)
+
+Proton Calendar's search, end to end encrypted as Mail's body search
+([mail-body-search.md](mail-body-search.md)): the server can't read events,
+so the browser keeps an encrypted index and answers searches itself; the
+server never learns what was searched or what matched.
+
+- **What is found.** An event's title, location, description and
+  participants (names and addresses), in every calendar the person reads,
+  past and future; a meeting link isn't indexed. Proton's search result
+  list (date, time, title, calendar colour), opening an event's details.
+- **Engine.** Mail's (`kutup-search`, the `mail-search` WASM): words folded
+  the same way (İ/I/ı/i, accents, case), a query word matches the words it
+  begins, every word must match. The index is a sealed record set in
+  IndexedDB under the account's object-id key (Kutup's browser storage
+  model, research 16), one store per account, its own scope (`calendarSearch`).
+- **Building it.** Proton's: turned on in Settings (off until then; the
+  first search offers it), "Indexing X of Y" with Pause; every event read
+  once through the export's paging (`events/all`) and opened with the
+  calendar key; it carries on after a reload. Large calendars index newest
+  first.
+- **Keeping it current.** A new route, `GET
+  /api/v1/calendar/calendars/{id}/events/revisions` → `{ events: [[id,
+  revision]] }` (paged, ids and numbers only): on opening Calendar and every
+  few minutes the browser compares it with the index and fetches only new or
+  changed events; an id no longer listed is dropped. No tombstones needed,
+  and the server learns nothing it doesn't already have.
+- **Shared calendars.** Indexed like one's own while the member reads them;
+  a calendar left or removed drops its events from the index.
+- **Delete local search data** (Settings) removes the index, as Mail's.
+- **Not in this step:** an agenda (list) view of everything; it comes nearly
+  free with the index later (calendar-parity "Agenda").

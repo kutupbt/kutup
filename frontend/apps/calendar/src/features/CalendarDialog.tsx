@@ -25,6 +25,7 @@ import { Label } from '@kutup/ui/components/label'
 import { Textarea } from '@kutup/ui/components/textarea'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
 import { cn } from '@kutup/ui/lib/cn'
+import { Choice } from './Choice'
 import { ReminderList } from './reminders/ReminderList'
 import { useQuery } from '@tanstack/react-query'
 import { compactKeys, COMPACT_AT, keyGenerationCap, leaveCalendar } from './sharing/client'
@@ -65,6 +66,8 @@ export function CalendarDialog({
   const [defaults, setDefaults] = useState<DefaultReminders>({ timed: [], allDay: [] })
   // Others may see when this member is busy from it (times only; E3e).
   const [shareBusy, setShareBusy] = useState(false)
+  // A new event's length here (Proton's per-calendar default, E2 §7).
+  const [duration, setDuration] = useState(30)
   const owner = !calendar || (calendar.permissions & PERMISSION.owner) !== 0
 
   const save = useCalendarMutation(async () => {
@@ -75,6 +78,7 @@ export function CalendarDialog({
       ...(color !== calendar.color ? { color } : {}),
       ...(JSON.stringify(defaults) !== JSON.stringify(calendar.defaultReminders) ? { defaultReminders: defaults } : {}),
       ...(calendar.owned && shareBusy !== calendar.shareBusy ? { shareBusy } : {}),
+      ...(duration !== calendar.defaultDuration ? { defaultDuration: duration } : {}),
     })
     return calendar.id
   })
@@ -103,6 +107,7 @@ export function CalendarDialog({
     setColor(calendar?.color ?? CALENDAR_COLORS[Math.floor(Math.random() * CALENDAR_COLORS.length)])
     setDefaults(calendar?.defaultReminders ?? { timed: [], allDay: [] })
     setShareBusy(calendar?.shareBusy ?? false)
+    setDuration(calendar?.defaultDuration ?? 30)
     save.reset()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset once per opening
   }, [open, calendar])
@@ -191,6 +196,18 @@ export function CalendarDialog({
             </fieldset>
             {calendar ? (
               <>
+                {!calendar.feed ? (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="calendar-duration">{t('calendars.duration')}</Label>
+                    <Choice
+                      id="calendar-duration"
+                      value={String(duration)}
+                      options={[30, 60, 90, 120].map((minutes) => ({ value: String(minutes), label: t('calendars.minutes', { count: minutes }) }))}
+                      onChange={(minutes) => setDuration(Number(minutes))}
+                      testId="calendar-duration"
+                    />
+                  </div>
+                ) : null}
                 <div className="space-y-1.5">
                   <Label>{t('reminders.defaults.timed')}</Label>
                   <ReminderList id="calendar-timed" allDay={false} reminders={defaults.timed} max={MAX_DEFAULT_REMINDERS} onChange={(timed) => setDefaults((d) => ({ ...d, timed }))} />
