@@ -27,6 +27,12 @@ import { useSidebarRefresh, type SidebarRefresh } from '../lib/sidebarRefresh'
 export interface AppShellProps {
   /** The app's short name next to the logo: "Drive", "Chat", "Account". */
   appName: string
+  /**
+   * The sidebar's top-left corner in place of Kutup's lockup (the mark,
+   * "Kutup" and `appName`): an app built from Kutup's screens under another
+   * product name. The collapsed rail keeps the mark.
+   */
+  lockup?: ReactNode
   switcher?: ReactNode
   primaryAction?: ReactNode
   nav: ReactNode
@@ -57,16 +63,17 @@ function readCollapsed(key: string | undefined): boolean {
 
 function SidebarContent({
   appName,
+  lockup,
   primaryAction,
   nav,
   sidebarFooter,
   onCollapse,
-}: Pick<AppShellProps, 'appName' | 'primaryAction' | 'nav' | 'sidebarFooter'> & { onCollapse?: () => void }) {
+}: Pick<AppShellProps, 'appName' | 'lockup' | 'primaryAction' | 'nav' | 'sidebarFooter'> & { onCollapse?: () => void }) {
   const { t } = useTranslation()
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-14 shrink-0 items-center px-4">
-        <BrandLockup app={appName} />
+        {lockup ?? <BrandLockup app={appName} />}
         {onCollapse ? (
           <Button variant="chrome" size="icon" className="ml-auto" aria-label={t('shell.collapseSidebar')} onClick={onCollapse} data-testid="shell-collapse">
             <PanelLeftClose />

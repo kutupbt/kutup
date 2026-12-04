@@ -12,18 +12,21 @@ import { DriveShortcuts } from './features/shortcuts/DriveShortcuts'
  * search, the keyboard shortcuts, and the page in it. The account's parts
  * are the app's (docs/plans/drive-source.md, PR 2): its user menu, app
  * switcher and banner, and what it shows under the sidebar (in Kutup:
- * feedback and the storage meter).
+ * feedback and the storage meter), and its lockup where it is not Kutup
+ * Drive (the sidebar's corner; Kutup's by default).
  */
 export function DriveFrame({
   userMenu,
   appSwitcher,
   banner,
   sidebarFooter,
+  lockup,
 }: {
   userMenu?: ReactNode
   appSwitcher?: ReactNode
   banner?: ReactNode
   sidebarFooter?: ReactNode
+  lockup?: ReactNode
 }) {
   const { t } = useTranslation()
   return (
@@ -32,6 +35,7 @@ export function DriveFrame({
       <AppShell
         banner={banner}
         appName={t('apps.drive')}
+        lockup={lockup}
         flush
         switcher={appSwitcher}
         primaryAction={<NewMenu />}
