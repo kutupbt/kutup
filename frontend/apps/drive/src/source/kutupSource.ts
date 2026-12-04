@@ -25,6 +25,7 @@ import { moveRefusal, type MoveSource } from './kutup/drive/move'
 import { useMove } from './kutup/drive/useMove'
 import { thumbnailUrl } from '@kutup/drive-core/thumbnails'
 import { kutupFileAddress } from '@kutup/editors/paths'
+import { NEW_DOCUMENTS } from '@kutup/drive-source/documents'
 import { isNameTaken } from '@kutup/drive-core/names'
 import { getSession } from '@kutup/session/store'
 import { backfill } from './kutup/thumbnails/backfill'
@@ -83,6 +84,7 @@ export const kutupDriveSource: DriveSource = {
   capabilities: {
     invites: true,
     folderColors: true,
+    newDocuments: NEW_DOCUMENTS,
   },
 
   isOpen: (folder) => Boolean((folder as Folder).key),

@@ -12,6 +12,7 @@
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
 import type { ComponentType, ReactNode } from 'react'
 import type { FileKind, ItemKind } from './kinds'
+import type { NewDocument } from './documents'
 import type { AskRestoreName } from './restore'
 import type { SearchFilters, SearchOrder, ServerSearch } from './search'
 
@@ -273,6 +274,11 @@ export interface Capabilities {
   invites: boolean
   /** Folder colours. */
   folderColors: boolean
+  /**
+   * What the New menu offers to make, of `NEW_DOCUMENTS` (`./documents`):
+   * the kinds this source can create and open. None: folders and uploads only.
+   */
+  newDocuments: readonly NewDocument[]
 }
 
 /**
