@@ -16,6 +16,7 @@ function renderDialog(creating: boolean) {
       submit="Save"
       pending={false}
       error={null}
+      nameTaken={() => false}
       creating={creating}
       onClose={onClose}
       onSubmit={onSubmit}
@@ -36,5 +37,23 @@ describe('NameDialog', () => {
     const { onSubmit, onClose } = renderDialog(false)
     expect(onSubmit).not.toHaveBeenCalled()
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it("says the name is taken when the caller's check says so", () => {
+    const failure = new Error('409')
+    render(
+      <NameDialog
+        open
+        title="Name"
+        initial="Notes"
+        submit="Save"
+        pending={false}
+        error={failure}
+        nameTaken={(error) => error === failure}
+        onClose={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    )
+    expect(screen.getByText('nameDialog.taken')).toBeInTheDocument()
   })
 })

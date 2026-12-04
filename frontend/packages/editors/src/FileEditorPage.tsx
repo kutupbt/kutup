@@ -17,6 +17,7 @@ import { Button } from '@kutup/ui/components/button'
 import { LoadingPanel } from '@kutup/ui/components/states'
 import { ThemeToggle } from '@kutup/ui/components/theme-toggle'
 import { formatBytes } from '@kutup/ui/lib/format'
+import { isNameTaken } from '@kutup/drive-core/names'
 import { NameDialog } from '@kutup/drive-ui/NameDialog'
 import { downloadFile, FsaRequiredError } from './files/downloads'
 import { filesKey, useFolderFiles } from '@kutup/drive-core/files'
@@ -740,6 +741,7 @@ function Workspace({
         <Suspense fallback={<LoadingPanel label={t('file.opening')} />}>{editor}</Suspense>
       </div>
       <NameDialog
+        nameTaken={isNameTaken}
         open={renaming}
         title={t('file.rename.title')}
         initial={name}
@@ -968,6 +970,8 @@ function WholeFileActions({
       ) : null}
 
       <NameDialog
+
+        nameTaken={isNameTaken}
         open={naming}
         title={t('editor.nameVersion.title')}
         description={t('editor.nameVersion.description')}

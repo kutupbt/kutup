@@ -3422,35 +3422,38 @@ state whose key clients use), `trashed` (kept for a restore), `unreachable`
 access comes back) or `gone` (purged). A failed access check fails the
 request. **Auth:** Bearer JWT.
 
-The PIN lock (docs/plans/pass.md, "The PIN"): six digits per account, kept
-as a bcrypt hash and checked only here. It releases no key; the server's part
-is the limit of three tries per sign-in. **Auth:** Bearer JWT for all four.
+The account's PIN (docs/plans/account-pin.md): six digits per account, used by
+Pass's lock and Photos' Hidden, kept as a bcrypt hash and checked only here. It
+releases no key; the server's part is the limit of three tries per sign-in,
+counted across apps. **Auth:** Bearer JWT for all four.
 
-### GET /api/v1/pass/pin
+### GET /api/v1/account/pin
 
 `{set}`: whether the account has a PIN.
 
-### PUT /api/v1/pass/pin
+### PUT /api/v1/account/pin
 
-**Body:** `{grant, pin}`. Sets or changes the PIN; `grant` is a `pass` grant
+**Body:** `{grant, pin}`. Sets or changes the PIN; `grant` is a `pin` grant
 from a reauth of this session, used once. Resets the wrong-PIN count of every
 sign-in. **Response:** `204`, `400` unless `pin` is six digits (checked first:
 no grant is spent on a typo), `403 grantInvalid`.
 
-### DELETE /api/v1/pass/pin
+### DELETE /api/v1/account/pin
 
 **Body:** `{grant}`, as above. **Response:** `204` (also when there was
 none), `403 grantInvalid`.
 
-### POST /api/v1/pass/pin/verify
+### POST /api/v1/account/pin/verify
 
-**Body:** `{pin}`. **Response:** `204` when right (this sign-in's wrong-PIN
-count starts again); `403 {error: "wrongPin", attemptsLeft}`; `403 {error:
-"signedOut", attemptsLeft: 0}` on the third wrong PIN in a row, which ends the
-caller's whole sign-in (as `POST /api/v1/auth/logout`); `404 {error: "noPin"}`.
-The count is per sign-in (the root session and the app sessions forked from
-it), each try is reserved before the check so parallel tries get no more than
-three, and other sign-ins neither add to it nor clear it.
+**Body:** `{pin, app?}`; `app` is `pass` (the default) or `photos`, for the
+log only; another app is `400`. **Response:** `204` when right (this
+sign-in's wrong-PIN count starts again); `403 {error: "wrongPin",
+attemptsLeft}`; `403 {error: "signedOut", attemptsLeft: 0}` on the third wrong
+PIN in a row, which ends the caller's whole sign-in (as `POST
+/api/v1/auth/logout`); `404 {error: "noPin"}`. The count is per sign-in (the
+root session and the app sessions forked from it), whichever app tried; each
+try is reserved before the check so parallel tries get no more than three, and
+other sign-ins neither add to it nor clear it.
 
 Website icons for entries (docs/plans/pass.md, "Site icons"). **Auth:**
 Bearer JWT.

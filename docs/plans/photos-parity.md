@@ -39,7 +39,7 @@ no table. Both are cheapest before the wipe.
 | Right-click menu on a photo | `apps/photos/src/components/FileContextMenu.tsx` | ✅ the selection bar's actions, for the selection when the photo is in it, else for that photo (`timeline/PhotoContextMenu.tsx`, one list in `selectionActions.tsx`) |
 | Favourites | special collection (`media/collection.ts`), shareable | ✅ account-private marks (`library/marks.ts`, the photos-library record), also for photos shared with you; not shareable as an album |
 | Archive | `Sidebar.tsx` shortcut | ✅ Archive page; archived photos leave the timeline and Places |
-| Hidden, behind re-authentication | `Sidebar.tsx`; hidden view asks to re-authenticate | 🟡 Hidden page; no lock on it (photos.md open question: "not in these slices") |
+| Hidden, behind re-authentication | `Sidebar.tsx`; hidden view asks to re-authenticate | ✅ the account's PIN, or the password without one; open in the tab for `photos.hidden_unlock_seconds` (default 300, Ente's five minutes) (`library/HiddenGate.tsx`, docs/plans/account-pin.md) |
 | Type filters (videos, live photos, screenshots, RAW, selfies, panoramas…) | Ente: fileType search; Proton `PhotosWithAlbums/components/Tags.tsx` (`PhotoTag`) | ✅ the timeline's chips (`timeline/types.ts`): favourites, videos, live, RAW, screenshots (name or XMP), panoramas, motion photos, portraits (Android), selfies (front camera), the last ones from the media record's tags read at upload (docs/plans/photos-tags-album-details.md); no bursts, no Apple portraits yet |
 | Duplicates finder | `apps/photos/src/pages/duplicates.tsx`, `services/dedup.ts` | ✅ Settings → Find duplicates: same content (sealed SHA-256) and size, your own; one kept (a caption, else an edited date, else the oldest), the others to the trash, the kept one put in your albums they were in first (`duplicates/`) |
 | Large files, "free up space" | `apps/photos/src/pages/large-files.tsx` | ❌ (Account's storage page shows usage by app) |
@@ -172,7 +172,7 @@ What people hit first, with whether the fix needs the server or the schema:
    limits as site settings) and a public upload path on the server.
 9. **Duplicates finder, large files:** client only (hashes are in the
    media record).
-10. **Hidden lock** (account PIN, as Pass's): client plus the account's PIN;
+10. ~~**Hidden lock** (account PIN, as Pass's)~~ (built 2026-12-01, account-pin.md): client plus the account's PIN;
     no schema.
 11. **Album roles** (admin who can share and remove) and **album
     invitations** with Join or Decline on this server: **schema**

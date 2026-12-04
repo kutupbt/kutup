@@ -693,6 +693,23 @@ pub async fn get_public_settings(
         },
         public_sharing: crate::public_sharing::site(&state.pool).await?,
         calendar: calendar_settings(&state.pool, &user).await?,
+        photos: crate::models::PhotosPublicSettings {
+            hidden_unlock_seconds: match user
+                .as_ref()
+                .and_then(|user| uuid::Uuid::parse_str(&user.account_id).ok())
+            {
+                Some(account) => {
+                    crate::site_settings::PHOTOS_HIDDEN_UNLOCK_SECONDS
+                        .load_for(&state.pool, account)
+                        .await?
+                }
+                None => {
+                    crate::site_settings::PHOTOS_HIDDEN_UNLOCK_SECONDS
+                        .load_site(&state.pool)
+                        .await?
+                }
+            },
+        },
     })
     .into_response();
     // A signed-in caller's answer holds its own limits: no shared cache.

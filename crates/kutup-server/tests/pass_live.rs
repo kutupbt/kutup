@@ -420,7 +420,7 @@ fn reauth_checks_the_password_like_sign_in_with_its_lockout() {
             &user.username,
             password,
             "reauth",
-            Some("pass"),
+            Some("pin"),
             token,
         );
         (status, body)
@@ -450,7 +450,7 @@ fn reauth_checks_the_password_like_sign_in_with_its_lockout() {
     .header("x-kutup-client", "cli")
     .json(
         &json!({ "name": other.username, "credentialRequest": b64(&ke1),
-                       "purpose": "reauth", "for": "pass" }),
+                       "purpose": "reauth", "for": "pin" }),
     )
     .send()
     .unwrap();
@@ -484,37 +484,43 @@ fn pin_is_set_with_a_fresh_grant_and_three_misses_end_the_sign_in() {
         .unwrap();
     let user = register(&c, &base);
     let status = || -> Value {
-        bearer(c.get(format!("{base}/api/v1/pass/pin")), &user.token)
+        bearer(c.get(format!("{base}/api/v1/account/pin")), &user.token)
             .send()
             .unwrap()
             .json()
             .unwrap()
     };
     let set = |grant: &str, pin: &str| {
-        let response = bearer(c.put(format!("{base}/api/v1/pass/pin")), &user.token)
+        let response = bearer(c.put(format!("{base}/api/v1/account/pin")), &user.token)
             .json(&json!({ "grant": grant, "pin": pin }))
             .send()
             .unwrap();
         let code = response.status();
         (code, response.json::<Value>().unwrap_or(Value::Null))
     };
-    let verify = |pin: &str| {
+    // From Pass (no `app`, or `pass`) or from Photos: one count.
+    let verify_from = |pin: &str, app: Option<&str>| {
+        let body = match app {
+            Some(app) => json!({ "pin": pin, "app": app }),
+            None => json!({ "pin": pin }),
+        };
         let response = bearer(
-            c.post(format!("{base}/api/v1/pass/pin/verify")),
+            c.post(format!("{base}/api/v1/account/pin/verify")),
             &user.token,
         )
-        .json(&json!({ "pin": pin }))
+        .json(&body)
         .send()
         .unwrap();
         let code = response.status();
         let body: Value = response.json().unwrap_or(Value::Null);
         (code, body)
     };
+    let verify = |pin: &str| verify_from(pin, None);
 
     assert_eq!(status()["set"], false);
     assert_eq!(verify("123456").1["error"], "noPin");
     // Six digits (checked first: no grant spent on a typo).
-    let grant = reauth_grant(&c, &base, &user, "pass");
+    let grant = reauth_grant(&c, &base, &user, "pin");
     assert_eq!(set(&grant, "12345").0, StatusCode::BAD_REQUEST);
     assert_eq!(set(&grant, "12345a").0, StatusCode::BAD_REQUEST);
     // A grant for something else, or none: refused.
@@ -537,11 +543,19 @@ fn pin_is_set_with_a_fresh_grant_and_three_misses_end_the_sign_in() {
         body,
         json!({ "error": "wrongPin", "code": "wrongPin", "attemptsLeft": 2 })
     );
-    // A right PIN starts the count again.
-    assert_eq!(verify("246802").0, StatusCode::NO_CONTENT);
+    // An app that isn't one: refused, no try spent.
+    assert_eq!(
+        verify_from("246802", Some("drive")).0,
+        StatusCode::BAD_REQUEST
+    );
+    // A right PIN starts the count again; misses from Pass and Photos add up.
+    assert_eq!(
+        verify_from("246802", Some("photos")).0,
+        StatusCode::NO_CONTENT
+    );
     assert_eq!(verify("111111").1["attemptsLeft"], 2);
-    assert_eq!(verify("222222").1["attemptsLeft"], 1);
-    let (code, body) = verify("333333");
+    assert_eq!(verify_from("222222", Some("photos")).1["attemptsLeft"], 1);
+    let (code, body) = verify_from("333333", Some("pass"));
     assert_eq!(code, StatusCode::FORBIDDEN);
     assert_eq!(
         body,
@@ -549,7 +563,7 @@ fn pin_is_set_with_a_fresh_grant_and_three_misses_end_the_sign_in() {
     );
     // The sign-in has ended: the session is refused.
     assert_eq!(
-        bearer(c.get(format!("{base}/api/v1/pass/pin")), &user.token)
+        bearer(c.get(format!("{base}/api/v1/account/pin")), &user.token)
             .send()
             .unwrap()
             .status(),
@@ -570,13 +584,16 @@ fn pin_is_removed_only_with_a_grant_of_this_sign_in() {
         .unwrap();
     let user = register(&c, &base);
     let pin = |method: reqwest::Method, token: &str, body: Value| {
-        bearer(c.request(method, format!("{base}/api/v1/pass/pin")), token)
-            .json(&body)
-            .send()
-            .unwrap()
-            .status()
+        bearer(
+            c.request(method, format!("{base}/api/v1/account/pin")),
+            token,
+        )
+        .json(&body)
+        .send()
+        .unwrap()
+        .status()
     };
-    let grant = reauth_grant(&c, &base, &user, "pass");
+    let grant = reauth_grant(&c, &base, &user, "pin");
     assert_eq!(
         pin(
             reqwest::Method::PUT,
@@ -587,12 +604,12 @@ fn pin_is_removed_only_with_a_grant_of_this_sign_in() {
     );
     // Another sign-in of the account cannot use this one's grant.
     let other = sign_in_token(&c, &base, &user);
-    let grant = reauth_grant(&c, &base, &user, "pass");
+    let grant = reauth_grant(&c, &base, &user, "pin");
     assert_eq!(
         pin(reqwest::Method::DELETE, &other, json!({ "grant": grant })),
         StatusCode::FORBIDDEN
     );
-    let grant = reauth_grant(&c, &base, &user, "pass");
+    let grant = reauth_grant(&c, &base, &user, "pin");
     assert_eq!(
         pin(
             reqwest::Method::DELETE,
@@ -601,7 +618,7 @@ fn pin_is_removed_only_with_a_grant_of_this_sign_in() {
         ),
         StatusCode::NO_CONTENT
     );
-    let status: Value = bearer(c.get(format!("{base}/api/v1/pass/pin")), &user.token)
+    let status: Value = bearer(c.get(format!("{base}/api/v1/account/pin")), &user.token)
         .send()
         .unwrap()
         .json()
@@ -629,9 +646,9 @@ fn pin_tries_are_counted_per_sign_in() {
         .build()
         .unwrap();
     let user = register(&c, &base);
-    let grant = reauth_grant(&c, &base, &user, "pass");
+    let grant = reauth_grant(&c, &base, &user, "pin");
     assert_eq!(
-        bearer(c.put(format!("{base}/api/v1/pass/pin")), &user.token)
+        bearer(c.put(format!("{base}/api/v1/account/pin")), &user.token)
             .json(&json!({ "grant": grant, "pin": "975310" }))
             .send()
             .unwrap()
@@ -640,7 +657,7 @@ fn pin_tries_are_counted_per_sign_in() {
     );
     let other = sign_in_token(&c, &base, &user);
     let verify = |token: &str, pin: &str| -> Value {
-        let response = bearer(c.post(format!("{base}/api/v1/pass/pin/verify")), token)
+        let response = bearer(c.post(format!("{base}/api/v1/account/pin/verify")), token)
             .json(&json!({ "pin": pin }))
             .send()
             .unwrap();
@@ -658,7 +675,7 @@ fn pin_tries_are_counted_per_sign_in() {
     assert_eq!(verify(&other, "000004")["error"], "signedOut");
     // The other sign-in has ended; this one goes on.
     assert_eq!(
-        bearer(c.get(format!("{base}/api/v1/pass/pin")), &other)
+        bearer(c.get(format!("{base}/api/v1/account/pin")), &other)
             .send()
             .unwrap()
             .status(),

@@ -445,6 +445,20 @@
     "someFailed_one": "{{count}} group couldn't be cleaned up.",
     "someFailed_other": "{{count}} groups couldn't be cleaned up."
   },
+  "hiddenLock": {
+    "title": "Hidden photos",
+    "withPin": "Enter your account's PIN to see them.",
+    "withPassword": "Enter your Kutup password to see them.",
+    "pin": "PIN",
+    "password": "Your Kutup password",
+    "open": "Open",
+    "wrongPin_one": "Wrong PIN. {{count}} try left before you are signed out.",
+    "wrongPin_other": "Wrong PIN. {{count}} tries left before you are signed out.",
+    "wrongPassword": "That is not your Kutup password.",
+    "slowDown": "Too many attempts from here. Wait a minute, then try again.",
+    "paused": "Too many wrong passwords: your account is locked for a while, as at sign-in.",
+    "unreachable": "Kutup could not be reached to check it. Try again."
+  },
   "editor": {
     "open": "Edit",
     "title": "Edit photo",

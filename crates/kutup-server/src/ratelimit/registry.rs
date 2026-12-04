@@ -1148,7 +1148,7 @@ pub static SPECS: &[Spec] = &[
         Attempts,
         SignIn,
         Pass,
-        "Wrong PINs in a row before the sign-in ends."
+        "Wrong account PINs in a row (Pass, Photos), counted per sign-in, before it ends."
     ),
     spec!(
         FedUsers,

@@ -335,7 +335,11 @@
     "words_other": "{{count}} words",
     "separator": "Separator",
     "case": "Letters",
-    "cases": {"lower": "lowercase", "first": "Capitalised", "random": "Mixed"},
+    "cases": {
+      "lower": "lowercase",
+      "first": "Capitalised",
+      "random": "Mixed"
+    },
     "addNumber": "Add a number",
     "addSymbol": "Add a symbol",
     "usePassphrase": "Use this passphrase",
@@ -448,27 +452,6 @@
     }
   },
   "pin": {
-    "title": {
-      "set": "Set a PIN",
-      "change": "Change the PIN",
-      "remove": "Remove the PIN"
-    },
-    "description": "Six digits that unlock your vaults after Kasa locks them, on every device where you choose the PIN. Kutup checks it; three wrong PINs in a row sign you out.",
-    "removeDescription": "Vaults then unlock with your account password where the PIN was used.",
-    "passwordDescription": "Your Kutup account password, to confirm it is you.",
-    "new": "New PIN (six digits)",
-    "again": "The PIN again",
-    "mismatch": "The two PINs differ.",
-    "submit": {
-      "set": "Set PIN",
-      "change": "Change PIN",
-      "remove": "Remove PIN"
-    },
-    "done": {
-      "set": "PIN set",
-      "change": "PIN changed",
-      "remove": "PIN removed"
-    },
     "isSet": "Your account has a PIN.",
     "change": "Change PIN",
     "remove": "Remove PIN"
@@ -628,7 +611,12 @@
     "locked": "Too many wrong passwords: your account is locked for a while, as at sign-in.",
     "failed": "The export could not be made. Check your connection and try again.",
     "format": "Format",
-    "formats": {"csv": "CSV", "csvHint": "KeePassXC's columns; most password managers read it. No history, attachments or icons.", "xml": "KeePass XML", "xmlHint": "Everything: history, attachments, icons and custom fields. KeePass and Kutup Pass read it back."},
+    "formats": {
+      "csv": "CSV",
+      "csvHint": "KeePassXC's columns; most password managers read it. No history, attachments or icons.",
+      "xml": "KeePass XML",
+      "xmlHint": "Everything: history, attachments, icons and custom fields. KeePass and Kutup Pass read it back."
+    },
     "submitXml": "Export KeePass XML"
   },
   "totp": {

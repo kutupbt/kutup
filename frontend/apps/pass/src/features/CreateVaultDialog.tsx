@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useCreateFolder } from '@kutup/drive-core/mutations'
-import { canonicalName } from '@kutup/drive-core/names'
+import { canonicalName, isNameTaken } from '@kutup/drive-core/names'
 import { NameDialog } from '@kutup/drive-ui/NameDialog'
 import { useRequiredSession } from '@kutup/session/store'
 import { Alert } from '@kutup/ui/components/alert'
@@ -330,6 +330,7 @@ export function CreateVaultDialog({
           )}
         </form>
         <NameDialog
+          nameTaken={isNameTaken}
           open={naming}
           title={t('vaults.newFolderTitle')}
           description={choice ? t('vaults.newFolderIn', { path: choice.path }) : undefined}
