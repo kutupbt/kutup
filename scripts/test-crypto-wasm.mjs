@@ -3,11 +3,12 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-// The runtime to check: `crypto` (default) or `crypto-calendar`, the same
-// with calendars. Every vector runs on both; calendars only on the second,
-// and the first must carry none of them.
+// The runtime to check: `crypto` (default), `crypto-mail` (the same with
+// Mail's OpenPGP) or `crypto-calendar` (with OpenPGP and calendars). Every
+// other vector runs on all three; OpenPGP only on the last two, calendars
+// only on the last, and the others must carry none of them.
 const build = process.argv[2] ?? 'crypto'
-assert.ok(['crypto', 'crypto-calendar'].includes(build), `unknown build ${build}`)
+assert.ok(['crypto', 'crypto-mail', 'crypto-calendar'].includes(build), `unknown build ${build}`)
 const modulePath = new URL(
   `../frontend/wasm/${build}-wasm/kutup_crypto_wasm.js`,
   import.meta.url,
@@ -811,216 +812,225 @@ assert.deepEqual(
 const mailVectors = JSON.parse(
   await readFile(`${root}/crates/kutup-crypto/tests/vectors/mail-address-key-v1.json`, 'utf8'),
 )
-const mailIdentity = crypto.deriveAccountIdentityKeys(mailVectors.masterKey)
-assert.deepEqual(crypto.inspectMailAddressPublicKey(mailVectors.publicKey, mailVectors.address), {
-  fingerprint: mailVectors.fingerprint,
-  sha256Fingerprint: mailVectors.sha256Fingerprint,
-  createdAt: mailVectors.createdAt,
-})
-assert.throws(() => crypto.inspectMailAddressPublicKey(mailVectors.publicKey, 'bob@kutup.dev'))
-assert.match(crypto.armorMailPublicKey(mailVectors.publicKey), /^-----BEGIN PGP PUBLIC KEY BLOCK-----/)
-const [firstList, secondList] = mailVectors.keyLists
-const verifiedFirst = crypto.verifyMailKeyList(firstList.data, firstList.signature, mailIdentity.authorityPublicKey)
-assert.equal(verifiedFirst.hash, firstList.hash)
-assert.equal(verifiedFirst.sequence, 1)
-const verifiedSecond = crypto.verifyMailKeyList(
-  secondList.data, secondList.signature, mailIdentity.authorityPublicKey, firstList.data, firstList.signature,
-)
-assert.equal(verifiedSecond.hash, secondList.hash)
-assert.equal(verifiedSecond.keys.filter((key) => key.primary).length, 1)
-assert.throws(() => crypto.verifyMailKeyList(firstList.data, firstList.signature, mailIdentity.authorityPublicKey, secondList.data, secondList.signature))
-const otherIdentity = crypto.deriveAccountIdentityKeys(Buffer.alloc(32, 0x07).toString('base64'))
-assert.throws(() => crypto.verifyMailKeyList(firstList.data, firstList.signature, otherIdentity.authorityPublicKey))
-// The same list signed again from the browser is byte-identical.
-const resigned = crypto.signMailKeyList(mailVectors.masterKey, {
-  address: verifiedFirst.address,
-  sequence: 1,
-  issuedAt: verifiedFirst.issuedAt,
-  keys: verifiedFirst.keys,
-})
-assert.equal(resigned.data, firstList.data)
-assert.equal(resigned.signature, firstList.signature)
-// A fresh key: sealed in WASM, never returned in clear.
-const fresh = crypto.generateMailAddressKey(masterKeySet(mailVectors.masterKey), mailVectors.binding, 'carol@kutup.dev', 1_790_000_000)
-assert.deepEqual(Object.keys(fresh).sort(), ['envelope', 'fingerprint', 'publicKey', 'sha256Fingerprint'])
-assert.equal(crypto.inspectMailAddressPublicKey(fresh.publicKey, 'carol@kutup.dev').fingerprint, fresh.fingerprint)
-// The generic account-envelope path refuses the mail-key purpose.
-assert.throws(() => crypto.openAccountRecord(fresh.envelope, mailVectors.masterKey, 23, mailVectors.binding), /typed export/)
-assert.throws(() => crypto.sealAccountRecord('AA==', mailVectors.masterKey, 23, 1, mailVectors.binding), /typed export/)
+// OpenPGP (docs/plans/crypto-wasm-split.md): only in `crypto-mail` and
+// `crypto-calendar`; the base `crypto` carries none of it.
+if (build === 'crypto') {
+  for (const name of ['generateMailAddressKey', 'exportMailAddressKey', 'importMailAddressKey', 'inspectMailAddressPublicKey', 'openMailMessage', 'encryptMailMessage', 'generateMailGroupKey', 'openMailGroupMessage', 'encryptMailMessageUnsigned', 'encryptMailPgpUnsigned', 'signMailDetached', 'signMailCleartext', 'signMailCleartextAsGroup', 'signMailDetachedAsGroup', 'encryptMailMessageAsGroup', 'encryptMailPgpAsGroup', 'inspectExternalMailKey', 'describeExternalMailKey', 'describeExternalMailKeyDetails', 'encryptMailPgp', 'verifyMailDetachedSignature', 'verifyMailCleartext', 'armorMailPublicKey', 'verifyMailKeyList', 'verifyMailGroupKeyChain', 'reshareMailGroupSigner', 'newMailGroupSigner', 'makeMailForwarding', 'acceptMailForwarding', 'openForwardedMailMessage']) {
+    assert.equal(crypto[name], undefined, `${name} is in the base crypto build`)
+  }
+} else {
+  const mailIdentity = crypto.deriveAccountIdentityKeys(mailVectors.masterKey)
+  assert.deepEqual(crypto.inspectMailAddressPublicKey(mailVectors.publicKey, mailVectors.address), {
+    fingerprint: mailVectors.fingerprint,
+    sha256Fingerprint: mailVectors.sha256Fingerprint,
+    createdAt: mailVectors.createdAt,
+  })
+  assert.throws(() => crypto.inspectMailAddressPublicKey(mailVectors.publicKey, 'bob@kutup.dev'))
+  assert.match(crypto.armorMailPublicKey(mailVectors.publicKey), /^-----BEGIN PGP PUBLIC KEY BLOCK-----/)
+  const [firstList, secondList] = mailVectors.keyLists
+  const verifiedFirst = crypto.verifyMailKeyList(firstList.data, firstList.signature, mailIdentity.authorityPublicKey)
+  assert.equal(verifiedFirst.hash, firstList.hash)
+  assert.equal(verifiedFirst.sequence, 1)
+  const verifiedSecond = crypto.verifyMailKeyList(
+    secondList.data, secondList.signature, mailIdentity.authorityPublicKey, firstList.data, firstList.signature,
+  )
+  assert.equal(verifiedSecond.hash, secondList.hash)
+  assert.equal(verifiedSecond.keys.filter((key) => key.primary).length, 1)
+  assert.throws(() => crypto.verifyMailKeyList(firstList.data, firstList.signature, mailIdentity.authorityPublicKey, secondList.data, secondList.signature))
+  const otherIdentity = crypto.deriveAccountIdentityKeys(Buffer.alloc(32, 0x07).toString('base64'))
+  assert.throws(() => crypto.verifyMailKeyList(firstList.data, firstList.signature, otherIdentity.authorityPublicKey))
+  // The same list signed again from the browser is byte-identical.
+  const resigned = crypto.signMailKeyList(mailVectors.masterKey, {
+    address: verifiedFirst.address,
+    sequence: 1,
+    issuedAt: verifiedFirst.issuedAt,
+    keys: verifiedFirst.keys,
+  })
+  assert.equal(resigned.data, firstList.data)
+  assert.equal(resigned.signature, firstList.signature)
+  // A fresh key: sealed in WASM, never returned in clear.
+  const fresh = crypto.generateMailAddressKey(masterKeySet(mailVectors.masterKey), mailVectors.binding, 'carol@kutup.dev', 1_790_000_000)
+  assert.deepEqual(Object.keys(fresh).sort(), ['envelope', 'fingerprint', 'publicKey', 'sha256Fingerprint'])
+  assert.equal(crypto.inspectMailAddressPublicKey(fresh.publicKey, 'carol@kutup.dev').fingerprint, fresh.fingerprint)
+  // The generic account-envelope path refuses the mail-key purpose.
+  assert.throws(() => crypto.openAccountRecord(fresh.envelope, mailVectors.masterKey, 23, mailVectors.binding), /typed export/)
+  assert.throws(() => crypto.sealAccountRecord('AA==', mailVectors.masterKey, 23, 1, mailVectors.binding), /typed export/)
 
-// Mail between Kutup users (docs/plans/mail.md): a split message opens for
-// each recipient with the shared data packet; fresh ones round-trip.
-const splitVectors = JSON.parse(
-  await readFile(`${root}/crates/kutup-crypto/tests/vectors/mail-split-v1.json`, 'utf8'),
-)
-const arrivalVectors = JSON.parse(
-  await readFile(`${root}/crates/kutup-crypto/tests/vectors/mail-arrival-v1.json`, 'utf8'),
-)
-const b64bytes = (value) => new Uint8Array(Buffer.from(value, 'base64'))
-const joinPackets = (key, data) => new Uint8Array([...b64bytes(key), ...data])
-const aliceEnvelope = mailVectors.envelope
-const openAs = (message, sender) =>
-  crypto.openMailMessage(masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, message, sender)
-const splitData = b64bytes(splitVectors.dataPacket)
-const alicesCopy = openAs(joinPackets(splitVectors.keyPackets[0], splitData), mailVectors.publicKey)
-assert.deepEqual(Buffer.from(alicesCopy.data), Buffer.from(splitVectors.plaintext, 'base64'))
-assert.equal(alicesCopy.signed, true)
-assert.equal(alicesCopy.verified, true)
-assert.throws(() => openAs(joinPackets(splitVectors.keyPackets[1], splitData), mailVectors.publicKey))
-const arrived = openAs(b64bytes(arrivalVectors.ciphertext), undefined)
-assert.deepEqual(Buffer.from(arrived.data), Buffer.from(arrivalVectors.plaintext, 'base64'))
-assert.equal(arrived.signed, false)
-assert.equal(arrived.verified, false)
-assert.throws(() =>
-  crypto.openMailMessage(masterKeySet(mailVectors.masterKey), mailVectors.binding, 'bob@kutup.dev', aliceEnvelope, mailVectors.fingerprint, b64bytes(arrivalVectors.ciphertext)),
-)
-const sealedMail = crypto.encryptMailMessage(
-  masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint,
-  [mailVectors.publicKey, splitVectors.bobPublicKey], new TextEncoder().encode('hello bob'),
-)
-assert.equal(sealedMail.keyPackets.length, 2)
-const reopenedMail = openAs(joinPackets(sealedMail.keyPackets[0], sealedMail.dataPacket), mailVectors.publicKey)
-assert.equal(new TextDecoder().decode(reopenedMail.data), 'hello bob')
-assert.equal(reopenedMail.verified, true)
+  // Mail between Kutup users (docs/plans/mail.md): a split message opens for
+  // each recipient with the shared data packet; fresh ones round-trip.
+  const splitVectors = JSON.parse(
+    await readFile(`${root}/crates/kutup-crypto/tests/vectors/mail-split-v1.json`, 'utf8'),
+  )
+  const arrivalVectors = JSON.parse(
+    await readFile(`${root}/crates/kutup-crypto/tests/vectors/mail-arrival-v1.json`, 'utf8'),
+  )
+  const b64bytes = (value) => new Uint8Array(Buffer.from(value, 'base64'))
+  const joinPackets = (key, data) => new Uint8Array([...b64bytes(key), ...data])
+  const aliceEnvelope = mailVectors.envelope
+  const openAs = (message, sender) =>
+    crypto.openMailMessage(masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, message, sender)
+  const splitData = b64bytes(splitVectors.dataPacket)
+  const alicesCopy = openAs(joinPackets(splitVectors.keyPackets[0], splitData), mailVectors.publicKey)
+  assert.deepEqual(Buffer.from(alicesCopy.data), Buffer.from(splitVectors.plaintext, 'base64'))
+  assert.equal(alicesCopy.signed, true)
+  assert.equal(alicesCopy.verified, true)
+  assert.throws(() => openAs(joinPackets(splitVectors.keyPackets[1], splitData), mailVectors.publicKey))
+  const arrived = openAs(b64bytes(arrivalVectors.ciphertext), undefined)
+  assert.deepEqual(Buffer.from(arrived.data), Buffer.from(arrivalVectors.plaintext, 'base64'))
+  assert.equal(arrived.signed, false)
+  assert.equal(arrived.verified, false)
+  assert.throws(() =>
+    crypto.openMailMessage(masterKeySet(mailVectors.masterKey), mailVectors.binding, 'bob@kutup.dev', aliceEnvelope, mailVectors.fingerprint, b64bytes(arrivalVectors.ciphertext)),
+  )
+  const sealedMail = crypto.encryptMailMessage(
+    masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint,
+    [mailVectors.publicKey, splitVectors.bobPublicKey], new TextEncoder().encode('hello bob'),
+  )
+  assert.equal(sealedMail.keyPackets.length, 2)
+  const reopenedMail = openAs(joinPackets(sealedMail.keyPackets[0], sealedMail.dataPacket), mailVectors.publicKey)
+  assert.equal(new TextDecoder().decode(reopenedMail.data), 'hello bob')
+  assert.equal(reopenedMail.verified, true)
 
-// End-to-end forwarding (docs/plans/mail-forwarding.md): the forwarder's
-// client makes the material with its key kept in WASM; the forwardee's
-// accepts only the activation made for this forwarding, signed by the
-// forwarder's key, and gets back a sealed key.
-const forwardee = crypto.generateMailAddressKey(masterKeySet(mailVectors.masterKey), mailVectors.binding, 'carol@kutup.dev', 1_790_000_000)
-const forwardingId = '6f1c2a3b-4d5e-4f60-8a71-b2c3d4e5f607'
-const made = crypto.makeMailForwarding(
-  masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint,
-  'carol@kutup.dev', forwardee.publicKey, forwardingId, 1_790_000_100, 1_790_604_900,
-)
-assert.deepEqual(Object.keys(made).sort(), ['activation', 'forwardeePublicKey', 'instances'])
-assert.equal(made.instances.length, 1)
-assert.equal(Buffer.from(made.instances[0].proxyParameter, 'base64').length, 32)
-const acceptAs = (id, forwarderKey, now) => crypto.acceptMailForwarding(
-  masterKeySet(mailVectors.masterKey), mailVectors.binding, 'carol@kutup.dev', forwardee.envelope, forwardee.fingerprint,
-  mailVectors.address, forwarderKey, id, now, made.activation,
-)
-const accepted = acceptAs(forwardingId, mailVectors.publicKey, 1_790_000_200)
-assert.deepEqual(Object.keys(accepted).sort(), ['fingerprint', 'privateKeyEnvelope', 'publicKey'])
-assert.equal(accepted.publicKey, made.forwardeePublicKey)
-assert.throws(() => acceptAs('0a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d', mailVectors.publicKey, 1_790_000_200))
-assert.throws(() => acceptAs(forwardingId, splitVectors.bobPublicKey, 1_790_000_200))
-assert.throws(() => acceptAs(forwardingId, mailVectors.publicKey, 1_790_604_901))
+  // End-to-end forwarding (docs/plans/mail-forwarding.md): the forwarder's
+  // client makes the material with its key kept in WASM; the forwardee's
+  // accepts only the activation made for this forwarding, signed by the
+  // forwarder's key, and gets back a sealed key.
+  const forwardee = crypto.generateMailAddressKey(masterKeySet(mailVectors.masterKey), mailVectors.binding, 'carol@kutup.dev', 1_790_000_000)
+  const forwardingId = '6f1c2a3b-4d5e-4f60-8a71-b2c3d4e5f607'
+  const made = crypto.makeMailForwarding(
+    masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint,
+    'carol@kutup.dev', forwardee.publicKey, forwardingId, 1_790_000_100, 1_790_604_900,
+  )
+  assert.deepEqual(Object.keys(made).sort(), ['activation', 'forwardeePublicKey', 'instances'])
+  assert.equal(made.instances.length, 1)
+  assert.equal(Buffer.from(made.instances[0].proxyParameter, 'base64').length, 32)
+  const acceptAs = (id, forwarderKey, now) => crypto.acceptMailForwarding(
+    masterKeySet(mailVectors.masterKey), mailVectors.binding, 'carol@kutup.dev', forwardee.envelope, forwardee.fingerprint,
+    mailVectors.address, forwarderKey, id, now, made.activation,
+  )
+  const accepted = acceptAs(forwardingId, mailVectors.publicKey, 1_790_000_200)
+  assert.deepEqual(Object.keys(accepted).sort(), ['fingerprint', 'privateKeyEnvelope', 'publicKey'])
+  assert.equal(accepted.publicKey, made.forwardeePublicKey)
+  assert.throws(() => acceptAs('0a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d', mailVectors.publicKey, 1_790_000_200))
+  assert.throws(() => acceptAs(forwardingId, splitVectors.bobPublicKey, 1_790_000_200))
+  assert.throws(() => acceptAs(forwardingId, mailVectors.publicKey, 1_790_604_901))
 
-// PGP with outside correspondents (docs/plans/mail.md, C3): Bob's key from
-// the split vectors stands in for an outside key.
-const bobKey = b64bytes(splitVectors.bobPublicKey)
-const outside = crypto.inspectExternalMailKey(bobKey, 'bob@kutup.dev')
-assert.equal(outside.publicKey, splitVectors.bobPublicKey)
-assert.match(outside.fingerprint, /^[0-9a-f]{40}$/)
-assert.throws(() => crypto.inspectExternalMailKey(bobKey, 'eve@kutup.dev'))
-assert.equal(crypto.describeExternalMailKey(bobKey).fingerprint, outside.fingerprint)
-// A key table's details (docs/plans/contact-keys.md): described, never refused.
-const details = crypto.describeExternalMailKeyDetails(bobKey, 'bob@kutup.dev')
-assert.equal(details.fingerprint, outside.fingerprint)
-assert.equal(details.state, 'usable')
-assert.equal(details.algorithm, 'ECC (Curve25519)')
-assert.equal(crypto.describeExternalMailKeyDetails(bobKey, 'eve@kutup.dev').state, 'otherAddress')
-// An address key leaves only locked with a passphrase, and comes back the same.
-const exportedKey = crypto.exportMailAddressKey(
-  masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, 'export passphrase',
-)
-assert.match(exportedKey, /^-----BEGIN PGP PRIVATE KEY BLOCK-----/)
-assert.throws(() => crypto.exportMailAddressKey(
-  masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, 'short',
-))
-assert.throws(
-  () => crypto.importMailAddressKey(masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, new TextEncoder().encode(exportedKey), 'wrong passphrase!'),
-  (error) => error === 'wrong passphrase',
-)
-const reimported = crypto.importMailAddressKey(
-  masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, new TextEncoder().encode(exportedKey), 'export passphrase',
-)
-assert.equal(reimported.fingerprint, mailVectors.fingerprint)
-// A shared mailbox's key: Alice gets a share sealed to her account key,
-// opens group mail with it, shares it with Bob's account key, and signs as
-// the group. A share opens only for its member, group and group key.
-const groupId = '5b0e7f3a-1d2c-4b8e-9f6a-7c3d2e1f0a9b'
-const aliceAccount = { server: 'kutup.dev', accountId: '3f1c9a52-6b7e-4f0e-9d1a-2c3b4d5e6f70' }
-const bobAccount = { server: 'kutup.dev', accountId: '8d2e4b61-0c3a-4e9f-b7d5-6a1f2e3c4d5b' }
-const aliceIdentity = crypto.deriveAccountIdentityKeys(mailVectors.masterKey)
-const bobIdentity = crypto.deriveAccountIdentityKeys(Buffer.alloc(32, 0x22).toString('base64'))
-const memberOf = (account, identity) => ({ account, incarnationId: identity.incarnationId, xwingPublicKey: identity.driveXwingPublicKey })
-const groupKey = crypto.generateMailGroupKey('hr@kutup.dev', groupId, 1_790_000_000, [memberOf(aliceAccount, aliceIdentity)])
-assert.equal(groupKey.shares.length, 1)
-const heldBy = (account, identity, share) => ({ account, hpkePrivateKey: identity.driveXwingPrivateKey, share, groupId, fingerprint: groupKey.fingerprint })
-const aliceHolds = heldBy(aliceAccount, aliceIdentity, groupKey.shares[0])
-const toGroup = crypto.encryptMailMessageAsGroup(aliceHolds, [groupKey.publicKey], new TextEncoder().encode('hr mail'))
-const groupMessage = new Uint8Array([...b64bytes(toGroup.keyPackets[0]), ...toGroup.dataPacket])
-const openedGroup = crypto.openMailGroupMessage(aliceHolds, groupMessage, groupKey.publicKey)
-assert.equal(new TextDecoder().decode(openedGroup.data), 'hr mail')
-assert.ok(openedGroup.signed && openedGroup.verified)
-const bobShares = crypto.reshareMailGroupKey(aliceHolds, [memberOf(bobAccount, bobIdentity)])
-assert.equal(bobShares.length, 1)
-const bobHolds = heldBy(bobAccount, bobIdentity, bobShares[0])
-assert.equal(new TextDecoder().decode(crypto.openMailGroupMessage(bobHolds, groupMessage).data), 'hr mail')
-// Bob's share is not Alice's, nor for another group.
-assert.throws(() => crypto.openMailGroupMessage({ ...bobHolds, account: aliceAccount }, groupMessage))
-assert.throws(() => crypto.openMailGroupMessage({ ...bobHolds, groupId: '00000000-0000-4000-8000-000000000000' }, groupMessage))
-assert.throws(() => crypto.openMailGroupMessage({ ...aliceHolds, share: bobShares[0] }, groupMessage))
-assert.match(crypto.encryptMailPgpAsGroup(aliceHolds, [groupKey.publicKey], new TextEncoder().encode('x')), /^-----BEGIN PGP MESSAGE-----/)
+  // PGP with outside correspondents (docs/plans/mail.md, C3): Bob's key from
+  // the split vectors stands in for an outside key.
+  const bobKey = b64bytes(splitVectors.bobPublicKey)
+  const outside = crypto.inspectExternalMailKey(bobKey, 'bob@kutup.dev')
+  assert.equal(outside.publicKey, splitVectors.bobPublicKey)
+  assert.match(outside.fingerprint, /^[0-9a-f]{40}$/)
+  assert.throws(() => crypto.inspectExternalMailKey(bobKey, 'eve@kutup.dev'))
+  assert.equal(crypto.describeExternalMailKey(bobKey).fingerprint, outside.fingerprint)
+  // A key table's details (docs/plans/contact-keys.md): described, never refused.
+  const details = crypto.describeExternalMailKeyDetails(bobKey, 'bob@kutup.dev')
+  assert.equal(details.fingerprint, outside.fingerprint)
+  assert.equal(details.state, 'usable')
+  assert.equal(details.algorithm, 'ECC (Curve25519)')
+  assert.equal(crypto.describeExternalMailKeyDetails(bobKey, 'eve@kutup.dev').state, 'otherAddress')
+  // An address key leaves only locked with a passphrase, and comes back the same.
+  const exportedKey = crypto.exportMailAddressKey(
+    masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, 'export passphrase',
+  )
+  assert.match(exportedKey, /^-----BEGIN PGP PRIVATE KEY BLOCK-----/)
+  assert.throws(() => crypto.exportMailAddressKey(
+    masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, 'short',
+  ))
+  assert.throws(
+    () => crypto.importMailAddressKey(masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, new TextEncoder().encode(exportedKey), 'wrong passphrase!'),
+    (error) => error === 'wrong passphrase',
+  )
+  const reimported = crypto.importMailAddressKey(
+    masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, new TextEncoder().encode(exportedKey), 'export passphrase',
+  )
+  assert.equal(reimported.fingerprint, mailVectors.fingerprint)
+  // A shared mailbox's key: Alice gets a share sealed to her account key,
+  // opens group mail with it, shares it with Bob's account key, and signs as
+  // the group. A share opens only for its member, group and group key.
+  const groupId = '5b0e7f3a-1d2c-4b8e-9f6a-7c3d2e1f0a9b'
+  const aliceAccount = { server: 'kutup.dev', accountId: '3f1c9a52-6b7e-4f0e-9d1a-2c3b4d5e6f70' }
+  const bobAccount = { server: 'kutup.dev', accountId: '8d2e4b61-0c3a-4e9f-b7d5-6a1f2e3c4d5b' }
+  const aliceIdentity = crypto.deriveAccountIdentityKeys(mailVectors.masterKey)
+  const bobIdentity = crypto.deriveAccountIdentityKeys(Buffer.alloc(32, 0x22).toString('base64'))
+  const memberOf = (account, identity) => ({ account, incarnationId: identity.incarnationId, xwingPublicKey: identity.driveXwingPublicKey })
+  const groupKey = crypto.generateMailGroupKey('hr@kutup.dev', groupId, 1_790_000_000, [memberOf(aliceAccount, aliceIdentity)])
+  assert.equal(groupKey.shares.length, 1)
+  const heldBy = (account, identity, share) => ({ account, hpkePrivateKey: identity.driveXwingPrivateKey, share, groupId, fingerprint: groupKey.fingerprint })
+  const aliceHolds = heldBy(aliceAccount, aliceIdentity, groupKey.shares[0])
+  const toGroup = crypto.encryptMailMessageAsGroup(aliceHolds, [groupKey.publicKey], new TextEncoder().encode('hr mail'))
+  const groupMessage = new Uint8Array([...b64bytes(toGroup.keyPackets[0]), ...toGroup.dataPacket])
+  const openedGroup = crypto.openMailGroupMessage(aliceHolds, groupMessage, groupKey.publicKey)
+  assert.equal(new TextDecoder().decode(openedGroup.data), 'hr mail')
+  assert.ok(openedGroup.signed && openedGroup.verified)
+  const bobShares = crypto.reshareMailGroupKey(aliceHolds, [memberOf(bobAccount, bobIdentity)])
+  assert.equal(bobShares.length, 1)
+  const bobHolds = heldBy(bobAccount, bobIdentity, bobShares[0])
+  assert.equal(new TextDecoder().decode(crypto.openMailGroupMessage(bobHolds, groupMessage).data), 'hr mail')
+  // Bob's share is not Alice's, nor for another group.
+  assert.throws(() => crypto.openMailGroupMessage({ ...bobHolds, account: aliceAccount }, groupMessage))
+  assert.throws(() => crypto.openMailGroupMessage({ ...bobHolds, groupId: '00000000-0000-4000-8000-000000000000' }, groupMessage))
+  assert.throws(() => crypto.openMailGroupMessage({ ...aliceHolds, share: bobShares[0] }, groupMessage))
+  assert.match(crypto.encryptMailPgpAsGroup(aliceHolds, [groupKey.publicKey], new TextEncoder().encode('x')), /^-----BEGIN PGP MESSAGE-----/)
 
-// The shared mailbox's key lists: signed by its signing key, never the
-// server's. The checked-in chains verify or are refused as in Rust; a new
-// signer's seed stays in WASM and reaches owners and managers as shares.
-const chainVectors = JSON.parse(
-  await readFile(`${root}/crates/kutup-crypto/tests/vectors/mail-group-chain-v1.json`, 'utf8'),
-)
-const verifyChain = (chain) => crypto.verifyMailGroupKeyChain(chainVectors.groupId, chain.firstSigner, chain.lists, chain.handovers)
-const validChain = verifyChain(chainVectors.valid)
-assert.equal(validChain.sequence, 3)
-assert.deepEqual(validChain.digests, chainVectors.validDigests)
-for (const refused of ['serverForged', 'oldSignerFork', 'missingHandover']) assert.throws(() => verifyChain(chainVectors[refused]), undefined, refused)
-assert.equal(verifyChain(chainVectors.adminRestart).sequence, 1)
-const groupFirstList = { address: 'hr@kutup.dev', sequence: 1, issuedAt: '2026-10-16T12:00:00Z', keys: [{ fingerprint: groupKey.fingerprint, sha256Fingerprint: groupKey.sha256Fingerprint, primary: true, flags: 3 }] }
-const firstSigner = crypto.newMailGroupSigner(groupId, [memberOf(aliceAccount, aliceIdentity)], groupFirstList, undefined, undefined)
-assert.equal(firstSigner.handover, undefined)
-const aliceSigns = { account: aliceAccount, hpkePrivateKey: aliceIdentity.driveXwingPrivateKey, groupId, signer: firstSigner.publicKey, signingShare: firstSigner.shares[0] }
-const groupSecondList = crypto.signMailGroupKeyList(aliceSigns, { ...groupFirstList, sequence: 2, previousHash: firstSigner.keyList.hash })
-const grown = crypto.verifyMailGroupKeyChain(groupId, firstSigner.publicKey, [firstSigner.keyList, groupSecondList], [])
-assert.equal(grown.sequence, 2)
-// Alice hands the lists over to a new signer Bob holds; Bob's share of the
-// first signer opens for him.
-const handedOver = crypto.newMailGroupSigner(groupId, [memberOf(bobAccount, bobIdentity)], { ...groupFirstList, sequence: 3, previousHash: groupSecondList.hash }, aliceSigns, groupSecondList.hash)
-const third = crypto.verifyMailGroupKeyChain(groupId, firstSigner.publicKey, [firstSigner.keyList, groupSecondList, handedOver.keyList], [handedOver.handover])
-assert.deepEqual(third.signers, [firstSigner.publicKey, handedOver.publicKey])
-const bobSignerShare = crypto.reshareMailGroupSigner(aliceSigns, [memberOf(bobAccount, bobIdentity)])[0]
-crypto.signMailGroupKeyList({ ...aliceSigns, account: bobAccount, hpkePrivateKey: bobIdentity.driveXwingPrivateKey, signingShare: bobSignerShare }, groupFirstList)
-assert.throws(() => crypto.signMailGroupKeyList({ ...aliceSigns, signingShare: bobSignerShare }, groupFirstList))
-const armoredPgp = crypto.encryptMailPgp(
-  masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint,
-  [splitVectors.bobPublicKey, mailVectors.publicKey], new TextEncoder().encode('pgp to bob'),
-)
-assert.match(armoredPgp, /^-----BEGIN PGP MESSAGE-----/)
-const ownPgp = openAs(new TextEncoder().encode(armoredPgp), mailVectors.publicKey)
-assert.equal(new TextDecoder().decode(ownPgp.data), 'pgp to bob')
-assert.equal(ownPgp.verified, true)
-assert.throws(() => crypto.verifyMailCleartext('not signed', undefined))
-// Encrypt and Sign per message (docs/plans/mail-encrypt-sign.md).
-const unsignedPgp = crypto.encryptMailPgpUnsigned([mailVectors.publicKey], new TextEncoder().encode('no signature'))
-const openedUnsigned = openAs(new TextEncoder().encode(unsignedPgp), mailVectors.publicKey)
-assert.equal(new TextDecoder().decode(openedUnsigned.data), 'no signature')
-assert.equal(openedUnsigned.signed, false)
-const unsignedSplit = crypto.encryptMailMessageUnsigned([mailVectors.publicKey], new TextEncoder().encode('split, unsigned'))
-assert.equal(unsignedSplit.keyPackets.length, 1)
-unsignedSplit.free()
-const signedPart = new TextEncoder().encode('Content-Type: text/plain\r\n\r\nsigned only\r\n')
-const detached = crypto.signMailDetached(masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, signedPart)
-assert.match(detached, /^-----BEGIN PGP SIGNATURE-----/)
-assert.equal(crypto.verifyMailDetachedSignature(new TextEncoder().encode(detached), signedPart, mailVectors.publicKey), true)
-assert.equal(crypto.verifyMailDetachedSignature(new TextEncoder().encode(detached), new TextEncoder().encode('changed'), mailVectors.publicKey), false)
-// Inline PGP, signed only: a cleartext signature that verifies.
-const cleartext = crypto.signMailCleartext(masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, 'İmzalı metin.\n')
-assert.match(cleartext, /^-----BEGIN PGP SIGNED MESSAGE-----/)
-const checkedCleartext = crypto.verifyMailCleartext(cleartext, mailVectors.publicKey)
-assert.equal(checkedCleartext.verified, true)
-assert.equal(checkedCleartext.text.trim(), 'İmzalı metin.')
-assert.equal(crypto.verifyMailCleartext(cleartext.replace('metin', 'yazı'), mailVectors.publicKey).verified, false)
+  // The shared mailbox's key lists: signed by its signing key, never the
+  // server's. The checked-in chains verify or are refused as in Rust; a new
+  // signer's seed stays in WASM and reaches owners and managers as shares.
+  const chainVectors = JSON.parse(
+    await readFile(`${root}/crates/kutup-crypto/tests/vectors/mail-group-chain-v1.json`, 'utf8'),
+  )
+  const verifyChain = (chain) => crypto.verifyMailGroupKeyChain(chainVectors.groupId, chain.firstSigner, chain.lists, chain.handovers)
+  const validChain = verifyChain(chainVectors.valid)
+  assert.equal(validChain.sequence, 3)
+  assert.deepEqual(validChain.digests, chainVectors.validDigests)
+  for (const refused of ['serverForged', 'oldSignerFork', 'missingHandover']) assert.throws(() => verifyChain(chainVectors[refused]), undefined, refused)
+  assert.equal(verifyChain(chainVectors.adminRestart).sequence, 1)
+  const groupFirstList = { address: 'hr@kutup.dev', sequence: 1, issuedAt: '2026-10-16T12:00:00Z', keys: [{ fingerprint: groupKey.fingerprint, sha256Fingerprint: groupKey.sha256Fingerprint, primary: true, flags: 3 }] }
+  const firstSigner = crypto.newMailGroupSigner(groupId, [memberOf(aliceAccount, aliceIdentity)], groupFirstList, undefined, undefined)
+  assert.equal(firstSigner.handover, undefined)
+  const aliceSigns = { account: aliceAccount, hpkePrivateKey: aliceIdentity.driveXwingPrivateKey, groupId, signer: firstSigner.publicKey, signingShare: firstSigner.shares[0] }
+  const groupSecondList = crypto.signMailGroupKeyList(aliceSigns, { ...groupFirstList, sequence: 2, previousHash: firstSigner.keyList.hash })
+  const grown = crypto.verifyMailGroupKeyChain(groupId, firstSigner.publicKey, [firstSigner.keyList, groupSecondList], [])
+  assert.equal(grown.sequence, 2)
+  // Alice hands the lists over to a new signer Bob holds; Bob's share of the
+  // first signer opens for him.
+  const handedOver = crypto.newMailGroupSigner(groupId, [memberOf(bobAccount, bobIdentity)], { ...groupFirstList, sequence: 3, previousHash: groupSecondList.hash }, aliceSigns, groupSecondList.hash)
+  const third = crypto.verifyMailGroupKeyChain(groupId, firstSigner.publicKey, [firstSigner.keyList, groupSecondList, handedOver.keyList], [handedOver.handover])
+  assert.deepEqual(third.signers, [firstSigner.publicKey, handedOver.publicKey])
+  const bobSignerShare = crypto.reshareMailGroupSigner(aliceSigns, [memberOf(bobAccount, bobIdentity)])[0]
+  crypto.signMailGroupKeyList({ ...aliceSigns, account: bobAccount, hpkePrivateKey: bobIdentity.driveXwingPrivateKey, signingShare: bobSignerShare }, groupFirstList)
+  assert.throws(() => crypto.signMailGroupKeyList({ ...aliceSigns, signingShare: bobSignerShare }, groupFirstList))
+  const armoredPgp = crypto.encryptMailPgp(
+    masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint,
+    [splitVectors.bobPublicKey, mailVectors.publicKey], new TextEncoder().encode('pgp to bob'),
+  )
+  assert.match(armoredPgp, /^-----BEGIN PGP MESSAGE-----/)
+  const ownPgp = openAs(new TextEncoder().encode(armoredPgp), mailVectors.publicKey)
+  assert.equal(new TextDecoder().decode(ownPgp.data), 'pgp to bob')
+  assert.equal(ownPgp.verified, true)
+  assert.throws(() => crypto.verifyMailCleartext('not signed', undefined))
+  // Encrypt and Sign per message (docs/plans/mail-encrypt-sign.md).
+  const unsignedPgp = crypto.encryptMailPgpUnsigned([mailVectors.publicKey], new TextEncoder().encode('no signature'))
+  const openedUnsigned = openAs(new TextEncoder().encode(unsignedPgp), mailVectors.publicKey)
+  assert.equal(new TextDecoder().decode(openedUnsigned.data), 'no signature')
+  assert.equal(openedUnsigned.signed, false)
+  const unsignedSplit = crypto.encryptMailMessageUnsigned([mailVectors.publicKey], new TextEncoder().encode('split, unsigned'))
+  assert.equal(unsignedSplit.keyPackets.length, 1)
+  unsignedSplit.free()
+  const signedPart = new TextEncoder().encode('Content-Type: text/plain\r\n\r\nsigned only\r\n')
+  const detached = crypto.signMailDetached(masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, signedPart)
+  assert.match(detached, /^-----BEGIN PGP SIGNATURE-----/)
+  assert.equal(crypto.verifyMailDetachedSignature(new TextEncoder().encode(detached), signedPart, mailVectors.publicKey), true)
+  assert.equal(crypto.verifyMailDetachedSignature(new TextEncoder().encode(detached), new TextEncoder().encode('changed'), mailVectors.publicKey), false)
+  // Inline PGP, signed only: a cleartext signature that verifies.
+  const cleartext = crypto.signMailCleartext(masterKeySet(mailVectors.masterKey), mailVectors.binding, mailVectors.address, aliceEnvelope, mailVectors.fingerprint, 'İmzalı metin.\n')
+  assert.match(cleartext, /^-----BEGIN PGP SIGNED MESSAGE-----/)
+  const checkedCleartext = crypto.verifyMailCleartext(cleartext, mailVectors.publicKey)
+  assert.equal(checkedCleartext.verified, true)
+  assert.equal(checkedCleartext.text.trim(), 'İmzalı metin.')
+  assert.equal(crypto.verifyMailCleartext(cleartext.replace('metin', 'yazı'), mailVectors.publicKey).verified, false)
+
+}
 
 // Contacts (docs/plans/contacts.md): bound to the account's key binding.
 const contactVectors = JSON.parse(
@@ -1403,7 +1413,7 @@ assert.equal(crypto.incarnationIdOfAuthority(iv.authorityPublicKey), crypto.deri
 // the keys its identity root derives, and the event and metadata (signed by
 // the mail vectors' address key) open as the Rust vectors say; the refused
 // ones don't.
-if (build === 'crypto') {
+if (build !== 'crypto-calendar') {
   for (const name of ['createCalendar', 'unlockCalendar', 'unlockSharedCalendar', 'rotateCalendar', 'createCalendarLink', 'openCalendarLink', 'calendarTimeZones', 'calendarOccurrences', 'calendarRuleText']) {
     assert.equal(crypto[name], undefined, `${name} is in the plain crypto build`)
   }

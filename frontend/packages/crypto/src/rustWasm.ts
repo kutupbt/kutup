@@ -5,8 +5,8 @@ import type { IdentityRoot, ObjectIdKey } from './accountRoots'
 import type { MasterKeys, MasterKeysBytes } from './masterKeys'
 import { freshUrl, retryLoad } from './retry'
 
-// The runtime's path is its build (`crypto-wasm`, or `crypto-calendar-wasm`
-// for the apps with calendars) and its content hash (the build passes it in,
+// The runtime's path is its build (`crypto-wasm`; `crypto-mail-wasm` for
+// Mail; `crypto-calendar-wasm` for the apps with calendars) and its content hash (the build passes it in,
 // @kutup/config/vite), so a new build is a new URL and the files can be
 // cached for good. Without it (tests) the files are looked for directly
 // under /crypto-wasm/.
@@ -915,6 +915,48 @@ export interface OpaqueRegistrationHandle {
   /** Wipes the state and the export key. */
   close(): void
   free(): void
+}
+
+declare const __KUTUP_CRYPTO_MAIL_WASM__: string | undefined
+const MAIL_BASE =
+  typeof __KUTUP_CRYPTO_MAIL_WASM__ === 'string' && /\/[0-9a-f]{16}$/.test(__KUTUP_CRYPTO_MAIL_WASM__) ? `/${__KUTUP_CRYPTO_MAIL_WASM__}` : null
+let mailPromise: Promise<CryptoWasmModule> | null = null
+
+/** OpenPGP is not in this app's runtimes (docs/plans/crypto-wasm-split.md): the app must list `crypto-mail`. */
+export class MailRuntimeMissingError extends Error {
+  constructor() {
+    super("OpenPGP is not in this app's runtime")
+    this.name = 'MailRuntimeMissingError'
+  }
+}
+
+/**
+ * The runtime with Mail's OpenPGP (docs/plans/crypto-wasm-split.md): the
+ * app's own where it carries it (`crypto-mail` in Mail, `crypto-calendar` in
+ * Calendar), else `crypto-mail` beside it, loaded the first time OpenPGP is
+ * needed (Account's keys, a contact's keys). The two share no state: every
+ * call takes its keys.
+ */
+export async function getMailCryptoWasm(): Promise<CryptoWasmModule> {
+  if (BASE.startsWith('/crypto-mail-wasm') || BASE.startsWith('/crypto-calendar-wasm')) return getCryptoWasm()
+  // Tests load the runtime built with OpenPGP under the base path.
+  if (!MAIL_BASE) {
+    if (BASE === '/crypto-wasm') return getCryptoWasm()
+    throw new MailRuntimeMissingError()
+  }
+  if (!mailPromise) {
+    const moduleUrl = `${MAIL_BASE}/kutup_crypto_wasm.js`
+    mailPromise = retryLoad(async (n) => {
+      const url = n === 0 ? moduleUrl : freshUrl(moduleUrl, n)
+      const module = (await import(/* @vite-ignore */ url)) as CryptoWasmModule
+      await module.default({ module_or_path: `${MAIL_BASE}/kutup_crypto_wasm_bg.wasm` })
+      return module
+    })
+    mailPromise.catch(() => {
+      mailPromise = null
+    })
+  }
+  return mailPromise
 }
 
 declare const __KUTUP_CRYPTO_CALENDAR_WASM__: string | undefined

@@ -12,7 +12,7 @@
     "build:mail-search-wasm": "bash ../scripts/build-mail-search-wasm.sh",
     "build:calendar-ics-wasm": "bash ../scripts/build-calendar-ics-wasm.sh",
     "build:wasm": "pnpm run build:crypto-wasm && pnpm run build:chat-wasm && pnpm run build:pass-wasm && pnpm run build:mail-search-wasm && pnpm run build:calendar-ics-wasm",
-    "test:crypto-wasm": "node ../scripts/test-crypto-wasm.mjs crypto && node ../scripts/test-crypto-wasm.mjs crypto-calendar && node ../scripts/check-wasm-size.mjs",
+    "test:crypto-wasm": "node ../scripts/test-crypto-wasm.mjs crypto && node ../scripts/test-crypto-wasm.mjs crypto-mail && node ../scripts/test-crypto-wasm.mjs crypto-calendar && node ../scripts/check-wasm-size.mjs",
     "test:pass-wasm": "node ../scripts/test-pass-wasm.mjs",
     "test:mail-search-wasm": "node ../scripts/test-mail-search-wasm.mjs",
     "test:calendar-ics-wasm": "node ../scripts/test-calendar-ics-wasm.mjs",

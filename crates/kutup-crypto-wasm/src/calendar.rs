@@ -18,7 +18,8 @@ use kutup_crypto::calendar_recurrence;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
-use crate::{account_keys, decode_canonical_base64, js_error, open_mail_secret};
+use crate::mail::open_mail_secret;
+use crate::{account_keys, decode_canonical_base64, js_error};
 
 pub(crate) fn crypto_error(error: kutup_crypto::error::CryptoError) -> JsValue {
     js_error(&error.to_string())

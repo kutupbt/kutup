@@ -251,15 +251,14 @@ log for remote lookups. Needs no format change: it logs the already-signed
 account ids, key bindings and `AccountRenameV1` chains
 (docs/plans/account-ids.md).
 
-### Split the crypto WASM (after the wipe)
+### Split the crypto WASM: further parts (after the OpenPGP split)
 
-The crypto runtime is one module every app loads, and it is close to its size
-budget (`frontend/wasm-budgets.json`, raised 2026-11-16 for the identity root,
-the block format and the master-key rotation). Split it so each app loads only
-what it uses: a core (account records, master keys, roots, the account head)
-plus parts loaded on demand for Drive blocks, account and identity work, and
-Chat. It changes no stored format, so it waits until after the wipe; each
-part then gets its own budget.
+Mail's OpenPGP, about 45 % of the crypto runtime, is split out into
+`crypto-mail` (docs/plans/crypto-wasm-split.md, 2026-12-04): `crypto` went
+from 1,899,311 to 820,280 bytes gzipped. The rest of the original idea (a
+core plus Drive blocks, account and identity work loaded on demand) is left
+until the base runtime grows near its budget again; each part would get its
+own budget.
 
 ### Chat backup: the reducer and content schema in Rust (after the wipe)
 

@@ -1,6 +1,6 @@
 # Split the crypto WASM: OpenPGP out of the base runtime (proposal)
 
-Status: **proposal, 2026-12-04**, for review. The roadmap's "Split the crypto
+Status: **approved 2026-12-04** (both questions: beside it, on first use), **built** (see "As built"). The roadmap's "Split the crypto
 WASM" (due since the wipe; both crypto runtimes reached their budgets again
 on 2026-12-04, raised by 50000 as a stopgap).
 
@@ -84,3 +84,41 @@ the numbers above suggest OpenPGP alone is the step worth taking now.
    settings stay light. Proposed: beside it, on first use.
 2. Contacts uses one export (describing a pasted key). Same choice; proposed:
    beside it, on first use.
+
+## Decisions (the user, 2026-12-04)
+
+1. Account loads `crypto` and `crypto-mail` beside it on first use.
+2. Contacts the same.
+
+## As built
+
+| Runtime | Gzipped | Budget |
+|---|---|---|
+| `crypto` | 820,280 bytes (was 1,899,311) | 862,000 |
+| `crypto-mail` | 1,872,181 bytes | 1,966,000 |
+| `crypto-calendar` | 2,217,748 bytes (unchanged) | 2,245,000 |
+
+- **Every app lists `crypto-mail`** beside its own runtime, not only Account
+  and Contacts: `contacts-core` reads a contact's keys with OpenPGP
+  (`describeExternalMailKey`) whenever it loads a contact that has any, and
+  Chat, Drive, Photos, Pass, Maps and Office load contacts (suggestions,
+  "Save contact", the share dialogs through `drive-ui`). The runtime is
+  fetched only when a contact with keys is read, so an app without such
+  contacts never downloads it. Without it, those contacts would read as
+  keyless and, saved back, lose their keys: `withFingerprints` now lets a
+  missing runtime (`MailRuntimeMissingError`) through instead of dropping
+  the key, and `packages/config/src/wasmRuntimes.test.ts` fails for an app
+  whose own runtime lacks OpenPGP and does not list `crypto-mail`.
+- **The loader:** `getMailCryptoWasm()` returns the app's own runtime where it
+  carries OpenPGP (`crypto-mail` in Mail, `crypto-calendar` in Calendar),
+  else loads `crypto-mail` from `__KUTUP_CRYPTO_MAIL_WASM__` beside it, as
+  `getCalendarCryptoWasm()` does. `@kutup/crypto/mailKey` uses it for every
+  call.
+- **The crate:** `kutup-crypto-wasm` gains a `mail` feature; the OpenPGP
+  exports and their helpers moved to `src/mail.rs` behind it; `calendar`
+  implies it.
+- **Serving:** the frontend container's WASM routes include
+  `crypto-mail-wasm` (`frontend/docker/40-kutup-hosts.sh`).
+- **Tests:** `test-crypto-wasm.mjs` runs on all three builds: OpenPGP vectors
+  on `crypto-mail` and `crypto-calendar`, and `crypto` must carry none of the
+  30 OpenPGP exports.

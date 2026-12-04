@@ -560,16 +560,21 @@ Two web servers stand between a browser and the backend, with different jobs.
 
 **Browser cryptography runtimes.** Rust code runs in the browser as WASM
 runtimes, each a separate file under its app's origin and loaded under the
-CSP's `wasm-unsafe-eval` only: `crypto` (every app), `crypto-calendar`
-(Calendar: event keys, sharing, recurrence), `calendar-ics` (`.ics` import
-and export, loaded only when a file is imported or exported), `chat`,
-`pass` and `mail-search`. Each has a gzipped size budget
+CSP's `wasm-unsafe-eval` only: `crypto` (every app, without OpenPGP),
+`crypto-mail` (the same with Mail's OpenPGP: Mail's own runtime, and loaded
+beside `crypto` the first time another app needs OpenPGP, for Account's
+encryption keys or a contact's key), `crypto-calendar` (Calendar: OpenPGP,
+event keys, sharing, recurrence), `calendar-ics` (`.ics` import and export,
+loaded only when a file is imported or exported), `chat`, `pass` and
+`mail-search`. Each has a gzipped size budget
 (`frontend/wasm-budgets.json`) that the web gate enforces. A runtime near
 its budget is split, not given a bigger one: `calendar-ics` was split off
 `crypto-calendar` when import and export took it past its budget, after
 building the crypto crate for size (`opt-level = "s"`) was measured and
 refused because it made 4 MiB block sealing 22–33 % slower
-([`plans/calendar.md`](plans/calendar.md) E2c).
+([`plans/calendar.md`](plans/calendar.md) E2c); OpenPGP (rPGP, about 45 % of
+the code) was split off `crypto` into `crypto-mail`, taking `crypto` from
+1.9 MB to 0.82 MB gzipped ([`plans/crypto-wasm-split.md`](plans/crypto-wasm-split.md)).
 
 ---
 

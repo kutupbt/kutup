@@ -10,9 +10,12 @@ if ! command -v wasm-bindgen >/dev/null 2>&1; then
   exit 1
 fi
 
-# Two runtimes from the one crate: `crypto` for every app, and
-# `crypto-calendar` (the `calendar` feature: calendars and the time zone
-# database) for the apps that need it, which load it instead of `crypto`.
+# Three runtimes from the one crate (docs/plans/crypto-wasm-split.md):
+# `crypto` for every app, without OpenPGP; `crypto-mail` (the `mail`
+# feature: Mail's OpenPGP), which Mail loads instead of `crypto` and Account
+# and Contacts beside it on first use; and `crypto-calendar` (the `calendar`
+# feature: OpenPGP, calendars and the time zone database) for the apps that
+# need it, which load it instead of `crypto`.
 build() {
   local out="$1"
   shift
@@ -33,4 +36,5 @@ build() {
 }
 
 build "$OUT"
+build "$ROOT/frontend/wasm/crypto-mail-wasm" --features mail
 build "$ROOT/frontend/wasm/crypto-calendar-wasm" --features calendar

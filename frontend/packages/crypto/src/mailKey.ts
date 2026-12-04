@@ -1,7 +1,7 @@
 import type { MasterKeys } from './masterKeys'
 import type { IdentityRoot } from './accountRoots'
 import type { AccountRef } from './accountRef'
-import { getCryptoWasm } from './rustWasm'
+import { getMailCryptoWasm } from './rustWasm'
 
 // Mail address keys (docs/plans/mail-address-keys.md): OpenPGP keys per
 // address, generated and sealed in Rust (kutup-crypto `mail_key`); the secret
@@ -53,7 +53,7 @@ export async function generateMailAddressKey(
   createdAt: Date = new Date(),
 ): Promise<GeneratedMailAddressKey> {
   const seconds = Math.floor(createdAt.getTime() / 1000)
-  return (await getCryptoWasm()).generateMailAddressKey(masterKeys, binding, address, seconds)
+  return (await getMailCryptoWasm()).generateMailAddressKey(masterKeys, binding, address, seconds)
 }
 
 /** Shortest passphrase an exported key may be locked with (kutup-crypto `MIN_EXPORT_PASSPHRASE_CHARS`). */
@@ -61,7 +61,7 @@ export const MIN_MAIL_KEY_PASSPHRASE = 8
 
 /** An address key as an armored OpenPGP secret key file locked with `passphrase`. */
 export async function exportMailAddressKey(key: SealedMailKey, passphrase: string): Promise<string> {
-  return (await getCryptoWasm()).exportMailAddressKey(key.masterKeys, key.binding, key.address, key.envelope, key.fingerprint, passphrase)
+  return (await getMailCryptoWasm()).exportMailAddressKey(key.masterKeys, key.binding, key.address, key.envelope, key.fingerprint, passphrase)
 }
 
 /** The passphrase does not open the key file. */
@@ -83,7 +83,7 @@ export async function importMailAddressKey(
   passphrase: string,
 ): Promise<GeneratedMailAddressKey> {
   try {
-    return (await getCryptoWasm()).importMailAddressKey(masterKeys, binding, address, file, passphrase)
+    return (await getMailCryptoWasm()).importMailAddressKey(masterKeys, binding, address, file, passphrase)
   } catch (error) {
     // WASM throws its messages as strings.
     if (error === 'wrong passphrase' || (error instanceof Error && error.message === 'wrong passphrase')) throw new WrongKeyPassphrase()
@@ -95,16 +95,16 @@ export async function inspectMailAddressPublicKey(
   publicKeyBase64: string,
   address: string,
 ): Promise<{ fingerprint: string; sha256Fingerprint: string; createdAt: number }> {
-  return (await getCryptoWasm()).inspectMailAddressPublicKey(publicKeyBase64, address)
+  return (await getMailCryptoWasm()).inspectMailAddressPublicKey(publicKeyBase64, address)
 }
 
 export async function armorMailPublicKey(publicKeyBase64: string): Promise<string> {
-  return (await getCryptoWasm()).armorMailPublicKey(publicKeyBase64)
+  return (await getMailCryptoWasm()).armorMailPublicKey(publicKeyBase64)
 }
 
 /** Signs a key list with the account authority (from its identity root). */
 export async function signMailKeyList(identityRoot: IdentityRoot, list: MailKeyListInput): Promise<SignedMailKeyList> {
-  return (await getCryptoWasm()).signMailKeyList(identityRoot, list)
+  return (await getMailCryptoWasm()).signMailKeyList(identityRoot, list)
 }
 
 /**
@@ -115,7 +115,7 @@ export async function signMailKeyList(identityRoot: IdentityRoot, list: MailKeyL
 export async function foldAddress(address: string): Promise<string | null> {
   const at = address.lastIndexOf('@')
   if (at <= 0 || at === address.length - 1) return null
-  const local = (await getCryptoWasm()).foldName(address.slice(0, at))
+  const local = (await getMailCryptoWasm()).foldName(address.slice(0, at))
   return local ? `${local}@${address.slice(at + 1).toLowerCase()}` : null
 }
 
@@ -143,7 +143,7 @@ export async function verifyMailGroupKeyChain(
   lists: { data: string; signature: string }[],
   handovers: string[],
 ): Promise<GroupKeyChainView> {
-  const view = (await getCryptoWasm()).verifyMailGroupKeyChain(groupId, firstSigner, lists, handovers)
+  const view = (await getMailCryptoWasm()).verifyMailGroupKeyChain(groupId, firstSigner, lists, handovers)
   return { ...view, newest: view.newest as SignedMailKeyList }
 }
 
@@ -169,7 +169,7 @@ function signerHolder(holder: GroupSignerHolder) {
 
 /** Signs a shared mailbox's next key list with its signer in force. */
 export async function signMailGroupKeyList(holder: GroupSignerHolder, list: MailKeyListInput): Promise<SignedMailKeyList> {
-  return (await getCryptoWasm()).signMailGroupKeyList(signerHolder(holder), list) as SignedMailKeyList
+  return (await getMailCryptoWasm()).signMailGroupKeyList(signerHolder(holder), list) as SignedMailKeyList
 }
 
 /** A new signer for the shared mailbox: shared to `members` (its owners and managers), signing `list`, handed over from `outgoing` when there is one. */
@@ -179,7 +179,7 @@ export async function newMailGroupSigner(
   list: MailKeyListInput,
   outgoing?: { holder: GroupSignerHolder; previousListHash: string },
 ): Promise<{ publicKey: string; shares: string[]; keyList: SignedMailKeyList; handover?: string }> {
-  const made = (await getCryptoWasm()).newMailGroupSigner(
+  const made = (await getMailCryptoWasm()).newMailGroupSigner(
     groupId,
     memberInputs(members),
     list,
@@ -191,7 +191,7 @@ export async function newMailGroupSigner(
 
 /** The signer in force's seed shared with more owners and managers. */
 export async function reshareMailGroupSigner(holder: GroupSignerHolder, members: GroupKeyMember[]): Promise<string[]> {
-  return (await getCryptoWasm()).reshareMailGroupSigner(signerHolder(holder), memberInputs(members))
+  return (await getMailCryptoWasm()).reshareMailGroupSigner(signerHolder(holder), memberInputs(members))
 }
 
 export async function verifyMailKeyList(
@@ -199,7 +199,7 @@ export async function verifyMailKeyList(
   authorityPublicKeyBase64: string,
   previous?: { data: string; signature: string },
 ): Promise<SignedMailKeyList> {
-  return (await getCryptoWasm()).verifyMailKeyList(
+  return (await getMailCryptoWasm()).verifyMailKeyList(
     list.data,
     list.signature,
     authorityPublicKeyBase64,
@@ -231,7 +231,7 @@ export interface OpenedMail {
  * `senderPublicKey` (base64), checks its signature too.
  */
 export async function openMailMessage(key: SealedMailKey, message: Uint8Array, senderPublicKey?: string): Promise<OpenedMail> {
-  const opened = (await getCryptoWasm()).openMailMessage(
+  const opened = (await getMailCryptoWasm()).openMailMessage(
     key.masterKeys,
     key.binding,
     key.address,
@@ -253,7 +253,7 @@ export async function openMailMessage(key: SealedMailKey, message: Uint8Array, s
  * no other key opens one, and a forwarding key opens nothing else.
  */
 export async function openForwardedMailMessage(key: SealedMailKey, message: Uint8Array, senderPublicKey?: string): Promise<OpenedMail> {
-  const opened = (await getCryptoWasm()).openForwardedMailMessage(
+  const opened = (await getMailCryptoWasm()).openForwardedMailMessage(
     key.masterKeys,
     key.binding,
     key.address,
@@ -291,7 +291,7 @@ export async function makeMailForwarding(
   createdAt: Date,
   expiresAt: Date,
 ): Promise<MailForwardingMaterial> {
-  return (await getCryptoWasm()).makeMailForwarding(
+  return (await getMailCryptoWasm()).makeMailForwarding(
     key.masterKeys,
     key.binding,
     key.address,
@@ -324,7 +324,7 @@ export async function acceptMailForwarding(
   forwardingId: string,
   activation: string,
 ): Promise<AcceptedMailForwarding> {
-  return (await getCryptoWasm()).acceptMailForwarding(
+  return (await getMailCryptoWasm()).acceptMailForwarding(
     key.masterKeys,
     key.binding,
     key.address,
@@ -350,7 +350,7 @@ export interface SealedMail {
  * mail between Kutup users.
  */
 export async function encryptMailMessage(key: SealedMailKey, recipientPublicKeys: string[], plaintext: Uint8Array): Promise<SealedMail> {
-  const sealed = (await getCryptoWasm()).encryptMailMessage(
+  const sealed = (await getMailCryptoWasm()).encryptMailMessage(
     key.masterKeys,
     key.binding,
     key.address,
@@ -379,12 +379,12 @@ export interface ExternalMailKey {
  * a user ID for the address and an encryption subkey. Armored or binary.
  */
 export async function inspectExternalMailKey(publicKey: Uint8Array, address: string): Promise<ExternalMailKey> {
-  return (await getCryptoWasm()).inspectExternalMailKey(publicKey, address)
+  return (await getMailCryptoWasm()).inspectExternalMailKey(publicKey, address)
 }
 
 /** An outside key as it is, unchecked: for showing a pinned key, even an expired one. */
 export async function describeExternalMailKey(publicKey: Uint8Array): Promise<ExternalMailKey> {
-  return (await getCryptoWasm()).describeExternalMailKey(publicKey)
+  return (await getMailCryptoWasm()).describeExternalMailKey(publicKey)
 }
 
 /** An outside key as a contact's key table lists it (Proton's ContactKeysTable). */
@@ -398,7 +398,7 @@ export interface ExternalMailKeyDetails extends ExternalMailKey {
 
 /** {@link describeExternalMailKey} with type, expiry and where the key stands for `address` now. */
 export async function describeExternalMailKeyDetails(publicKey: Uint8Array, address: string): Promise<ExternalMailKeyDetails> {
-  return (await getCryptoWasm()).describeExternalMailKeyDetails(publicKey, address)
+  return (await getMailCryptoWasm()).describeExternalMailKeyDetails(publicKey, address)
 }
 
 /**
@@ -406,7 +406,7 @@ export async function describeExternalMailKeyDetails(publicKey: Uint8Array, addr
  * the armored message for a PGP/MIME `multipart/encrypted` part.
  */
 export async function encryptMailPgp(key: SealedMailKey, recipientPublicKeys: string[], plaintext: Uint8Array): Promise<string> {
-  return (await getCryptoWasm()).encryptMailPgp(
+  return (await getMailCryptoWasm()).encryptMailPgp(
     key.masterKeys,
     key.binding,
     key.address,
@@ -419,12 +419,12 @@ export async function encryptMailPgp(key: SealedMailKey, recipientPublicKeys: st
 
 /** Whether a `multipart/signed` signature signs `content` with the key (base64). */
 export async function verifyMailDetachedSignature(signature: Uint8Array, content: Uint8Array, signerPublicKey: string): Promise<boolean> {
-  return (await getCryptoWasm()).verifyMailDetachedSignature(signature, content, signerPublicKey)
+  return (await getMailCryptoWasm()).verifyMailDetachedSignature(signature, content, signerPublicKey)
 }
 
 /** A cleartext-signed message's text, and whether it verifies against the key when given. */
 export async function verifyMailCleartext(message: string, signerPublicKey?: string): Promise<{ text: string; verified: boolean }> {
-  return (await getCryptoWasm()).verifyMailCleartext(message, signerPublicKey)
+  return (await getMailCryptoWasm()).verifyMailCleartext(message, signerPublicKey)
 }
 
 // --- Shared mailboxes (docs/plans/mail-groups.md, G1b) ---------------------
@@ -480,17 +480,17 @@ export async function generateMailGroupKey(
   members: GroupKeyMember[],
   createdAt: Date = new Date(),
 ): Promise<GeneratedMailGroupKey> {
-  return (await getCryptoWasm()).generateMailGroupKey(groupAddress, groupId, Math.floor(createdAt.getTime() / 1000), memberInputs(members))
+  return (await getMailCryptoWasm()).generateMailGroupKey(groupAddress, groupId, Math.floor(createdAt.getTime() / 1000), memberInputs(members))
 }
 
 /** Shares a group key the caller holds with more members, one share each. */
 export async function reshareMailGroupKey(key: GroupMailKey, members: GroupKeyMember[]): Promise<string[]> {
-  return (await getCryptoWasm()).reshareMailGroupKey(holder(key), memberInputs(members))
+  return (await getMailCryptoWasm()).reshareMailGroupKey(holder(key), memberInputs(members))
 }
 
 /** Opens a shared mailbox's message with its group key; with `senderPublicKey`, checks the signature too. */
 export async function openMailGroupMessage(key: GroupMailKey, message: Uint8Array, senderPublicKey?: string): Promise<OpenedMail> {
-  const opened = (await getCryptoWasm()).openMailGroupMessage(holder(key), message, senderPublicKey)
+  const opened = (await getMailCryptoWasm()).openMailGroupMessage(holder(key), message, senderPublicKey)
   try {
     return { data: opened.data, signed: opened.signed, verified: opened.verified }
   } finally {
@@ -500,7 +500,7 @@ export async function openMailGroupMessage(key: GroupMailKey, message: Uint8Arra
 
 /** `encryptMailMessage` signed by the group key: a member writing as the shared mailbox. */
 export async function encryptMailMessageAsGroup(key: GroupMailKey, recipientPublicKeys: string[], plaintext: Uint8Array): Promise<SealedMail> {
-  const sealed = (await getCryptoWasm()).encryptMailMessageAsGroup(holder(key), recipientPublicKeys, plaintext)
+  const sealed = (await getMailCryptoWasm()).encryptMailMessageAsGroup(holder(key), recipientPublicKeys, plaintext)
   try {
     return { keyPackets: sealed.keyPackets, dataPacket: sealed.dataPacket }
   } finally {
@@ -510,14 +510,14 @@ export async function encryptMailMessageAsGroup(key: GroupMailKey, recipientPubl
 
 /** `encryptMailPgp` signed by the group key. */
 export async function encryptMailPgpAsGroup(key: GroupMailKey, recipientPublicKeys: string[], plaintext: Uint8Array): Promise<string> {
-  return (await getCryptoWasm()).encryptMailPgpAsGroup(holder(key), recipientPublicKeys, plaintext)
+  return (await getMailCryptoWasm()).encryptMailPgpAsGroup(holder(key), recipientPublicKeys, plaintext)
 }
 
 // --- Encrypt and Sign per message (docs/plans/mail-encrypt-sign.md) --------
 
 /** {@link encryptMailMessage} without a signature: the sender turned Sign off. */
 export async function encryptMailMessageUnsigned(recipientPublicKeys: string[], plaintext: Uint8Array): Promise<SealedMail> {
-  const sealed = (await getCryptoWasm()).encryptMailMessageUnsigned(recipientPublicKeys, plaintext)
+  const sealed = (await getMailCryptoWasm()).encryptMailMessageUnsigned(recipientPublicKeys, plaintext)
   try {
     return { keyPackets: sealed.keyPackets, dataPacket: sealed.dataPacket }
   } finally {
@@ -527,25 +527,25 @@ export async function encryptMailMessageUnsigned(recipientPublicKeys: string[], 
 
 /** {@link encryptMailPgp} without a signature. */
 export async function encryptMailPgpUnsigned(recipientPublicKeys: string[], plaintext: Uint8Array): Promise<string> {
-  return (await getCryptoWasm()).encryptMailPgpUnsigned(recipientPublicKeys, plaintext)
+  return (await getMailCryptoWasm()).encryptMailPgpUnsigned(recipientPublicKeys, plaintext)
 }
 
 /** A detached, armored signature over a MIME part, for `multipart/signed`. */
 export async function signMailDetached(key: SealedMailKey, content: Uint8Array): Promise<string> {
-  return (await getCryptoWasm()).signMailDetached(key.masterKeys, key.binding, key.address, key.envelope, key.fingerprint, content)
+  return (await getMailCryptoWasm()).signMailDetached(key.masterKeys, key.binding, key.address, key.envelope, key.fingerprint, content)
 }
 
 /** A cleartext signature of `text` (`-----BEGIN PGP SIGNED MESSAGE-----`): an Inline PGP body that is signed, not encrypted. */
 export async function signMailCleartext(key: SealedMailKey, text: string): Promise<string> {
-  return (await getCryptoWasm()).signMailCleartext(key.masterKeys, key.binding, key.address, key.envelope, key.fingerprint, text)
+  return (await getMailCryptoWasm()).signMailCleartext(key.masterKeys, key.binding, key.address, key.envelope, key.fingerprint, text)
 }
 
 /** {@link signMailCleartext} with a shared mailbox's key. */
 export async function signMailCleartextAsGroup(key: GroupMailKey, text: string): Promise<string> {
-  return (await getCryptoWasm()).signMailCleartextAsGroup(holder(key), text)
+  return (await getMailCryptoWasm()).signMailCleartextAsGroup(holder(key), text)
 }
 
 /** {@link signMailDetached} with a shared mailbox's key. */
 export async function signMailDetachedAsGroup(key: GroupMailKey, content: Uint8Array): Promise<string> {
-  return (await getCryptoWasm()).signMailDetachedAsGroup(holder(key), content)
+  return (await getMailCryptoWasm()).signMailDetachedAsGroup(holder(key), content)
 }

@@ -14,10 +14,14 @@ crate-type = ["cdylib", "rlib"]
 # Calendars (docs/plans/calendar.md): built as a second runtime,
 # `crypto-calendar`, which the Calendar app (and Mail for invitations) loads
 # instead of `crypto`, so no other app carries the time zone database.
-calendar = ["kutup-crypto/calendar"]
+# Mail's OpenPGP (rPGP, docs/plans/crypto-wasm-split.md): built into the
+# `crypto-mail` runtime, which Mail loads (and Account and Contacts beside
+# their own, on first use), and into `crypto-calendar`; never into `crypto`.
+mail = ["kutup-crypto/mail"]
+calendar = ["mail", "kutup-crypto/calendar"]
 
 [dependencies]
-kutup-crypto = { path = "../kutup-crypto", features = ["mail"] }
+kutup-crypto = { path = "../kutup-crypto" }
 kutup-chat-proto = { path = "../kutup-chat-proto" }
 base64.workspace = true
 serde.workspace = true
