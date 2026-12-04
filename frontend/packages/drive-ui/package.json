@@ -11,18 +11,19 @@
     "./*": "./src/*.tsx"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
+    "@kutup/contacts-core": "workspace:*",
     "@kutup/drive-core": "workspace:*",
+    "@kutup/drive-source": "workspace:*",
+    "@kutup/files": "workspace:*",
     "@kutup/i18n": "workspace:*",
     "@kutup/session": "workspace:*",
     "@kutup/ui": "workspace:*",
     "axios": "^1.20.0",
     "lucide-react": "^1.8.0",
+    "react-hook-form": "^7.73.1",
     "react-i18next": "^17.0.4",
     "sonner": "^2.0.7",
-    "@kutup/files": "workspace:*",
-    "@kutup/contacts-core": "workspace:*",
-    "@hookform/resolvers": "^5.2.2",
-    "react-hook-form": "^7.73.1",
     "zod": "^4.6.7"
   },
   "peerDependencies": {

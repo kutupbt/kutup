@@ -1100,6 +1100,9 @@ importers:
       '@kutup/drive-core':
         specifier: workspace:*
         version: link:../drive-core
+      '@kutup/drive-source':
+        specifier: workspace:*
+        version: link:../drive-source
       '@kutup/files':
         specifier: workspace:*
         version: link:../files
@@ -1221,6 +1224,9 @@ importers:
       '@kutup/drive-core':
         specifier: workspace:*
         version: link:../drive-core
+      '@kutup/drive-source':
+        specifier: workspace:*
+        version: link:../drive-source
       '@kutup/drive-ui':
         specifier: workspace:*
         version: link:../drive-ui

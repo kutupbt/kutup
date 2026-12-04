@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { VersionRow } from '@kutup/collab/api'
-import { fileHistory, groupHistory, mayDeleteEntry, ORIGINAL, type HistoryEntry } from './history'
+import { fileHistory } from './history'
+import { groupHistory, mayDeleteEntry, ORIGINAL, type HistoryEntry } from './historyGroups'
 
 const ME = '11111111-1111-4111-8111-111111111111'
 const OWNER = '22222222-2222-4222-8222-222222222222'

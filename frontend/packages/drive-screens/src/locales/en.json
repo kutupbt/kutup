@@ -289,6 +289,11 @@
     "noneTitle": "Nothing found",
     "none": "No file or folder name contains “{{query}}”.",
     "showInFolder": "Show in folder",
+    "resultsMore_one": "{{count}}+ results for “{{query}}”",
+    "resultsMore_other": "{{count}}+ results for “{{query}}”",
+    "loadMore": "Load more",
+    "failedTitle": "Search failed",
+    "failed": "The search couldn't be done. Try again.",
     "noneFiltered": "No file or folder name contains “{{query}}” with these filters.",
     "filters": {
       "label": "Filters",

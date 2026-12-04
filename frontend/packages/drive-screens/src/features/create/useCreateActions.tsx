@@ -7,7 +7,7 @@ import { filesToFolderEntries } from '@kutup/files/upload/uploadFolder'
 import { NameDialog } from '@kutup/drive-ui/NameDialog'
 import { useDriveSource, useSessionSource } from '@kutup/drive-source/context'
 import type { FolderView } from '@kutup/drive-source/source'
-import { openFile } from '@kutup/editors/paths'
+import { openAddress } from '../drive/openAddress'
 import type { ExplorerAction } from '../explorer/Explorer'
 import { newDocumentFile, type NewDocument } from './templates'
 
@@ -56,7 +56,7 @@ export function useCreateActions(target: FolderView | null): {
       const file = newDocumentFile(type, t(`newMenu.untitled.${type}`), await source.namesIn(folder))
       const uploaded = await createFile(folder, file)
       settled()
-      if (uploaded) openFile(navigate, folder, { id: uploaded.fileId, name: file.name })
+      if (uploaded) openAddress(navigate, source.fileAddress(folder, { id: uploaded.fileId, name: file.name }))
     } catch {
       toast.error(t('newMenu.createFailed'))
     } finally {
@@ -121,6 +121,7 @@ export function useCreateActions(target: FolderView | null): {
         }}
       />
       <NameDialog
+        nameTaken={source.isNameTaken}
         open={naming}
         title={t('newMenu.folderTitle')}
         initial={t('newMenu.untitledFolder')}

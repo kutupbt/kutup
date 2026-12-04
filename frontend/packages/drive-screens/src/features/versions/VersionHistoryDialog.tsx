@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { useDriveSource, useSessionSource } from '@kutup/drive-source/context'
 import { editorKindFor } from '@kutup/drive-source/editorKind'
 import type { FileView, FolderView, HistoryEntryView } from '@kutup/drive-source/source'
-import { groupHistory, holdsYjsState, ORIGINAL, type HistoryGroup } from '@kutup/editors/history'
+import { groupHistory, holdsYjsState, ORIGINAL, type HistoryGroup } from '@kutup/editors/historyGroups'
 import { chooseViewer } from '@kutup/editors/viewers/dispatch'
 import {
   AlertDialog,

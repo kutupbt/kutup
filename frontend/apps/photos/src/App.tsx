@@ -5,6 +5,7 @@ import { LoadingPanel } from '@kutup/ui/components/states'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { useKeepFileSharesCurrent } from '@kutup/drive-core/fileShares'
 import { setThumbnailStoredListener } from '@kutup/drive-core/thumbnailQueue'
+import { InterruptedUploads } from '@kutup/drive-ui/InterruptedUploads'
 import { UploadPanel } from '@kutup/drive-ui/UploadPanel'
 import { useRequiredSession } from '@kutup/session/store'
 import { useResumePhotos } from './features/upload/useUploadPhotos'
@@ -67,7 +68,7 @@ function DriveUpkeep() {
 function PhotosUploadPanel() {
   const session = useRequiredSession()
   const onResume = useResumePhotos()
-  return <UploadPanel resume={{ owner: session.accountId, onResume }} />
+  return <UploadPanel interrupted={(onCount) => <InterruptedUploads setup={{ owner: session.accountId, onResume }} onCount={onCount} />} />
 }
 
 /** Everything behind the session: the library and its pages. */

@@ -3,6 +3,7 @@ import { isListName } from '@kutup/map/list'
 import { appUrl } from '@kutup/session/apps'
 import { getClientType } from '@kutup/session/client'
 import type { Folder } from '@kutup/drive-core/model'
+import type { FileAddress } from '@kutup/drive-source/source'
 import { isVaultName, opensInOffice } from '@kutup/drive-core/editorKind'
 
 // Each file has one address, whichever app it was opened from
@@ -46,14 +47,8 @@ export function openedFrom(value: string | null): FilePageApp | null {
   return value === 'drive' || value === 'office' ? value : null
 }
 
-/** A folder's page in Drive. */
-export function folderPath(folder: Pick<Folder, 'id' | 'source' | 'remoteShareId' | 'isRoot'>): string {
-  if (folder.isRoot) return '/'
-  // A file shared by itself has no folder to go back to.
-  if (folder.source === 'file') return '/shared'
-  if (folder.source === 'remote' && folder.remoteShareId) return `/remote/${folder.remoteShareId}`
-  return `/folders/${folder.id}`
-}
+/** A folder's page in Drive: the Drive screens' route (`@kutup/drive-source/routes`). */
+export { folderPath } from '@kutup/drive-source/routes'
 
 /** A file's page, in whichever of Drive and Office opens it: the same path in both. */
 export function filePath(folder: Pick<Folder, 'id' | 'source'>, fileId: string): string {
@@ -86,11 +81,23 @@ export function fileUrl(folder: Pick<Folder, 'id' | 'source' | 'remoteShareId'> 
   return appUrl(app, `${filePath(folder, file.id)}?from=${from}`)
 }
 
+/**
+ * Where a file opens from this app (Kutup's `DriveSource.fileAddress`): its
+ * page here when this app opens it, otherwise its address in the app that
+ * does.
+ */
+export function kutupFileAddress(folder: Pick<Folder, 'id' | 'source' | 'remoteShareId'> & FolderPlace, file: { id: string; name: string | null }): FileAddress {
+  const here = currentApp()
+  return appFor(file.name, folder) === here
+    ? { kind: 'page', path: filePath(folder, file.id) }
+    : { kind: 'url', url: fileUrl(folder, file, here) }
+}
+
 /** Open a file: on this page when this app opens it, otherwise in the app that does. */
 export function openFile(navigate: NavigateFunction, folder: Pick<Folder, 'id' | 'source' | 'remoteShareId'> & FolderPlace, file: { id: string; name: string | null }): void {
-  const here = currentApp()
-  if (appFor(file.name, folder) === here) void navigate(filePath(folder, file.id))
-  else window.location.assign(fileUrl(folder, file, here))
+  const address = kutupFileAddress(folder, file)
+  if (address.kind === 'page') void navigate(address.path)
+  else window.location.assign(address.url)
 }
 
 /**
