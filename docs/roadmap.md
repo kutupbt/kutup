@@ -263,6 +263,25 @@ part then gets its own budget. The wipe is done (2026-11-23) and both crypto
 runtimes reached their budgets again with the album record (2026-12-04,
 raised by 50000 as a stopgap): this is next for the crypto runtime.
 
+### Chat restore: a restored message not shown (intermittent, CI only)
+
+Master CI on d17bd3864 (2026-12-04, job "Clean-browser Chat backup
+recovery") failed spec 169 at its last step: Alice's cleared browser
+restores her history and Bob's reply after the identity reset is not shown.
+The spec's own diagnostic says the restore was complete, not late:
+`protectedCursor=7 state=Protected cursor=7 pendingLines=0 messagesShown=6
+arrivedWithin60sMore=0`. Every record was backed up and restored, and one
+was still not displayed after another minute. Earlier spec 169 fixes (#339,
+2026-10-22) were for a backup that had not finished; this is a different
+failure. Five local runs on the same commit passed (2026-12-04), so it is
+rare and has only shown on CI so far.
+
+Next time it fails: the record the restore produced for the missing message
+(present in the reduced backup, absent from the list), and whether it is the
+first message after the reset (sealed to the new identity), are what to
+look at. Until then it is a known flake of the recovery job, not a reason to
+hold a merge whose own suites pass.
+
 ### Chat backup: the reducer and content schema in Rust (after the wipe)
 
 The format already carries what this needs (docs/plans/format-evolution.md,
