@@ -32,7 +32,7 @@ and its [environment reference](https://ente.com/help/self-hosting/installation/
 1. **Get the code and the settings file.**
 
    ```sh
-   git clone https://github.com/kutupbt/kutup.git
+   git clone https://github.com/kutup-project/kutup.git
    cd kutup
    cp .env.example .env
    ```
@@ -1785,8 +1785,8 @@ working tree with uncommitted changes, tags both with the commit, pushes
 them, and prints two lines to put in the server's `.env`:
 
 ```
-KUTUP_SERVER_IMAGE=ghcr.io/kutupbt/kutup-server:<commit>
-KUTUP_WEB_IMAGE=ghcr.io/kutupbt/kutup-web:<commit>
+KUTUP_SERVER_IMAGE=ghcr.io/kutup-project/kutup-server:<commit>
+KUTUP_WEB_IMAGE=ghcr.io/kutup-project/kutup-web:<commit>
 ```
 
 `KUTUP_IMAGE_REGISTRY` changes where they go. On the server, add

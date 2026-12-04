@@ -819,6 +819,22 @@ export interface CryptoWasmModule {
     binding: string,
     recordId: string,
   ): { plaintext: string; revision: number }
+  sealAlbumRecord(
+    recordJson: string,
+    albumKeyBase64: string,
+    epoch: number,
+    revision: number,
+    albumId: string,
+    ownerId: string,
+  ): string
+  openAlbumRecord(
+    envelopeBase64: string,
+    albumKeyBase64: string,
+    epoch: number,
+    revision: number,
+    albumId: string,
+    ownerId: string,
+  ): string
   ContentHasher: new () => { update(chunk: Uint8Array): void; finish(): string; free(): void }
   SuiteHasher: new () => { update(chunk: Uint8Array): void; finish(): Uint8Array; free(): void }
   signingKeyGenerate(): Uint8Array

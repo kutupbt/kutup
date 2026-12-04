@@ -118,7 +118,7 @@ Device-to-device history transfer is not supported.
 ## Quick Start
 
 ```sh
-git clone https://github.com/kutupbt/kutup.git
+git clone https://github.com/kutup-project/kutup.git
 cd kutup
 cp .env.example .env
 # Edit .env — set strong values for POSTGRES_PASSWORD, JWT_SECRET,
@@ -134,7 +134,7 @@ Open `https://localhost:38443`, accept the local self-signed certificate, log in
 
 Office editing works in the default Compose build. The build pulls an
 immutable, verified client-side asset image from
-[`kutupbt/kutup-office-assets`](https://github.com/kutupbt/kutup-office-assets);
+[`kutup-project/kutup-office-assets`](https://github.com/kutup-project/kutup-office-assets);
 no OnlyOffice DocumentServer or manual installer is required. The
 `./install-onlyoffice.sh` script remains available for non-Docker frontend
 development and air-gapped image preparation.
@@ -152,13 +152,13 @@ Scripting-friendly: every command honors a global `--json` flag (stdout is exact
 On Linux or macOS (x86-64 or ARM64), into `~/.local/bin`:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/kutupbt/kutup/master/scripts/install-cli.sh | sh
+curl -fsSL https://raw.githubusercontent.com/kutup-project/kutup/master/scripts/install-cli.sh | sh
 ```
 
 On Windows, in PowerShell, into `%LOCALAPPDATA%\Programs\kutup` (added to your user `PATH`):
 
 ```powershell
-irm https://raw.githubusercontent.com/kutupbt/kutup/master/scripts/install-cli.ps1 | iex
+irm https://raw.githubusercontent.com/kutup-project/kutup/master/scripts/install-cli.ps1 | iex
 ```
 
 Both install the newest CLI release from GitHub Releases and check the
@@ -167,7 +167,7 @@ mismatch or a missing entry stops the install. Neither needs root or
 administrator rights. To pick a release or a directory:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/kutupbt/kutup/master/scripts/install-cli.sh | sh -s -- --version v0.0.1 --dir ~/bin
+curl -fsSL https://raw.githubusercontent.com/kutup-project/kutup/master/scripts/install-cli.sh | sh -s -- --version v0.0.1 --dir ~/bin
 # or KUTUP_VERSION=v0.0.1 KUTUP_INSTALL_DIR=~/bin, also for install-cli.ps1
 ```
 
@@ -179,13 +179,13 @@ x86-64 by [`.github/workflows/release.yml`](.github/workflows/release.yml).
 **From source** with Cargo (Rust ≥ 1.91.1):
 
 ```sh
-cargo install --git https://github.com/kutupbt/kutup --locked kutup-cli   # → ~/.cargo/bin/kutup
+cargo install --git https://github.com/kutup-project/kutup --locked kutup-cli   # → ~/.cargo/bin/kutup
 ```
 
 Or from a checkout:
 
 ```sh
-git clone https://github.com/kutupbt/kutup.git
+git clone https://github.com/kutup-project/kutup.git
 cd kutup
 cargo build --release -p kutup-cli   # → target/release/kutup
 install -m755 target/release/kutup ~/.local/bin/kutup

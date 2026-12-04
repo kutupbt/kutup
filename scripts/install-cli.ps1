@@ -1,14 +1,14 @@
 # install-cli.ps1 - install the `kutup` command-line client on Windows from a
 # GitHub release, checking the archive's SHA-256 against the release's checksums.
 #
-#   irm https://raw.githubusercontent.com/kutupbt/kutup/master/scripts/install-cli.ps1 | iex
+#   irm https://raw.githubusercontent.com/kutup-project/kutup/master/scripts/install-cli.ps1 | iex
 #
 # Settings, as environment variables (set them first in the same window):
 #   KUTUP_VERSION        a CLI release tag, e.g. v0.0.1 (default: the newest
 #                        published one; desktop-v... tags are not CLI releases)
 #   KUTUP_INSTALL_DIR    where kutup.exe goes (default %LOCALAPPDATA%\Programs\kutup)
 #   KUTUP_DOWNLOAD_BASE  a mirror laid out as <base>/<tag>/<asset>
-#                        (default https://github.com/kutupbt/kutup/releases/download)
+#                        (default https://github.com/kutup-project/kutup/releases/download)
 #
 # The install directory is added to your user PATH. No administrator rights
 # are needed. Works in Windows PowerShell 5.1 and PowerShell 7.
@@ -21,7 +21,7 @@ function Install-KutupCli {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     } catch { }
 
-    $repo = 'kutupbt/kutup'
+    $repo = 'kutup-project/kutup'
     $base = if ($env:KUTUP_DOWNLOAD_BASE) { $env:KUTUP_DOWNLOAD_BASE.TrimEnd('/') } else { "https://github.com/$repo/releases/download" }
     $version = $env:KUTUP_VERSION
     $installDir = $env:KUTUP_INSTALL_DIR

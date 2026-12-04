@@ -1,20 +1,47 @@
-import { LogOut, MoreVertical, Pencil, Share2, Trash2, Upload } from 'lucide-react'
+import { ArrowDownUp, LogOut, MoreVertical, Pencil, Share2, Trash2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@kutup/ui/components/button'
 import { ConfirmDestructive } from '@kutup/ui/components/confirm-destructive'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@kutup/ui/components/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@kutup/ui/components/dropdown-menu'
+import type { AlbumOrder } from '@kutup/crypto/album'
 import { GridSkeleton } from '@kutup/ui/components/skeleton'
 import { EmptyState } from '@kutup/ui/components/states'
 import { useLibraryContext } from '../library/libraryContext'
 import { PhotoGrid } from '../timeline/PhotoGrid'
 import { NameAlbumDialog } from './NameAlbumDialog'
 import { ShareAlbumDialog } from './ShareAlbumDialog'
-import { AlbumGone, useAddToAlbum, useAlbumItems, useAlbums, useDeleteAlbum, useLeaveAlbum, useRenameAlbum } from './albums'
+import {
+  AlbumGone,
+  useAddToAlbum,
+  useAlbumItems,
+  useAlbums,
+  useDeleteAlbum,
+  useLeaveAlbum,
+  useRenameAlbum,
+  useSetAlbumOrder,
+} from './albums'
+import { inAlbumOrder } from './order'
 
-/** One album: its photos newest first, as the timeline shows them. */
+const ORDERS: { order: AlbumOrder; label: string }[] = [
+  { order: 'newest', label: 'albums.orderNewest' },
+  { order: 'oldest', label: 'albums.orderOldest' },
+  { order: 'added', label: 'albums.orderAdded' },
+]
+
+/** One album: its photos in the order its owner chose (newest first until then). */
 export function AlbumPage() {
   const { t } = useTranslation()
   const { id } = useParams()
@@ -26,6 +53,7 @@ export function AlbumPage() {
   const rename = useRenameAlbum()
   const remove = useDeleteAlbum()
   const leave = useLeaveAlbum()
+  const setOrder = useSetAlbumOrder()
   const [renaming, setRenaming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [sharing, setSharing] = useState(false)
@@ -96,13 +124,15 @@ export function AlbumPage() {
     )
   }
   // Hidden photos stay out of sight here too.
-  const shown = (items.data ?? []).filter((p) => !marks.hidden.has(p.id))
+  const order = album.record?.order ?? 'newest'
+  const shown = inAlbumOrder((items.data ?? []).filter((p) => !marks.hidden.has(p.id)), order)
   return (
     <>
       <PhotoGrid
         photos={shown}
         title={album.ownerAccount ? t('albums.sharedTitle', { name: album.name, owner: album.ownerAccount }) : album.name}
         album={album}
+        grouped={order !== 'added'}
         dropToUpload={false}
         empty={{ title: t('albums.emptyAlbumTitle'), description: t('albums.emptyAlbum') }}
         actions={
@@ -143,6 +173,25 @@ export function AlbumPage() {
                   <DropdownMenuItem onSelect={() => setRenaming(true)}>
                     <Pencil /> {t('albums.rename')}
                   </DropdownMenuItem>
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger data-testid="album-order">
+                      <ArrowDownUp /> {t('albums.order')}
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuRadioGroup
+                        value={order}
+                        onValueChange={(value) =>
+                          setOrder.mutate({ album, order: value as AlbumOrder }, { onError: () => toast.error(t('albums.failed')) })
+                        }
+                      >
+                        {ORDERS.map((o) => (
+                          <DropdownMenuRadioItem key={o.order} value={o.order}>
+                            {t(o.label)}
+                          </DropdownMenuRadioItem>
+                        ))}
+                      </DropdownMenuRadioGroup>
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
                   <DropdownMenuItem onSelect={() => setDeleting(true)}>
                     <Trash2 /> {t('albums.delete')}
                   </DropdownMenuItem>

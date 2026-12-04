@@ -13,7 +13,7 @@
 set -euo pipefail
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-registry="${KUTUP_IMAGE_REGISTRY:-ghcr.io/kutupbt}"
+registry="${KUTUP_IMAGE_REGISTRY:-ghcr.io/kutup-project}"
 push=1
 for arg in "$@"; do
   case "$arg" in
@@ -38,7 +38,7 @@ day="$(TZ=UTC git show -s --format=%cd --date=format-local:%Y-%m-%d HEAD)"
 year="${day%%-*}"; rest="${day#*-}"; month="${rest%%-*}"; dom="${rest#*-}"
 same_day="$(git rev-list --count --first-parent --since="${day}T00:00:00Z" HEAD)"
 release="${year}.$((10#$month))${dom}.$((same_day > 0 ? same_day - 1 : 0))"
-source_url="https://github.com/kutupbt/kutup"
+source_url="https://github.com/kutup-project/kutup"
 
 build() {
   local name="$1" dockerfile="$2" title="$3" context="${4:-.}"

@@ -247,6 +247,19 @@
       "envelope": "S1VUUEFSMQAAAQAiAAAAAQAkMGI2YjVlMGMtNGMxZS00YjhlLTljMmQtNmExZjNlNWQ3YzliIKGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhAAAAAAAAAALh/lItTs7+esQ/8pHJq1djB2csWGCC7aPzeUSt+UejxQgICAgICAgICAgICAgICAgICAgICAgICAAAARDfQonHz8WuUt44XRf7EPVoJW4NoYStnEhVkVvqmzz8OCuv3vUdqKo6FkPNGrG6WeNClTG7R41UMJFN6ChDp7ICJOiTFGZXUHbgWex0b5OD25hcK561UXrQO5mqOjHT0pEHouHNZpHx2Yu72jOJcENBoxATynnGdQAvs7EDHiY+iXLkrxtlv0sKCVc0dsSfM5gdSg2corIBJ6cW9u7ITLstxpOy9PpvRPKId1hRvPMefgB7ulnOO4jazAKdsFAcH3JLKmZ26dcuHUNmNh6P/wK3eQOvNFRUNiZyBtm4DQTtbJauXgyeqpRcEFlmfVjnWL9DfspycyFLvM64YVLiEN5AoO9R1bg5T6ZdA5tr4DahsQ=="
     }
   },
+  "albumRecord": {
+    "description": "An album's record (kutup-crypto/src/album_record.rs): its cover and photo order, a Drive envelope of purpose 16 under the album's key of the epoch it was written at; object = album, parent = owner, revision = the record's revision.",
+    "albumKey": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=",
+    "albumId": "11111111-1111-4111-8111-111111111111",
+    "ownerId": "0b6b5e0c-4c1e-4b8e-9c2d-6a1f3e5d7c9b",
+    "epoch": 2,
+    "revision": 3,
+    "plaintext": "{\"v\":1,\"coverFileId\":\"22222222-2222-4222-8222-222222222222\",\"order\":\"added\"}",
+    "nonce": "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJ",
+    "envelope": "S1VUUERFMQAAARAAAAAAAgAAAAAAAAADERERERERQRGBEREREREREQtrXgxMHkuOnC1qHz5dfJsJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkAAAEQdh0UtxNu+Te1Q49UHqgNuWMEu4TSyfLGebQLBcajdE+ZDueRe4g2AwdN0u377QqtQ/qaj6dezZDaaQZV0GoBHwdgPH06Rt2jIyUMOIkTbcotOrtxINSear/5DXtMbmrLeMq63RnUH+b9m3OlpMyFoXZsUjmcsJoPzA8A3G/uaVph5epPROY/W8COvPZEbf+sdKBDEwiC1jyJTEnYSppZxGX0/fPKvdlNLdAXFsSyxTyBiO2Bna+UhCkmFN+FkHgUQHwPQ5qvzwYuIyzQZbMwr5Jp94r9AT7Xk12eZbDePXFXmsQrfv7UB8FyJSxxgovfdC9DK2wOeZj5jZQd5m5m9HbUXiGH3HLAmCAXkkBw/oM=",
+    "invalid": ["{\"v\":1,\"coverFileId\":\"x\",\"order\":\"newest\"}", "{\"v\":1,\"order\":\"sideways\"}", "{\"v\":1}"],
+    "newer": ["{\"v\":2,\"order\":\"newest\"}", "{\"v\":3,\"min\":2,\"sort\":\"x\"}"]
+  },
   "driveNames": {
     "description": "Folder hash key, name and content hashes (kutup-crypto/src/drive_names.rs).",
     "firstFolderKey": "YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=",

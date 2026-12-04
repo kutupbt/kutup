@@ -232,8 +232,8 @@ KUTUP_LIVE_SERVER="http://127.0.0.1:$port" \
 KUTUP_LIVE_SERVER="http://127.0.0.1:$port" \
   KUTUP_LIVE_ADMIN="$test_admin_username:$test_admin_password" \
   cargo test -p kutup-server --test opaque_live -- --nocapture
-# Sessions, thumbnails and versions: run nowhere else.
-for test in sessions_live thumbnails_live versions_live; do
+# Sessions, thumbnails, versions and album records: run nowhere else.
+for test in sessions_live thumbnails_live versions_live albums_live; do
   KUTUP_LIVE_SERVER="http://127.0.0.1:$port" \
     KUTUP_LIVE_ADMIN="$test_admin_username:$test_admin_password" \
     cargo test -p kutup-server --test "$test" -- --nocapture

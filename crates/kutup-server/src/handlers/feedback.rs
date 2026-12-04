@@ -395,32 +395,32 @@ mod tests {
     #[test]
     fn only_issues_of_the_tracker_are_accepted() {
         assert!(is_issue_of(
-            "https://github.com/kutupbt/kutup/issues/12",
-            "kutupbt/kutup"
+            "https://github.com/kutup-project/kutup/issues/12",
+            "kutup-project/kutup"
         ));
         assert!(is_issue_of(
-            "https://github.com/KutupBT/kutup/issues/1",
-            "kutupbt/kutup"
+            "https://github.com/Kutup-Project/kutup/issues/1",
+            "kutup-project/kutup"
         ));
         assert!(!is_issue_of(
             "https://github.com/other/kutup/issues/12",
-            "kutupbt/kutup"
+            "kutup-project/kutup"
         ));
         assert!(!is_issue_of(
-            "https://github.com/kutupbt/kutup/pull/12",
-            "kutupbt/kutup"
+            "https://github.com/kutup-project/kutup/pull/12",
+            "kutup-project/kutup"
         ));
         assert!(!is_issue_of(
-            "https://github.com/kutupbt/kutup/issues/12x",
-            "kutupbt/kutup"
+            "https://github.com/kutup-project/kutup/issues/12x",
+            "kutup-project/kutup"
         ));
         assert!(!is_issue_of(
-            "http://github.com/kutupbt/kutup/issues/12",
-            "kutupbt/kutup"
+            "http://github.com/kutup-project/kutup/issues/12",
+            "kutup-project/kutup"
         ));
         assert!(!is_issue_of(
-            "https://evil.example/kutupbt/kutup/issues/12",
-            "kutupbt/kutup"
+            "https://evil.example/kutup-project/kutup/issues/12",
+            "kutup-project/kutup"
         ));
     }
 

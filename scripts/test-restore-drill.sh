@@ -64,7 +64,7 @@ desc="a full dry run succeeds"; check [ "$status" -eq 0 ]
 for expected in \
   "== 1. An empty stack: kutup-drill-l2" \
   "docker compose up --detach --wait postgres" \
-  "ghcr.io/kutupbt/*:0123456789ab" \
+  "ghcr.io/kutup-project/*:0123456789ab" \
   "scripts/backup-postgres.sh --list" \
   "scripts/backup-postgres.sh --restore kutup-\\<newest\\>.dump.age $tmp/backup.key" \
   "deleted blobs wait 7776000 s in the drill" \

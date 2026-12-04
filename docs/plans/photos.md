@@ -164,7 +164,8 @@ Until then, a photo sorts by when it was uploaded.
 These are yours, not the photo's: a favourite from a shared folder is
 private to you. They are kept in one encrypted **library record** per
 account:
-- **Record:** file id sets for favourites, archived and hidden, as one
+- **Record:** file id sets for favourites, archived and hidden, and the album
+  list's sort (`albumSort`, docs/plans/photos-tags-album-details.md), as one
   account record (purpose `PhotosLibrary`,
   docs/plans/w1-account-record.md) under the master key, bound to the
   account's key binding, in the account-records store's `photosLibrary`

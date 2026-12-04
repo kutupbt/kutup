@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { columnsFor, dayKey, daysOf, newestFirst, takenParts, timelineRows } from './timeline'
+import { columnsFor, dayKey, daysOf, flatRows, newestFirst, takenParts, timelineRows } from './timeline'
 
 describe('timeline', () => {
   it('puts a photo on the day it was taken where it was taken', () => {
@@ -57,5 +57,15 @@ describe('timeline', () => {
   it('fits as many tiles as the width allows, never fewer than three', () => {
     expect(columnsFor(1000, 160, 4)).toBe(6)
     expect(columnsFor(320, 160, 4)).toBe(3)
+  })
+})
+
+describe('flatRows', () => {
+  it('keeps the order given, columns to a row, without headings', () => {
+    const items = [5, 1, 4, 2, 3].map((n) => ({ id: String(n), takenAt: n }))
+    const rows = flatRows(items, 2)
+    expect(rows.map((r) => r.kind)).toEqual(['photos', 'photos', 'photos'])
+    expect(rows.flatMap((r) => (r.kind === 'photos' ? r.items.map((i) => i.id) : []))).toEqual(['5', '1', '4', '2', '3'])
+    expect(flatRows([], 3)).toEqual([])
   })
 })

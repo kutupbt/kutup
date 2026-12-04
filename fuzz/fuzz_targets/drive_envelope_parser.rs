@@ -1,6 +1,7 @@
 #![no_main]
 
 use kutup_crypto::account_ref::AccountRef;
+use kutup_crypto::album_record;
 use kutup_crypto::collection_epoch::CollectionEpochStatementV1;
 use kutup_crypto::drive_envelope::{self, DriveEnvelopeContextV1, DriveEnvelopePurpose};
 use kutup_crypto::envelope;
@@ -36,6 +37,7 @@ fuzz_target!(|data: &[u8]| {
     let _ = envelope::delivered(data);
     let _ = envelope::open(data, &[0x42; 32], "22222222-2222-4222-8222-222222222222", 1);
     let _ = drive_envelope::inspect(data);
+    let _ = album_record::decode_album_record(data);
     for purpose in [
         DriveEnvelopePurpose::CollectionKey,
         DriveEnvelopePurpose::CollectionName,
@@ -43,6 +45,7 @@ fuzz_target!(|data: &[u8]| {
         DriveEnvelopePurpose::FileMetadata,
         DriveEnvelopePurpose::PublicLinkCollectionKey,
         DriveEnvelopePurpose::WhiteboardAsset,
+        DriveEnvelopePurpose::AlbumRecord,
     ] {
         let context = DriveEnvelopeContextV1::new(
             purpose,

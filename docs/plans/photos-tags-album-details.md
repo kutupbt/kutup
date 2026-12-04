@@ -56,6 +56,54 @@ An album is a Drive collection whose name is sealed in its name envelope (`owned
 3. **Album record:** schema and format, then cover and order.
 4. **Album list sort,** in the library record.
 
+## Slice 3 as built
+
+- **Format:** `kutup-crypto` `album_record`: `{"v":1,"coverFileId"?,"order"}`,
+  `order` one of `newest`, `oldest`, `added`; a newer writer's fields are
+  kept; at most 1 KiB. It is sealed as Drive envelope purpose 16
+  (`AlbumRecord`): object = album, parent = owner, epoch = the album key's
+  epoch when written, revision = the record's revision; padded to name
+  buckets. Vectors: `crypto.json` `albumRecord`; WASM `sealAlbumRecord`,
+  `openAlbumRecord` (the generic envelope path refuses the purpose).
+- **Schema:** its own table, `photos_album_records` (album, envelope,
+  revision, key epoch), not columns on `drive_collections`: folders never
+  carry it, and the collection row, federation invites and rotation stay as
+  they are. It goes with its album (`ON DELETE CASCADE`).
+- **Writes:** `PUT /api/v1/photos/albums/:id/record`, the owner only, sealed
+  at the album's current epoch, one revision above the stored one.
+- **Rotation:** the record stays at the epoch it was sealed at. Members open
+  it with that epoch's key through the album's key history; the owner's app
+  seals it again at the new epoch when it next lists its albums. A public
+  link reads it only at the link's epoch, so between a rotation and that
+  re-seal a link shows the album newest first.
+- **Reads:** the album list (owner and members), `GET …/album-record` across
+  servers (a server without it answers `404`: newest first), and the public
+  link's share info. Items carry `addedAt` on every path, for the `added`
+  order.
+- **App:** the album menu's "Sort photos" (owner), "Set as cover" in the
+  selection menu (owner, one photo). `added` shows one grid without day
+  headings; `oldest` keeps them. Without a record, or one that does not
+  open, an album shows as before.
+- **Tests:** `album_record` unit tests and vectors (Rust and WASM),
+  `albums_live` (owner only, revision by one, current epoch, exact context,
+  members read it, it goes with the album), `order.test.ts`, and spec 121's
+  "an album keeps its owner's order and cover".
+- **Across servers:** `chat_federation_live` `album_record_across_servers`
+  (in `scripts/test-chat-federation.sh`): an album on A with a record,
+  shared to B; B relays the sealed record and the album's items.
+
+## Slice 4 as built
+
+- The Photos library record (`photos_library`) gains `albumSort`: `updated`
+  (the default: the album changed last, photos put in or renamed, first),
+  `name`, `newest` or `oldest` (by when the album was made). It is a typed
+  field after the marks; an older reader keeps it among the fields it does
+  not know, as format-evolution rule 3 says. No schema, no new record.
+- The Albums page's "Sort" menu sets it; every device of the account
+  follows. Ties fall to the name.
+- Tests: the record's unit test, `order.test.ts`, and the end of spec 121's
+  album test (the sort survives a reload).
+
 ## Decisions (the user, 2026-12-02)
 
 1. **Screenshots:** found by "screenshot" in the name in slice 1; slice 2 adds Proton's XMP comment through the tags.

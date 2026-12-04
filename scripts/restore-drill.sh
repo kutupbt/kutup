@@ -73,7 +73,7 @@ Options:
   --mail-backup NAME     restore this Stalwart backup instead of the newest.
   --no-mail              no Stalwart (a server without Mail).
   --registry PREFIX      where the images are (default
-                         \${KUTUP_IMAGE_REGISTRY:-ghcr.io/kutupbt}).
+                         \${KUTUP_IMAGE_REGISTRY:-ghcr.io/kutup-project}).
   --set KEY=VALUE        change one setting in the drill's copy of the .env
                          (repeatable), e.g. --set S3_ACCESS_KEY=... for a key
                          scoped to the scratch bucket. S3_BUCKET,
@@ -115,7 +115,7 @@ usage_error() {
 env_source="" identity="" images="" source_bucket="" scratch_bucket=""
 lane="${KUTUP_LANE:-}" dump="" mail_backup="" mail=1 dry_run=0 down=0
 jobs_on=1 work_dir=""
-registry="${KUTUP_IMAGE_REGISTRY:-ghcr.io/kutupbt}"
+registry="${KUTUP_IMAGE_REGISTRY:-ghcr.io/kutup-project}"
 overrides=()
 
 need_value() {

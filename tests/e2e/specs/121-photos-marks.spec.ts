@@ -186,6 +186,134 @@ test('photos uploaded from an album land in it', async ({ browser }) => {
   await context.close()
 })
 
+// An album's record (docs/plans/photos-tags-album-details.md): its owner
+// sets the order of its photos and its cover, and both come back after a
+// reload, sealed under the album's key; the album list's sort is the
+// account's, in its library record.
+test("an album keeps its owner's order and cover", async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('palbumrec', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos', '/albums'))
+  await page.getByRole('button', { name: 'New album' }).click({ timeout: 120_000 })
+  await page.getByRole('dialog').getByRole('textbox').fill('Coast')
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('link', { name: /Coast/ }).first().click({ timeout: 60_000 })
+  await expect(page.getByTestId('album-upload')).toBeEnabled({ timeout: 60_000 })
+  const names = ['coast-1.png', 'coast-2.png', 'coast-3.png']
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByTestId('album-upload').click()])
+  await chooser.setFiles(names.map((name) => ({ name, mimeType: 'image/png', buffer: PNG })))
+  await expect(page.getByText('3 photos added to Coast.')).toBeVisible({ timeout: 120_000 })
+  const tiles = page.getByRole('button', { name: /^coast-\d\.png,/ })
+  await expect(tiles).toHaveCount(3, { timeout: 60_000 })
+  const shown = async () => (await tiles.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? ''))).map((label) => label.split(',')[0])
+  const newest = await shown()
+
+  await page.getByRole('button', { name: 'Album actions' }).click()
+  await page.getByTestId('album-order').click()
+  await page.getByRole('menuitemradio', { name: 'Oldest first' }).click()
+  await expect.poll(shown, { timeout: 60_000 }).toEqual([...newest].reverse())
+
+  // The cover: not the newest photo, which would be the cover anyway.
+  const chosen = newest[2]
+  await page.getByRole('checkbox', { name: `Select ${chosen}` }).click()
+  await page.getByRole('button', { name: 'More actions', exact: true }).click()
+  await page.getByTestId('album-set-cover').click()
+  await expect(page.getByText('Cover set')).toBeVisible({ timeout: 60_000 })
+
+  await page.reload()
+  await expect(tiles).toHaveCount(3, { timeout: 120_000 })
+  await expect.poll(shown, { timeout: 60_000 }).toEqual([...newest].reverse())
+  await page.goto(appUrl('photos', '/albums'))
+  await expect(page.getByTestId('album-card')).toHaveAttribute('data-cover', chosen, { timeout: 60_000 })
+
+  // The album list's sort is the account's, kept in its library record.
+  await page.getByRole('button', { name: 'New album' }).click()
+  await page.getByRole('dialog').getByRole('textbox').fill('Alps')
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  const cards = page.getByTestId('album-card')
+  await expect(cards).toHaveCount(2, { timeout: 60_000 })
+  await expect(cards.first()).toContainText('Alps')
+  await page.getByTestId('albums-sort').click()
+  await page.getByRole('menuitemradio', { name: 'Oldest album first' }).click()
+  await expect(cards.first()).toContainText('Coast', { timeout: 60_000 })
+  await page.reload()
+  await expect(cards).toHaveCount(2, { timeout: 120_000 })
+  await expect(cards.first()).toContainText('Coast', { timeout: 60_000 })
+
+  // Proton's album filters: both are yours, neither is shared yet.
+  await expect(page.getByTestId('albums-filter-mine')).toContainText('2')
+  await page.getByTestId('albums-filter-shared').click()
+  await expect(cards).toHaveCount(0)
+  await expect(page.getByText("You don't share any of your albums yet.")).toBeVisible()
+  await page.getByTestId('albums-filter-mine').click()
+  await expect(cards).toHaveCount(2)
+  await context.close()
+})
+
+// Save a photo shared with you into your own library (Proton's "Save to my
+// photos"): a new photo of yours, beside the one in the album.
+test('a photo in an album shared with you is saved into your own library', async ({ browser }) => {
+  test.slow()
+  const bobAccount = newAccount('psaveb', PASSWORD)
+  const bobContext = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(bobContext, bobAccount)
+  const aliceContext = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(aliceContext, newAccount('psavea', PASSWORD))
+
+  const alice = await aliceContext.newPage()
+  await alice.goto(appUrl('photos', '/albums'))
+  await alice.getByRole('button', { name: 'New album' }).click({ timeout: 120_000 })
+  await alice.getByRole('dialog').getByRole('textbox').fill('Picnic')
+  await alice.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await alice.getByRole('link', { name: /Picnic/ }).first().click({ timeout: 60_000 })
+  await expect(alice.getByTestId('album-upload')).toBeEnabled({ timeout: 60_000 })
+  const [chooser] = await Promise.all([alice.waitForEvent('filechooser'), alice.getByTestId('album-upload').click()])
+  await chooser.setFiles([{ name: 'picnic.png', mimeType: 'image/png', buffer: PNG }])
+  await expect(alice.getByText('1 photo added to Picnic.')).toBeVisible({ timeout: 120_000 })
+  await alice.getByRole('button', { name: 'Album actions' }).click()
+  await alice.getByRole('menuitem', { name: 'Share album' }).click()
+  const dialog = alice.getByRole('dialog')
+  await dialog.getByLabel('Kutup address').fill(bobAccount.address)
+  await dialog.getByRole('button', { name: 'Share', exact: true }).click()
+  await expect(alice.getByText(`Shared with ${bobAccount.username}`, { exact: false }).first()).toBeVisible({ timeout: 60_000 })
+
+  const bob = await bobContext.newPage()
+  await bob.goto(appUrl('photos', '/albums'))
+  await bob.getByRole('link', { name: /Picnic/ }).first().click({ timeout: 120_000 })
+  await bob.getByRole('checkbox', { name: 'Select picnic.png' }).click({ timeout: 60_000 })
+  await bob.getByRole('button', { name: 'More actions', exact: true }).click()
+  await bob.getByTestId('selection-save-to-library').click()
+  await expect(bob.getByText('Saved in your library.')).toBeVisible({ timeout: 120_000 })
+  // Bob's own now: in his timeline, which lists only his photos.
+  await bob.goto(appUrl('photos'))
+  await expect(bob.getByRole('button', { name: /^picnic\.png,/ })).toBeVisible({ timeout: 60_000 })
+  await aliceContext.close()
+  await bobContext.close()
+})
+
+// The right-click menu (Ente's): the selection's actions for one photo.
+test('a right click on a photo offers its actions', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('pctx', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles([{ name: 'menu.png', mimeType: 'image/png', buffer: PNG }])
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+  const tile = page.getByRole('button', { name: /^menu\.png,/ })
+  await tile.click({ button: 'right', timeout: 60_000 })
+  const menu = page.getByTestId('photo-context-menu')
+  await expect(menu.getByRole('menuitem', { name: 'Download' })).toBeVisible()
+  await menu.getByRole('menuitem', { name: 'Favourite' }).click()
+  await expect(page.getByText('Added to favourites')).toBeVisible({ timeout: 60_000 })
+  await context.close()
+})
+
 // Duplicates already in the library (Ente's): the same content under two
 // names is one group; one copy stays, the other goes to the trash.
 test('duplicates are found and one copy kept', async ({ browser }) => {
@@ -208,6 +336,39 @@ test('duplicates are found and one copy kept', async ({ browser }) => {
   await page.getByRole('alertdialog').getByRole('button', { name: 'Move to trash' }).click()
   await expect(page.getByText('1 copy moved to the trash.')).toBeVisible({ timeout: 60_000 })
   await expect(page.getByTestId('duplicates-group')).toHaveCount(0, { timeout: 60_000 })
+  await context.close()
+})
+
+// Large files (Ente's): your photos biggest first; the chosen ones go to
+// the trash.
+test('large files are listed biggest first and moved to the trash', async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('plarge', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos'))
+  const upload = page.getByRole('button', { name: 'Upload', exact: true }).first()
+  await expect(upload).toBeVisible({ timeout: 120_000 })
+  // The same picture, one with 200 kB after its end (decoders stop at IEND).
+  const big = Buffer.concat([PNG, Buffer.alloc(200_000)])
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.click()])
+  await chooser.setFiles([
+    { name: 'small.png', mimeType: 'image/png', buffer: PNG },
+    { name: 'big.png', mimeType: 'image/png', buffer: big },
+  ])
+  await expect(page.getByText('Uploads complete')).toBeVisible({ timeout: 120_000 })
+
+  await page.goto(appUrl('photos', '/settings'))
+  await page.getByTestId('settings-large-files').click({ timeout: 60_000 })
+  const items = page.getByTestId('large-files-item')
+  await expect(items).toHaveCount(2, { timeout: 60_000 })
+  await expect(items.first()).toHaveAttribute('data-name', 'big.png')
+  await page.getByRole('checkbox', { name: 'Choose big.png' }).click()
+  await page.getByTestId('large-files-remove').click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Move to trash' }).click()
+  await expect(page.getByText(/^1 file moved to the trash/)).toBeVisible({ timeout: 60_000 })
+  await expect(items).toHaveCount(1, { timeout: 60_000 })
+  await expect(items.first()).toHaveAttribute('data-name', 'small.png')
   await context.close()
 })
 
