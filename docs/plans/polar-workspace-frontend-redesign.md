@@ -99,7 +99,7 @@ Completion evidence:
 - the rebuilt Docker preview was healthy at `https://localhost:40443/` for the
   final manual review; and
 - required GitHub Actions
-  [run 34040616831](https://github.com/kutupbt/kutup/actions/runs/34040616831)
+  [run 34040616831](https://github.com/kutup-project/kutup/actions/runs/34040616831)
   passed all seven jobs, including clean-browser single-server recovery and
   the complete two-server browser recovery gate.
 

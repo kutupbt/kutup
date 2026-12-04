@@ -67,7 +67,7 @@ frontend/public/onlyoffice/
 └── FILES.sha512                ← whole-tree integrity manifest
 ```
 
-**Versioning:** CryptPad numbers their bundles `v1`…`v9` independently of OnlyOffice's upstream version. Kutup builds them itself from its forks of CryptPad's build repositories, [`kutupbt/onlyoffice-editor`](https://github.com/kutupbt/onlyoffice-editor) and [`kutupbt/onlyoffice-x2t-wasm`](https://github.com/kutupbt/onlyoffice-x2t-wasm) (branch `kutup`), and releases them as `kutup-<version>.<n>`: currently `kutup-v9.4.0.131.3` (editor, with the PDF editor) and `kutup-v9.4.0.131.1` (x2t), **ONLYOFFICE 9.4.0**, pulled from ONLYOFFICE (`git subtree pull`) with CryptPad's changes carried over and Kutup's own (each fork's `MODIFICATIONS.md`; docs/plans/onlyoffice-default-bundling.md). Kutup follows ONLYOFFICE: CryptPad's `v9.3.2+` editor builds are based on Euro-Office, a separate fork of OnlyOffice, and are not merged.
+**Versioning:** CryptPad numbers their bundles `v1`…`v9` independently of OnlyOffice's upstream version. Kutup builds them itself from its forks of CryptPad's build repositories, [`kutup-project/onlyoffice-editor`](https://github.com/kutup-project/onlyoffice-editor) and [`kutup-project/onlyoffice-x2t-wasm`](https://github.com/kutup-project/onlyoffice-x2t-wasm) (branch `kutup`), and releases them as `kutup-<version>.<n>`: currently `kutup-v9.4.0.131.3` (editor, with the PDF editor) and `kutup-v9.4.0.131.1` (x2t), **ONLYOFFICE 9.4.0**, pulled from ONLYOFFICE (`git subtree pull`) with CryptPad's changes carried over and Kutup's own (each fork's `MODIFICATIONS.md`; docs/plans/onlyoffice-default-bundling.md). Kutup follows ONLYOFFICE: CryptPad's `v9.3.2+` editor builds are based on Euro-Office, a separate fork of OnlyOffice, and are not merged.
 
 **Licence terms (from 9.4):** ONLYOFFICE's `LICENSE` files add terms under AGPLv3 Section 7: keep notices and attribution, mark modified versions (with dates, as based on ONLYOFFICE by Ascensio System SIA), show Appropriate Legal Notices in the interface, no trademark rights, CC BY-SA 4.0 for non-code content. Kutup meets them with the forks' `MODIFICATIONS.md` (shipped in the asset package under `LICENSES/`) and the **About this editor** button in the office editor's header (`EditorNotice.tsx`), which names ONLYOFFICE and Ascensio System SIA as the original developer, says the version is modified, and links the licence, the additional terms and both forks' source. The editor's own ONLYOFFICE logo is hidden (not required from 9.4; decided 2026-09-28). Keep both notices in place when changing the editor (`frontend/apps/editor/public/onlyoffice/ONLYOFFICE-ADDITIONAL-TERMS.md`).
 
@@ -147,7 +147,7 @@ open in the browser's PDF viewer.
 
 `docker compose up -d --build` requires no preparation step. The frontend
 Dockerfile uses the public, static
-[`kutupbt/kutup-office-assets`](https://github.com/kutupbt/kutup-office-assets)
+[`kutup-project/kutup-office-assets`](https://github.com/kutup-project/kutup-office-assets)
 image as a build-only stage, pinned by OCI digest. It overlays the verified
 assets into `public/onlyoffice/` before Vite runs, and the final Nginx image
 serves the complete editor same-origin. The asset image is not a service and
@@ -208,7 +208,7 @@ updates. Each fork's `KUTUP.md` says how to build and release.
    subtree pull, or a Kutup change), build it (`make build`; x2t with
    `docker build`, see `KUTUP.md`) and release it as `kutup-<version>.<n>`
    with the source commit in the notes.
-2. Update `assets.lock.json` in `kutupbt/kutup-office-assets` with the
+2. Update `assets.lock.json` in `kutup-project/kutup-office-assets` with the
    release's commit, artifact size and hashes, license inputs, and the new
    package version; update `install-onlyoffice.sh` to match.
 3. Build and run the independent verifier locally; check that the licence,

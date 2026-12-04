@@ -1508,7 +1508,7 @@ configuration and the loading skeleton stays. The bridge
 (`frontend/apps/editor/public/onlyoffice/inner.html`) recovers by mounting the
 editor again after 7 seconds, at most twice, so the document opens, but
 late. The cause is inside the vendored editor build
-(`kutupbt/onlyoffice-editor`); fix it there and drop the watchdog. The office
+(`kutup-project/onlyoffice-editor`); fix it there and drop the watchdog. The office
 editing spec (`tests/e2e/specs/03-office-editing.spec.ts`) exercises reloads.
 
 ### Chat · two-server browser gate: sanitized output hides start-up failures

@@ -45,7 +45,7 @@ pub use types::*;
 pub const CLIENT_HEADER_VALUE: &str = concat!("cli/", env!("CARGO_PKG_VERSION"));
 
 /// The update hint a too-old CLI prints.
-pub const UPDATE_URL: &str = "https://github.com/kutupbt/kutup/releases";
+pub const UPDATE_URL: &str = "https://github.com/kutup-project/kutup/releases";
 
 /// Typed HTTP error, carried through anyhow chains so `main` can map exit
 /// codes and commands can match on `status` instead of string-parsing.

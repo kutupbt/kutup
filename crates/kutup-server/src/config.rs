@@ -150,7 +150,7 @@ pub struct Config {
     /// Block, spam and allow entries an account may have (`MAIL_SENDER_RULES_PER_ACCOUNT`).
     pub mail_sender_rules_per_account: i64,
     /// Where an administrator forwards feedback for public tracking
-    /// (`FEEDBACK_GITHUB_REPOSITORY`, `owner/repo`; default `kutupbt/kutup`,
+    /// (`FEEDBACK_GITHUB_REPOSITORY`, `owner/repo`; default `kutup-project/kutup`,
     /// `off` for none). The apps also offer it to people who want to report
     /// there themselves; nothing is sent to it by the server.
     pub feedback_github_repository: Option<String>,
@@ -687,7 +687,7 @@ impl Config {
             mail_sender_rules_per_account: get_env_i64("MAIL_SENDER_RULES_PER_ACCOUNT", 5000),
             feedback_github_repository: github_repository(&get_env(
                 "FEEDBACK_GITHUB_REPOSITORY",
-                "kutupbt/kutup",
+                "kutup-project/kutup",
             ))
             .unwrap_or_else(|error| {
                 env.error(error);
@@ -1405,8 +1405,8 @@ mod feedback_repository_tests {
     #[test]
     fn owner_slash_repo_or_off() {
         assert_eq!(
-            github_repository("kutupbt/kutup"),
-            Ok(Some("kutupbt/kutup".into()))
+            github_repository("kutup-project/kutup"),
+            Ok(Some("kutup-project/kutup".into()))
         );
         assert_eq!(
             github_repository(" my-org/my.repo_2 "),
@@ -1418,7 +1418,7 @@ mod feedback_repository_tests {
 
     #[test]
     fn a_url_or_a_bare_name_is_refused() {
-        for value in ["https://github.com/kutupbt/kutup", "kutup"] {
+        for value in ["https://github.com/kutup-project/kutup", "kutup"] {
             assert!(github_repository(value)
                 .unwrap_err()
                 .contains("FEEDBACK_GITHUB_REPOSITORY"));

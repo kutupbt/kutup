@@ -4,7 +4,7 @@ This directory holds the OnlyOffice client JS and x2t WASM
 converter that power the `.docx` / `.xlsx` / `.pptx` collaborative
 editor. The actual JS/WASM blobs use their applicable AGPL and file-level
 Section 7 terms (built from Kutup's forks
-[kutupbt/onlyoffice-editor][] and [kutupbt/onlyoffice-x2t-wasm][] of
+[kutup-project/onlyoffice-editor][] and [kutup-project/onlyoffice-x2t-wasm][] of
 CryptPad's builds); they
 are **not** committed to this repository.
 
@@ -34,6 +34,6 @@ static assets land here. They are served from the office sandbox origin
 (`editor.<domain>`, `pnpm -C frontend dev:editor` in development), which
 holds no session or keys; Office embeds `inner.html` from there.
 
-[kutupbt/onlyoffice-editor]: https://github.com/kutupbt/onlyoffice-editor
-[kutupbt/onlyoffice-x2t-wasm]: https://github.com/kutupbt/onlyoffice-x2t-wasm
-[kutup-office-assets]: https://github.com/kutupbt/kutup-office-assets
+[kutup-project/onlyoffice-editor]: https://github.com/kutup-project/onlyoffice-editor
+[kutup-project/onlyoffice-x2t-wasm]: https://github.com/kutup-project/onlyoffice-x2t-wasm
+[kutup-office-assets]: https://github.com/kutup-project/kutup-office-assets

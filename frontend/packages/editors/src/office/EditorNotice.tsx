@@ -7,8 +7,8 @@ import { appUrl } from '@kutup/session/apps'
 import { Button } from '@kutup/ui/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@kutup/ui/components/dialog'
 
-const EDITOR_SOURCE = 'https://github.com/kutupbt/onlyoffice-editor'
-const CONVERTER_SOURCE = 'https://github.com/kutupbt/onlyoffice-x2t-wasm'
+const EDITOR_SOURCE = 'https://github.com/kutup-project/onlyoffice-editor'
+const CONVERTER_SOURCE = 'https://github.com/kutup-project/onlyoffice-x2t-wasm'
 
 /**
  * The editor's Appropriate Legal Notices, always one click away in the office
