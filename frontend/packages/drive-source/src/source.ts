@@ -33,6 +33,13 @@ export interface FolderView {
   /** Rename, colour, share, links, subfolders, delete. */
   canManage: boolean
   isRoot: boolean
+  /**
+   * The top of a place beside My files (a plain drive's group folder or
+   * storage): like the root, never renamed, moved, copied or moved to trash.
+   * Sharing, links, colour and what is made inside stay as `canManage` says.
+   * Kutup sets it nowhere. See `isFixed` and `mayRemove` (`./tree`).
+   */
+  fixed?: boolean
   /** One's own, shared with one, on another server, or a single shared file's place. */
   source: 'owned' | 'shared' | 'remote' | 'file'
   /** Federation: the share a folder on another server is reached through (its route, `/remote/:id`). */
