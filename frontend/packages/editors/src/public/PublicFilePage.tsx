@@ -8,6 +8,7 @@ import { fetchAsset } from '@kutup/collab/whiteboardAssets'
 import { editorKindFor, extensionOf, opensInOffice } from '@kutup/drive-core/editorKind'
 import { PublicLinkPassword } from '@kutup/drive-ui/PublicLinkPassword'
 import { PublicNotice } from '@kutup/drive-ui/PublicNotice'
+import { reportPublicLink } from '@kutup/drive-core/linkReports'
 import { loadAppDirectory } from '@kutup/session/apps'
 import { Alert } from '@kutup/ui/components/alert'
 import { KutupLogo } from '@kutup/ui/components/brand'
@@ -203,7 +204,7 @@ function PublicDocument({ token, share, file }: { token: string; share: PublicSh
           <ThemeToggle onChrome={false} />
         </div>
       </header>
-      <PublicNotice owner={share.ownerAccount} token={token} />
+      <PublicNotice owner={share.ownerAccount} token={token} report={reportPublicLink} />
       <main className="min-h-0 flex-1">
         <Suspense fallback={<LoadingPanel label={t('file.opening')} />}>{body}</Suspense>
       </main>

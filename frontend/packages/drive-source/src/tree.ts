@@ -11,3 +11,16 @@ export function isWithin(tree: Pick<FolderTree, 'byId'>, candidate: FolderView, 
   }
   return false
 }
+
+/**
+ * Whether a folder stays where it is, as it is: the root, or the top of a
+ * place (`fixed`). It is never renamed, moved, copied or moved to trash.
+ */
+export function isFixed(folder: Pick<FolderView, 'isRoot' | 'fixed'>): boolean {
+  return folder.isRoot || folder.fixed === true
+}
+
+/** Whether a folder may be renamed or moved to trash: one may manage it, and it is not fixed. */
+export function mayRemove(folder: Pick<FolderView, 'isRoot' | 'fixed' | 'canManage'>): boolean {
+  return folder.canManage && !isFixed(folder)
+}

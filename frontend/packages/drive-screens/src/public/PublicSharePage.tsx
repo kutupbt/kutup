@@ -105,7 +105,7 @@ export function PublicSharePage() {
       ) : null}
       {share.data ? (
         <>
-          <PublicNotice owner={share.data.ownerAccount} token={token} />
+          <PublicNotice owner={share.data.ownerAccount} token={token} report={source.report} />
           <div className="flex min-h-12 flex-wrap items-center gap-2 border-b border-border px-3 py-1.5 md:px-6">
             <p className="min-w-0 flex-1 text-sm text-muted-foreground">{t('public.description', { count: items.length })}</p>
             <Toolbar prefs={prefs} update={updatePrefs} />

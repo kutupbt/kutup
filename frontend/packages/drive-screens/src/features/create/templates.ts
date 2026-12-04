@@ -1,4 +1,4 @@
-import { DOCUMENT_KINDS, newDocument, uniqueName, type DocumentKind } from '@kutup/drive-source/documents'
+import { newDocument, uniqueName, type DocumentKind, type NewDocument } from '@kutup/drive-source/documents'
 import { encodeListJson, LIST_EXTENSION, LIST_MIME } from '@kutup/map/list'
 
 // What "New → …" creates. Each is an ordinary encrypted upload of a small
@@ -6,8 +6,8 @@ import { encodeListJson, LIST_EXTENSION, LIST_MIME } from '@kutup/map/list'
 // Office home's too (@kutup/drive-core/documents); a map is Drive's and
 // Maps' alone.
 
-export const NEW_DOCUMENTS = [...DOCUMENT_KINDS, 'map'] as const
-export type NewDocument = (typeof NEW_DOCUMENTS)[number]
+// The kinds are the source contract's (`@kutup/drive-source/documents`).
+export { NEW_DOCUMENTS, type NewDocument } from '@kutup/drive-source/documents'
 
 export { uniqueName }
 

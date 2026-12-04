@@ -7,6 +7,14 @@ import { canonicalName } from './names'
 export const DOCUMENT_KINDS = ['note', 'document', 'spreadsheet', 'presentation', 'whiteboard'] as const
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number]
 
+/**
+ * What Drive's New menu can make, in its order: the documents, and a map (a
+ * place list, Maps'). A source offers the ones it can open
+ * (`Capabilities.newDocuments`); Kutup's offers them all.
+ */
+export const NEW_DOCUMENTS = [...DOCUMENT_KINDS, 'map'] as const
+export type NewDocument = (typeof NEW_DOCUMENTS)[number]
+
 /** The extension a new one gets. */
 export const DOCUMENT_EXTENSION: Record<DocumentKind, string> = {
   note: 'md',

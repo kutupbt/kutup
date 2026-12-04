@@ -20,13 +20,19 @@ const DOCUMENTS: { type: NewDocument; icon: ReactNode }[] = [
   { type: 'map', icon: <MapPin /> },
 ]
 
+/** The documents the New menu offers: those the source can open, in the menu's order. */
+export function offeredDocuments(kinds: readonly NewDocument[]): { type: NewDocument; icon: ReactNode }[] {
+  return DOCUMENTS.filter((d) => kinds.includes(d.type))
+}
+
 /**
  * What can be made in a folder: a subfolder, uploads, new documents. Shared
  * by the sidebar's New button and the right-click menu on empty space, so
  * both offer exactly the same things. Only what the folder allows is
  * offered — no subfolders in a folder shared with you (the server refuses
  * them), no documents in a folder on another server (the editors cannot
- * open it yet).
+ * open it yet), and only the documents the source can open
+ * (`capabilities.newDocuments`): with none, folders and uploads alone.
  *
  * `elements` (the file pickers and the folder-name dialog) must be rendered
  * by the caller.
@@ -73,7 +79,7 @@ export function useCreateActions(target: FolderView | null): {
     actions.push({ id: 'upload-folder', label: t('newMenu.uploadFolder'), icon: <FolderUp />, onSelect: () => folderInput.current?.click() })
   }
   if (folder.source !== 'remote') {
-    DOCUMENTS.forEach(({ type, icon }, i) =>
+    offeredDocuments(source.capabilities.newDocuments).forEach(({ type, icon }, i) =>
       actions.push({
         id: `new-${type}`,
         label: t(`newMenu.documents.${type}`),

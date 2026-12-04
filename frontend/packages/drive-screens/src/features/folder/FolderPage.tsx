@@ -17,7 +17,7 @@ import { FolderPickerDialog } from '../dialogs/FolderPickerDialog'
 import { NameDialog } from '@kutup/drive-ui/NameDialog'
 import { folderHex } from '../drive/colors'
 import { useDeclareCurrentFolder } from '../drive/currentFolderContext'
-import { isWithin } from '@kutup/drive-source/tree'
+import { isFixed, isWithin, mayRemove } from '@kutup/drive-source/tree'
 import { canonicalName } from '@kutup/drive-source/names'
 import { folderPath } from '@kutup/drive-source/routes'
 import { openAddress } from '../drive/openAddress'
@@ -177,6 +177,12 @@ export function FolderPage() {
       container.canManage || (container.canDelete && file.uploaderAccountId === session.accountId),
     [session.accountId],
   )
+  /** Moved by the source's rules; a fixed folder (the top of a place) never. */
+  const movable = useCallback((target: Target) => source.mayMove(target) && (target.file !== undefined || !isFixed(target.folder)), [source])
+  /** A file, or a folder that is not fixed. */
+  const copyable = (target: Target) => target.file !== undefined || !isFixed(target.folder)
+  /** What may go to trash: a file one may change, a folder one may remove. */
+  const trashable = useCallback((target: Target) => (target.file ? mayChangeFile(target.folder, target.file) : mayRemove(target.folder)), [mayChangeFile])
 
   const open = useCallback(
     (item: ExplorerItem) => {
@@ -300,11 +306,13 @@ export function FolderPage() {
         return actions
       }
       const f = target.folder
-      if (!source.isOpen(f)) return f.canManage ? [{ id: 'trash', label: t('drive.actions.trash'), icon: <Trash2 />, onSelect: () => void moveToTrash([target]), destructive: true }] : []
+      if (!source.isOpen(f)) return mayRemove(f) ? [{ id: 'trash', label: t('drive.actions.trash'), icon: <Trash2 />, onSelect: () => void moveToTrash([target]), destructive: true }] : []
       actions.push({ id: 'open', label: t('drive.actions.open'), icon: <ExternalLink />, onSelect: () => open(item) })
       actions.push({ id: 'download', label: t('drive.actions.downloadZip'), icon: <Download />, onSelect: () => void download([target]) })
-      actions.push({ id: 'copy', label: t('drive.actions.copyTo'), icon: <Copy />, onSelect: () => setDialog({ kind: 'copy', targets: [target] }) })
-      if (source.mayMove(target)) {
+      if (copyable(target)) {
+        actions.push({ id: 'copy', label: t('drive.actions.copyTo'), icon: <Copy />, onSelect: () => setDialog({ kind: 'copy', targets: [target] }) })
+      }
+      if (movable(target)) {
         actions.push({ id: 'move', label: t('drive.actions.moveTo'), icon: <FolderInput />, onSelect: () => setDialog({ kind: 'move', targets: [target] }) })
       }
       actions.push({ id: 'details', label: t('drive.actions.details'), icon: <Info />, onSelect: () => setDialog({ kind: 'details', keys: [itemKey(item)] }), separated: !f.canManage })
@@ -312,34 +320,37 @@ export function FolderPage() {
         actions.push(
           { id: 'share', label: t('drive.actions.share'), icon: <UserPlus />, onSelect: () => setDialog({ kind: 'share', folder: f }), separated: true },
           { id: 'link', label: t('drive.actions.publicLink'), icon: <Link2 />, onSelect: () => createPublicLink({ folder: f }) },
-          { id: 'rename', label: t('drive.actions.rename'), icon: <Pencil />, onSelect: () => setDialog({ kind: 'rename', target }), separated: true },
-          { id: 'color', label: t('drive.actions.color'), icon: <Palette />, onSelect: () => setDialog({ kind: 'color', folder: f }) },
-          { id: 'trash', label: t('drive.actions.trash'), icon: <Trash2 />, onSelect: () => void moveToTrash([target]), destructive: true, separated: true },
         )
+        if (mayRemove(f)) {
+          actions.push({ id: 'rename', label: t('drive.actions.rename'), icon: <Pencil />, onSelect: () => setDialog({ kind: 'rename', target }), separated: true })
+        }
+        actions.push({ id: 'color', label: t('drive.actions.color'), icon: <Palette />, onSelect: () => setDialog({ kind: 'color', folder: f }), separated: !mayRemove(f) })
+        if (mayRemove(f)) {
+          actions.push({ id: 'trash', label: t('drive.actions.trash'), icon: <Trash2 />, onSelect: () => void moveToTrash([target]), destructive: true, separated: true })
+        }
       }
       return actions
     },
-    [lookup, mayChangeFile, moveToTrash, open, download, source, createPublicLink, t],
+    [lookup, mayChangeFile, moveToTrash, open, download, source, createPublicLink, movable, t],
   )
 
   const selectedTargets = [...selection].flatMap((key) => {
     const target = lookup.get(key)
     return target ? [target] : []
   })
-  const selectedTrashable = selectedTargets.filter((s) => (s.file ? mayChangeFile(s.folder, s.file) : s.folder.canManage))
+  const selectedTrashable = selectedTargets.filter(trashable)
 
   /** What can be done to several items at once. */
   const selectionActions = (targets: Target[]): ExplorerAction[] => {
     const readable = targets.filter((s) => (s.file ? source.isFileOpen(s.file) : source.isOpen(s.folder)))
-    const trashable = targets.filter((s) => (s.file ? mayChangeFile(s.folder, s.file) : s.folder.canManage))
     const actions: ExplorerAction[] = []
     if (readable.length === targets.length) {
-      actions.push(
-        { id: 'download', label: t('drive.actions.downloadZip'), icon: <Download />, onSelect: () => void download(targets) },
-        { id: 'copy', label: t('drive.actions.copyTo'), icon: <Copy />, onSelect: () => setDialog({ kind: 'copy', targets }) },
-      )
+      actions.push({ id: 'download', label: t('drive.actions.downloadZip'), icon: <Download />, onSelect: () => void download(targets) })
+      if (targets.every(copyable)) {
+        actions.push({ id: 'copy', label: t('drive.actions.copyTo'), icon: <Copy />, onSelect: () => setDialog({ kind: 'copy', targets }) })
+      }
     }
-    if (targets.every((target) => source.mayMove(target))) {
+    if (targets.every(movable)) {
       actions.push({ id: 'move', label: t('drive.actions.moveTo'), icon: <FolderInput />, onSelect: () => setDialog({ kind: 'move', targets }) })
     }
     actions.push({
@@ -349,7 +360,7 @@ export function FolderPage() {
       onSelect: () => setDialog({ kind: 'details', keys: targets.map((target) => itemKey(target.file ? { type: 'file', id: target.file.id } : { type: 'folder', id: target.folder.id })) }),
       separated: true,
     })
-    if (trashable.length === targets.length) {
+    if (targets.every(trashable)) {
       actions.push({ id: 'trash', label: t('drive.actions.trash'), icon: <Trash2 />, onSelect: () => void moveToTrash(targets), destructive: true, separated: true })
     }
     return actions
@@ -437,7 +448,7 @@ export function FolderPage() {
       const target = lookup.get(k)
       return target ? [target] : []
     })
-    return targets.length === keys.length && targets.every((target) => source.mayMove(target)) ? targets : null
+    return targets.length === keys.length && targets.every(movable) ? targets : null
   }
   const dropOn = (dest: FolderView): Crumb['drop'] => ({
     accepts: () => {
@@ -548,7 +559,7 @@ export function FolderPage() {
             onDeleteKey={() => selectedTrashable.length === selectedTargets.length && void moveToTrash(selectedTargets)}
             canDrag={(item) => {
               const target = lookup.get(itemKey(item))
-              return Boolean(target && source.mayMove(target))
+              return Boolean(target && movable(target))
             }}
             canDrop={(keys, item) => {
               const dest = lookup.get(itemKey(item))

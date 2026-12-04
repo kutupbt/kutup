@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import api from '@kutup/session/client'
+import { REPORT_REASONS, type LinkReport, type ReportReason } from '@kutup/drive-source/public'
 import { Alert } from '@kutup/ui/components/alert'
 import { Button } from '@kutup/ui/components/button'
 import { Checkbox } from '@kutup/ui/components/checkbox'
@@ -11,9 +11,6 @@ import { PasswordInput } from '@kutup/ui/components/password-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kutup/ui/components/select'
 import { Textarea } from '@kutup/ui/components/textarea'
 
-const REASONS = ['phishing', 'malware', 'illegal', 'abuse', 'other'] as const
-type Reason = (typeof REASONS)[number]
-
 /** The server's limit on what a reporter may write (link_reports.rs). */
 const MAX_DETAILS = 2000
 
@@ -22,9 +19,20 @@ const MAX_DETAILS = 2000
  * They cannot see what an end-to-end encrypted link shows unless the
  * reporter hands them the whole link, key included: offered, and on.
  */
-export function ReportLinkDialog({ token, open, onClose }: { token: string; open: boolean; onClose: () => void }) {
+export function ReportLinkDialog({
+  token,
+  report,
+  open,
+  onClose,
+}: {
+  token: string
+  /** Sends the report (the page's source: `PublicSource.report`). */
+  report: (token: string, report: LinkReport) => Promise<void>
+  open: boolean
+  onClose: () => void
+}) {
   const { t } = useTranslation()
-  const [reason, setReason] = useState<Reason | null>(null)
+  const [reason, setReason] = useState<ReportReason | null>(null)
   const [details, setDetails] = useState('')
   const [shareLink, setShareLink] = useState(true)
   // A password-protected link's password, if the reporter gives it with the link.
@@ -32,15 +40,14 @@ export function ReportLinkDialog({ token, open, onClose }: { token: string; open
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
 
   function send() {
+    if (!reason) return
     setStatus('sending')
-    api
-      .post(`/drive/public-links/${encodeURIComponent(token)}/report`, {
-        reason,
-        details: details.trim(),
-        link: shareLink ? window.location.href : null,
-        linkPassword: shareLink && linkPassword ? linkPassword : null,
-      })
-      .then(() => setStatus('sent'), () => setStatus('failed'))
+    report(token, {
+      reason,
+      details: details.trim(),
+      link: shareLink ? window.location.href : null,
+      linkPassword: shareLink && linkPassword ? linkPassword : null,
+    }).then(() => setStatus('sent'), () => setStatus('failed'))
   }
 
   function close() {
@@ -81,12 +88,12 @@ export function ReportLinkDialog({ token, open, onClose }: { token: string; open
           >
             <Field label={t('reportLink.reason')} required>
               {(props) => (
-                <Select value={reason ?? undefined} onValueChange={(v) => setReason(v as Reason)}>
+                <Select value={reason ?? undefined} onValueChange={(v) => setReason(v as ReportReason)}>
                   <SelectTrigger {...props} data-testid="report-reason">
                     <SelectValue placeholder={t('reportLink.choose')} />
                   </SelectTrigger>
                   <SelectContent>
-                    {REASONS.map((r) => (
+                    {REPORT_REASONS.map((r) => (
                       <SelectItem key={r} value={r}>
                         {t(`reportLink.reasons.${r}`)}
                       </SelectItem>

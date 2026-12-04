@@ -369,6 +369,44 @@ search: the order asked for, local midnight, the order kept, locations,
 "Load more"), the history tests against `historyGroups`, and
 `NameDialog.test.tsx` (the caller's "name taken" check).
 
+## PR 3b: fixed folders, reports, the lockup, the New menu
+
+Asked by the home drive once its web app ran against its server
+(2026-12-03/04), agreed in the thread before code. Each is a capability or
+an optional prop whose default is Kutup's behaviour, so Kutup is unchanged.
+
+1. **Fixed folders.** `FolderView.fixed?: boolean`: the top of a place
+   beside My files (a plain drive's group folder or storage). Like the
+   root, it is never renamed, moved, copied or moved to trash; sharing,
+   links, colour and creating inside stay as `canManage` says. One rule,
+   `isFixed` and `mayRemove` in `@kutup/drive-source/tree`, decides it
+   everywhere: an item's menu (Rename, Move to trash, Move to, Copy to),
+   dragging, the selection bar and bulk actions, and the Delete key. Kutup
+   sets it nowhere. The details dialog edits no location, so it needs
+   nothing.
+2. **Reports are the source's.** `PublicSource.report: ((token, report) =>
+   Promise<void>) | null`, `report` being `LinkReport` (the reasons and
+   fields Kutup's dialog sends today, `REPORT_REASONS` in
+   `@kutup/drive-source/public`). Kutup's is `reportPublicLink` in
+   `@kutup/drive-core/linkReports`: today's request, unchanged; Photos' album
+   page and Office's file page pass it too. With null, `PublicNotice` shows
+   no Report button and no dialog. `ReportLinkDialog` no longer imports the
+   session client.
+3. **The lockup.** `AppShell` and `DriveFrame` take `lockup?: ReactNode`
+   for the sidebar's corner; without it, Kutup's `BrandLockup` as today. A
+   name or a mark is not needed: the Kutup Home apps carry the same mark,
+   and nothing in these screens puts "Kutup" in a title or a label.
+4. **The New menu offers what the source can open.**
+   `Capabilities.newDocuments: readonly NewDocument[]`; `NEW_DOCUMENTS` and
+   `NewDocument` moved to `@kutup/drive-source/documents` (the screens
+   re-export them). The menu keeps its order; with none, it shows folders
+   and uploads only, without a separator. Kutup lists `NEW_DOCUMENTS`.
+
+Tests: `tree.test.ts` (the rule), `useCreateActions.test.tsx` (none, some,
+all, the order kept, the separator), `PublicNotice.test.tsx` (with and
+without reports), `linkReports.test.ts` (Kutup's reasons and request, byte for
+byte), `app-shell.test.tsx` (the lockup).
+
 ## Review
 
 Questions 1–4 of the first draft were answered on #458 (2026-11-26); the
