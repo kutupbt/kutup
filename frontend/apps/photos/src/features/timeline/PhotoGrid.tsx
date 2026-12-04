@@ -15,6 +15,7 @@ import { columnsFor, daysOf, flatRows, timelineRows, type TimelineRow } from '..
 import { PhotoViewer } from '../viewer/PhotoViewer'
 import type { Album } from '../albums/albums'
 import { PhotoTile } from './PhotoTile'
+import { PhotoContextMenu } from './PhotoContextMenu'
 import { Scrubber } from './Scrubber'
 import { SelectionBar } from './SelectionBar'
 
@@ -249,65 +250,67 @@ export function PhotoGrid({ photos, title, empty: emptyState, dropToUpload = tru
       ) : null}
 
       <div className="flex gap-2 px-1 md:pl-8 md:pr-2">
-        <div ref={listRef} className="min-w-0 flex-1">
-          <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
-            {virtualizer.getVirtualItems().map((item) => {
-              const row = rows[item.index]
-              const top = item.start - virtualizer.options.scrollMargin
-              if (row.kind === 'month') {
-                return (
-                  <h2
-                    key={row.key}
-                    className="absolute inset-x-0 flex items-end px-2 pb-2 font-display text-xl font-semibold tracking-tight md:px-0"
-                    style={{ top, height: MONTH_ROW }}
-                  >
-                    {formatMonth(row.month, i18n.language)}
-                  </h2>
-                )
-              }
-              if (row.kind === 'day') {
-                const all = row.items.every((p) => selected.has(p.id))
-                return (
-                  <div key={row.key} className="group/day absolute inset-x-0 flex items-center gap-2 px-2 md:px-0" style={{ top, height: DAY_ROW }}>
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={all}
-                      aria-label={t('timeline.selectDay', { day: formatDay(row.day, i18n.language) })}
-                      onClick={() => toggleDay(row.items)}
-                      className={cn(
-                        // In the margin beside the heading on wide screens, so headings line up with the photos.
-                        'flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:absolute md:-left-7',
-                        all ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50 text-transparent opacity-0 group-hover/day:opacity-100',
-                        selection.length > 0 && 'opacity-100',
-                      )}
+        <PhotoContextMenu photos={photos} selected={selected} album={album} onClear={() => setSelected(new Set())}>
+          <div ref={listRef} className="min-w-0 flex-1">
+            <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
+              {virtualizer.getVirtualItems().map((item) => {
+                const row = rows[item.index]
+                const top = item.start - virtualizer.options.scrollMargin
+                if (row.kind === 'month') {
+                  return (
+                    <h2
+                      key={row.key}
+                      className="absolute inset-x-0 flex items-end px-2 pb-2 font-display text-xl font-semibold tracking-tight md:px-0"
+                      style={{ top, height: MONTH_ROW }}
                     >
-                      <Check className="size-3" strokeWidth={3} aria-hidden />
-                    </button>
-                    <h3 className="text-sm font-medium text-muted-foreground">{formatDay(row.day, i18n.language)}</h3>
+                      {formatMonth(row.month, i18n.language)}
+                    </h2>
+                  )
+                }
+                if (row.kind === 'day') {
+                  const all = row.items.every((p) => selected.has(p.id))
+                  return (
+                    <div key={row.key} className="group/day absolute inset-x-0 flex items-center gap-2 px-2 md:px-0" style={{ top, height: DAY_ROW }}>
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={all}
+                        aria-label={t('timeline.selectDay', { day: formatDay(row.day, i18n.language) })}
+                        onClick={() => toggleDay(row.items)}
+                        className={cn(
+                          // In the margin beside the heading on wide screens, so headings line up with the photos.
+                          'flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:absolute md:-left-7',
+                          all ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50 text-transparent opacity-0 group-hover/day:opacity-100',
+                          selection.length > 0 && 'opacity-100',
+                        )}
+                      >
+                        <Check className="size-3" strokeWidth={3} aria-hidden />
+                      </button>
+                      <h3 className="text-sm font-medium text-muted-foreground">{formatDay(row.day, i18n.language)}</h3>
+                    </div>
+                  )
+                }
+                return (
+                  <div key={row.key} className="absolute left-0 flex" style={{ top, gap: GAP }}>
+                    {row.items.map((photo) => (
+                      <PhotoTile
+                        key={photo.id}
+                        photo={photo}
+                        accountId={session.accountId}
+                        size={tile}
+                        selected={selected.has(photo.id)}
+                        favourite={marks.favourites.has(photo.id)}
+                        selecting={selection.length > 0}
+                        onOpen={open}
+                        onToggle={toggle}
+                      />
+                    ))}
                   </div>
                 )
-              }
-              return (
-                <div key={row.key} className="absolute left-0 flex" style={{ top, gap: GAP }}>
-                  {row.items.map((photo) => (
-                    <PhotoTile
-                      key={photo.id}
-                      photo={photo}
-                      accountId={session.accountId}
-                      size={tile}
-                      selected={selected.has(photo.id)}
-                      favourite={marks.favourites.has(photo.id)}
-                      selecting={selection.length > 0}
-                      onOpen={open}
-                      onToggle={toggle}
-                    />
-                  ))}
-                </div>
-              )
-            })}
+              })}
+            </div>
           </div>
-        </div>
+        </PhotoContextMenu>
         {monthRows.length > 1 && !narrow ? (
           <Scrubber months={monthRows} onJump={(index) => virtualizer.scrollToIndex(index, { align: 'start' })} />
         ) : null}

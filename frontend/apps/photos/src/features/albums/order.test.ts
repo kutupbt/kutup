@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Photo } from '../library/library'
 import type { Album } from './albums'
-import { coverOf, inAlbumOrder, sortAlbums } from './order'
+import { coverOf, filterAlbums, inAlbumOrder, sortAlbums } from './order'
 
 const photo = (id: string, takenAt: number, addedAt?: string) => ({ id, takenAt, addedAt }) as Photo
 
@@ -51,5 +51,19 @@ describe('the album list', () => {
     expect(ids(sortAlbums([trip, alps, trip2], 'name', 'en'))).toEqual(['2', '3', '1'])
     expect(ids(sortAlbums([trip, alps, trip2], 'newest'))).toEqual(['3', '2', '1'])
     expect(ids(sortAlbums([trip2, alps, trip], 'oldest'))).toEqual(['1', '2', '3'])
+  })
+})
+
+describe('the album filters', () => {
+  const album = (id: string, owned: boolean) => ({ id, owned }) as Album
+  const albums = [album('mine', true), album('shared', true), album('theirs', false)]
+  const shared = new Set(['shared', 'theirs'])
+  const ids = (list: Album[]) => list.map((a) => a.id)
+
+  it("keeps yours, yours that you share, or others'", () => {
+    expect(ids(filterAlbums(albums, 'all', shared))).toEqual(['mine', 'shared', 'theirs'])
+    expect(ids(filterAlbums(albums, 'mine', shared))).toEqual(['mine', 'shared'])
+    expect(ids(filterAlbums(albums, 'shared', shared))).toEqual(['shared'])
+    expect(ids(filterAlbums(albums, 'sharedWithMe', shared))).toEqual(['theirs'])
   })
 })

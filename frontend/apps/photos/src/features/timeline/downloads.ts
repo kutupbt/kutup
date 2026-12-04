@@ -73,3 +73,17 @@ export async function downloadPhotosZip(
   if (entries.length === 0) return
   await downloadAsZip(entries, archive, await freshAccessToken(), (done, total) => onProgress(done, total))
 }
+
+/** One photo's content as it was uploaded, decrypted, in memory (to save a copy of it). */
+export async function readPhoto(photo: Photo, signal?: AbortSignal): Promise<Blob> {
+  const { folder, file } = photo
+  if (!file.fileKey || !file.name) throw new Error('file is not open')
+  const url = `${await resolveApiBase()}${contentPath(fileLocation(folder), file.id)}`
+  const current = await currentContentOf(file)
+  const parts: BlobPart[] = []
+  for await (const { plain } of fetchDecryptedChunks(url, current.fileKey, current.expected, await freshAccessToken())) {
+    signal?.throwIfAborted()
+    parts.push(plain as BlobPart)
+  }
+  return new Blob(parts, { type: file.mimeType })
+}

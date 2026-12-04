@@ -268,6 +268,20 @@
     "menu": "Album actions",
     "rename": "Rename album",
     "order": "Sort photos",
+    "filter": {
+      "label": "Show albums",
+      "all": "All",
+      "mine": "Mine",
+      "shared": "Shared",
+      "sharedWithMe": "Shared with me",
+      "noneTitle": "No albums here",
+      "none": {
+        "all": "You have no albums yet.",
+        "mine": "You haven't made an album yet.",
+        "shared": "You don't share any of your albums yet.",
+        "sharedWithMe": "Nobody has shared an album with you yet."
+      }
+    },
     "sort": "Sort",
     "sortUpdated": "Recently updated",
     "sortName": "Name",
@@ -400,6 +414,14 @@
     "saved_other": "{{count}} photos changed.",
     "someFailed_one": "{{count}} photo couldn't be changed.",
     "someFailed_other": "{{count}} photos couldn't be changed."
+  },
+  "saveToLibrary": {
+    "action_one": "Save to my library",
+    "action_other": "Save {{count}} to my library",
+    "saved_one": "Saved in your library.",
+    "saved_other": "{{count}} photos saved in your library.",
+    "readFailed": "The photo couldn't be read to save it.",
+    "failed": "The photo couldn't be saved in your library."
   },
   "duplicates": {
     "title": "Duplicates",

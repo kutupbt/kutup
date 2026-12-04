@@ -36,7 +36,7 @@ no table. Both are cheapest before the wipe.
 | Fast scroll bar with month labels | none in Ente web; Proton `PhotosWithAlbums/FastScrollBar.tsx` | ✅ `timeline/Scrubber.tsx`, "Jump to a month" |
 | Grid size / zoom levels | automatic columns (`new/photos/components/utils/thumbnail-grid-layout.ts`); pinch zoom on mobile | 🟡 automatic columns from the width, smaller tiles on narrow screens; no zoom control |
 | Select, select a day, Shift range | `FileList.tsx` (`handleRangeSelect`) | ✅ tile check, "Select all of {day}", Shift-click |
-| Right-click menu on a photo | `apps/photos/src/components/FileContextMenu.tsx` | ❌ actions only in the selection bar |
+| Right-click menu on a photo | `apps/photos/src/components/FileContextMenu.tsx` | ✅ the selection bar's actions, for the selection when the photo is in it, else for that photo (`timeline/PhotoContextMenu.tsx`, one list in `selectionActions.tsx`) |
 | Favourites | special collection (`media/collection.ts`), shareable | ✅ account-private marks (`library/marks.ts`, the photos-library record), also for photos shared with you; not shareable as an album |
 | Archive | `Sidebar.tsx` shortcut | ✅ Archive page; archived photos leave the timeline and Places |
 | Hidden, behind re-authentication | `Sidebar.tsx`; hidden view asks to re-authenticate | ✅ the account's PIN, or the password without one; open in the tab for `photos.hidden_unlock_seconds` (default 300, Ente's five minutes) (`library/HiddenGate.tsx`, docs/plans/account-pin.md) |
@@ -72,14 +72,14 @@ no table. Both are cheapest before the wipe.
 | Album description | `EditAlbumDetailsDialog.tsx` | ❌ left out, as in Proton (decided 2026-12-02) |
 | Cover photo | `PickCoverPhotoDialog.tsx`; Proton `toolbar/PhotosMakeCoverButton.tsx` | ✅ "Set as cover" in the selection menu (the owner, one photo), kept in the album's sealed record (`albums/order.ts`); the newest photo until set, or when the cover leaves the album |
 | Album sort (name, created, updated) and photo order in an album | `CollectionsSortOptions.tsx`, `CollectionHeader.tsx` | ✅ photo order: newest, oldest or recently added (no day headings), set by the owner in the album's sealed record and seen by members and links; the album list by last change, name, newest or oldest, the account's choice in its library record |
-| Album list filters (shared, received, links, pinned, archived, hidden) | `Collections/AllAlbums.tsx`; Proton `Tags.tsx` (All, Mine, Shared, Shared with me) | ❌ one list; shared albums say who shared them |
+| Album list filters (shared, received, links, pinned, archived, hidden) | `Collections/AllAlbums.tsx`; Proton `Tags.tsx` (All, Mine, Shared, Shared with me) | 🟡 Proton's four, with counts (`?show=`; "Shared" from `/drive/shared-by-me`: people, other servers or a link); no pinned, archived or hidden albums (**format**: the library record) |
 | Pin, archive, hide an album | `CollectionHeader.tsx` | ❌ (**format**: the account's library record) |
 | Album layouts (grouped, masonry, trip) | `layout` in `media/collection.ts`, `apps/albums/.../TripLayout/` | ❌ |
 | Album map | `Collections/CollectionMapDialog.tsx` | ❌ (Places covers the whole library) |
 | Share with people: view, add photos | `Collections/CollectionShare.tsx` (viewer, collaborator, admin) | 🟡 Can view / Can add photos on this server; other servers view only; no admin role (**schema** for an admin role: `drive_collection_shares` has only `can_upload`, `can_delete`) |
 | Album invitations with Join or Decline, unverified-sender warning | Proton `PhotosWithAlbums/AlbumsInvitations.tsx` | 🟡 other servers through an invite link (`AcceptAlbumInviteDialog.tsx`); on this server the album appears at once |
 | Leave a shared album | `CollectionHeader.tsx` | ✅ your photos leave with you |
-| Save a shared photo into your own library | Proton `toolbar/PhotosSavePhotoButton.tsx` | ❌ |
+| Save a shared photo into your own library | Proton `toolbar/PhotosSavePhotoButton.tsx` | ✅ "Save to my library" in the viewer's menu and the selection's (someone else's photos): read, then uploaded as yours with the original's date, place and caption; a live photo with its video; one already in your library is skipped (`library/saveToLibrary.ts`) |
 | Public album link | `CollectionShare.tsx`, `apps/albums/src/public-album/page/PublicAlbumPage.tsx` | ✅ key in the link, several links, remove; report link; admin block |
 | Link password | `access/components/PasswordUnlockScreen.tsx` | ✅ album link settings and the password page ([`drive-link-password.md`](drive-link-password.md)) |
 | Link expiry | `CollectionShare.tsx` | ✅ album link settings ([`drive-link-password.md`](drive-link-password.md)) |

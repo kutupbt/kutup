@@ -1,9 +1,11 @@
 import { ArrowDownUp, BookImage, Link2, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import type { AlbumSort } from '@kutup/crypto/photosLibrary'
+import { useSharedByMeRows } from '@kutup/drive-core/sharedByMe'
+import { cn } from '@kutup/ui/lib/cn'
 import { Button } from '@kutup/ui/components/button'
 import {
   DropdownMenu,
@@ -21,7 +23,7 @@ import type { Photo } from '../library/library'
 import { AcceptAlbumInviteDialog } from './AcceptAlbumInviteDialog'
 import { NameAlbumDialog } from './NameAlbumDialog'
 import { AlbumGone, useAlbumItems, useAlbums, useCreateAlbum, type Album } from './albums'
-import { coverOf, sortAlbums } from './order'
+import { ALBUM_FILTERS, coverOf, filterAlbums, sortAlbums, type AlbumFilter } from './order'
 
 const SORTS: { sort: AlbumSort; label: string }[] = [
   { sort: 'updated', label: 'albums.sortUpdated' },
@@ -68,6 +70,14 @@ export function AlbumsPage() {
   const create = useCreateAlbum()
   const [naming, setNaming] = useState(false)
   const [inviting, setInviting] = useState(false)
+  // Proton's album tags, kept in the URL: all, yours, yours you share, others' shared with you.
+  const [params, setParams] = useSearchParams()
+  const filter: AlbumFilter = (ALBUM_FILTERS as readonly string[]).includes(params.get('show') ?? '') ? (params.get('show') as AlbumFilter) : 'all'
+  const sharedRows = useSharedByMeRows()
+  const shared = useMemo(
+    () => new Set((sharedRows.data ?? []).filter((r) => !r.fileId && r.people + r.otherServers + r.links > 0).map((r) => r.collectionId)),
+    [sharedRows.data],
+  )
   if (albums.isPending) return <GridSkeleton label={t('albums.loading')} count={8} className="grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4" />
   return (
     <PageBody className="px-4 py-6 md:px-8 md:py-8">
@@ -107,11 +117,41 @@ export function AlbumsPage() {
       {(albums.data ?? []).length === 0 ? (
         <EmptyState title={t('albums.emptyTitle')} description={t('albums.emptyDescription')} />
       ) : (
+        <>
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t('albums.filter.label')}>
+          {ALBUM_FILTERS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={filter === id}
+              onClick={() =>
+                setParams(
+                  (now) => {
+                    const next = new URLSearchParams(now)
+                    if (id === 'all') next.delete('show')
+                    else next.set('show', id)
+                    return next
+                  },
+                  { replace: true },
+                )
+              }
+              className={cn('rounded-full border px-3 py-1 text-sm', filter === id ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-accent')}
+              data-testid={`albums-filter-${id}`}
+            >
+              {t(`albums.filter.${id}`)} <span className="tabular-nums opacity-70">{filterAlbums(albums.data!, id, shared).length}</span>
+            </button>
+          ))}
+        </div>
+        {filterAlbums(albums.data!, filter, shared).length === 0 ? (
+          <EmptyState title={t('albums.filter.noneTitle')} description={t(`albums.filter.none.${filter}`)} />
+        ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {sortAlbums(albums.data!, marks.albumSort, i18n.language).map((album) => (
+          {sortAlbums(filterAlbums(albums.data!, filter, shared), marks.albumSort, i18n.language).map((album) => (
             <AlbumCard key={album.id} album={album} />
           ))}
         </div>
+        )}
+        </>
       )}
       <AcceptAlbumInviteDialog open={inviting} onClose={() => setInviting(false)} />
       <NameAlbumDialog
