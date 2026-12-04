@@ -399,7 +399,7 @@ mod tests {
             "kutup-project/kutup"
         ));
         assert!(is_issue_of(
-            "https://github.com/KutupBT/kutup/issues/1",
+            "https://github.com/Kutup-Project/kutup/issues/1",
             "kutup-project/kutup"
         ));
         assert!(!is_issue_of(
