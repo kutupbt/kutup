@@ -10,7 +10,8 @@ import { ListSkeleton } from '@kutup/ui/components/skeleton'
 import { EmptyState } from '@kutup/ui/components/states'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
 import { NameDialog } from '@kutup/drive-ui/NameDialog'
-import { folderPath, openFile } from '@kutup/editors/paths'
+import { folderPath } from '@kutup/drive-source/routes'
+import { openAddress } from '../drive/openAddress'
 import { Explorer } from '../explorer/Explorer'
 import { useExplorerPrefs } from '../explorer/prefs'
 import { filterItems, sortItems, type ExplorerItem } from '../explorer/sort'
@@ -125,7 +126,7 @@ export function SharedPage() {
           onOpen={(item) => {
             if (item.type === 'file') {
               const s = filesById.get(item.id)
-              if (s && source.isFileOpen(s.file)) openFile(navigate, s.container, s.file)
+              if (s && source.isFileOpen(s.file)) openAddress(navigate, source.fileAddress(s.container, s.file))
               else if (s?.state === 'waiting') toast.info(t('shared.waitingHint'))
               return
             }
@@ -140,7 +141,7 @@ export function SharedPage() {
                 : []
               if (!s || !source.isFileOpen(s.file)) return leave
               return [
-                { id: 'open', label: t('drive.actions.open'), icon: <ExternalLink />, onSelect: () => openFile(navigate, s.container, s.file) },
+                { id: 'open', label: t('drive.actions.open'), icon: <ExternalLink />, onSelect: () => openAddress(navigate, source.fileAddress(s.container, s.file)) },
                 {
                   id: 'download',
                   label: t('drive.actions.download'),
@@ -200,6 +201,7 @@ export function SharedPage() {
         const s = renaming ? filesById.get(renaming) : undefined
         return (
           <NameDialog
+            nameTaken={source.isNameTaken}
             open={s !== undefined}
             title={t('dialogs.rename.title')}
             initial={s?.file.name ?? ''}

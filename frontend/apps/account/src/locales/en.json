@@ -1168,6 +1168,8 @@
       "driveLimits": {
         "driveTrashRetentionDays": "Keep trashed items (days)",
         "driveTrashRetentionDaysHint": "How long a deleted file or folder can be restored before it is deleted for good. 0 keeps the trash until its owner empties it.",
+        "photosHiddenUnlockSeconds": "Photos Hidden stays open (seconds)",
+        "photosHiddenUnlockSecondsHint": "After a right PIN or password, how long Photos shows hidden photos in that tab before asking again. 0 asks every time.",
         "drivePublicLinkMaxExpiryDays": "Furthest public link expiry (days)",
         "drivePublicLinkMaxExpiryDaysHint": "How far ahead an owner may set a public link to expire. 0: no limit, and links may never expire; any other value makes every link expire. It applies to links made or changed from then on: existing links keep their expiry (or none) until their owner changes it.",
         "drivePublicLinkPasswordMaxChars": "Longest public link password (characters)",
@@ -1830,7 +1832,7 @@
           "rate": {
             "icons": "Site icons",
             "icon_fetches": "Sites fetched for icons",
-            "pin_attempts": "Wrong Pass PINs before signing out"
+            "pin_attempts": "Wrong account PINs before signing out"
           }
         }
       },
@@ -1953,7 +1955,7 @@
           "rate": {
             "icons": "Site icons answered (a large vault asks for many).",
             "icon_fetches": "Sites fetched for icons (what the cache answers does not count).",
-            "pin_attempts": "Wrong PINs in a row before the sign-in ends."
+            "pin_attempts": "Wrong account PINs in a row (Pass, Photos) before the sign-in ends."
           }
         }
       },

@@ -3422,35 +3422,38 @@ state whose key clients use), `trashed` (kept for a restore), `unreachable`
 access comes back) or `gone` (purged). A failed access check fails the
 request. **Auth:** Bearer JWT.
 
-The PIN lock (docs/plans/pass.md, "The PIN"): six digits per account, kept
-as a bcrypt hash and checked only here. It releases no key; the server's part
-is the limit of three tries per sign-in. **Auth:** Bearer JWT for all four.
+The account's PIN (docs/plans/account-pin.md): six digits per account, used by
+Pass's lock and Photos' Hidden, kept as a bcrypt hash and checked only here. It
+releases no key; the server's part is the limit of three tries per sign-in,
+counted across apps. **Auth:** Bearer JWT for all four.
 
-### GET /api/v1/pass/pin
+### GET /api/v1/account/pin
 
 `{set}`: whether the account has a PIN.
 
-### PUT /api/v1/pass/pin
+### PUT /api/v1/account/pin
 
-**Body:** `{grant, pin}`. Sets or changes the PIN; `grant` is a `pass` grant
+**Body:** `{grant, pin}`. Sets or changes the PIN; `grant` is a `pin` grant
 from a reauth of this session, used once. Resets the wrong-PIN count of every
 sign-in. **Response:** `204`, `400` unless `pin` is six digits (checked first:
 no grant is spent on a typo), `403 grantInvalid`.
 
-### DELETE /api/v1/pass/pin
+### DELETE /api/v1/account/pin
 
 **Body:** `{grant}`, as above. **Response:** `204` (also when there was
 none), `403 grantInvalid`.
 
-### POST /api/v1/pass/pin/verify
+### POST /api/v1/account/pin/verify
 
-**Body:** `{pin}`. **Response:** `204` when right (this sign-in's wrong-PIN
-count starts again); `403 {error: "wrongPin", attemptsLeft}`; `403 {error:
-"signedOut", attemptsLeft: 0}` on the third wrong PIN in a row, which ends the
-caller's whole sign-in (as `POST /api/v1/auth/logout`); `404 {error: "noPin"}`.
-The count is per sign-in (the root session and the app sessions forked from
-it), each try is reserved before the check so parallel tries get no more than
-three, and other sign-ins neither add to it nor clear it.
+**Body:** `{pin, app?}`; `app` is `pass` (the default) or `photos`, for the
+log only; another app is `400`. **Response:** `204` when right (this
+sign-in's wrong-PIN count starts again); `403 {error: "wrongPin",
+attemptsLeft}`; `403 {error: "signedOut", attemptsLeft: 0}` on the third wrong
+PIN in a row, which ends the caller's whole sign-in (as `POST
+/api/v1/auth/logout`); `404 {error: "noPin"}`. The count is per sign-in (the
+root session and the app sessions forked from it), whichever app tried; each
+try is reserved before the check so parallel tries get no more than three, and
+other sign-ins neither add to it nor clear it.
 
 Website icons for entries (docs/plans/pass.md, "Site icons"). **Auth:**
 Bearer JWT.
@@ -3519,7 +3522,13 @@ parent = album, epoch = album epoch, revision = file key generation).
 
 - `GET /api/v1/photos/albums`: your albums (`{ id, ownerAccountId, nameEnvelope,
   ownerKeyEnvelope, keyEpoch, nameRevision, epochStatement,
-  epochStatementHash, itemCount, createdAt, updatedAt }`).
+  epochStatementHash, itemCount, record?, createdAt, updatedAt }`). `record`
+  is the album's cover and photo order when its owner has set them:
+  `{ envelope, revision, keyEpoch }`, a Drive envelope of purpose 16
+  (`AlbumRecord`: object = album, parent = owner, epoch = `keyEpoch`,
+  revision = `revision`) under the album's key of `keyEpoch`, holding
+  `{"v":1,"coverFileId"?,"order":"newest"|"oldest"|"added"}`
+  (`kutup-crypto` `album_record`; docs/plans/photos-tags-album-details.md).
 - `POST /api/v1/photos/albums`: a new album, with the body of `POST /api/v1/drive/collections`
   and no parent. Rename it with `PUT /api/v1/drive/collections/:id`.
 - `DELETE /api/v1/photos/albums/:id`: the album goes; its photos stay.
@@ -3534,6 +3543,12 @@ parent = album, epoch = album epoch, revision = file key generation).
 
 - `GET /api/v1/photos/albums/:id/keys` (owner): every item's sealed key, those in
   the trash too, for a rotation.
+- `PUT /api/v1/photos/albums/:id/record` (owner): `{ envelope, revision,
+  keyEpoch }`, the album's record sealed at its current key epoch, one
+  revision above the stored one (the first is 1); `409` when the album's key
+  or the record changed meanwhile, `403` for a member. A rotation leaves the
+  record at its old epoch; members open it with that epoch's key (the key
+  history), and the owner's app seals it again at the new one.
 - `DELETE /api/v1/photos/albums/:id/membership` (member): leave; the photos you put in
   leave with you.
 
@@ -4466,10 +4481,15 @@ purpose 12, `AlbumFileKey`).
     "thumbnails": [{ "variant": "sm", "keyGeneration": 1, "…": "…" }],
     "fileKeyEnvelope": "<DriveEnvelopeV1 base64>",
     "keyGeneration": 1,
-    "albumEpoch": 1
+    "albumEpoch": 1,
+    "addedAt": "2026-12-03T10:00:00Z"
   }
 ]
 ```
+
+`addedAt` is when the photo was put in the album (its `added` order). The
+link's `GET …/:token` carries the album's `albumRecord` (`{ envelope,
+revision, keyEpoch }`, as in `GET /api/v1/photos/albums`) when it has one.
 
 Returns `404` for an unknown token or a link that is not to an album, `410` if it has expired.
 Trashed photos are left out.
@@ -5587,10 +5607,17 @@ so the browser turns the state back into the file.
 ### GET /api/v1/drive/federation/folder-shares/:shareId/album
 
 The photos of an album on another server, relayed and verified: each item
-is `{ file, thumbnails, fileKeyEnvelope, keyGeneration, albumEpoch }`, the
-file key sealed under the album key (Drive envelope purpose 12). Content is
-read through `…/files/:fileId/content` above. `404` when the owner stopped
+is `{ file, thumbnails, fileKeyEnvelope, keyGeneration, albumEpoch, addedAt }`,
+the file key sealed under the album key (Drive envelope purpose 12). Content
+is read through `…/files/:fileId/content` above. `404` when the owner stopped
 sharing it.
+
+### GET /api/v1/drive/federation/folder-shares/:shareId/album-record
+
+The album's record on another server, relayed (still sealed):
+`{ envelope, revision, keyEpoch }` as in `GET /api/v1/photos/albums`, or
+`null`. A server without the route answers `404`; the album then shows
+newest first.
 
 ### GET /api/v1/drive/federation/folder-shares/:shareId/files/:fileId/thumbnails/:variant
 
@@ -5709,7 +5736,9 @@ The capability-authorized folder's key history, signed.
 ### GET /api/fed/v2/drive/folder-shares/album
 
 The capability-authorized album's photos, signed (see the relayed route
-above). `404` when the share is not for an album. For an album share,
+above). `404` when the share is not for an album.
+`GET /api/fed/v2/drive/folder-shares/album-record` gives its record, signed
+(`null` when it has none). For an album share,
 `GET /api/fed/v2/drive/folder-shares/files/:fileId/content` reaches the album's items.
 
 ### GET /api/fed/v2/drive/folder-shares/files/:fileId/thumbnails/:variant

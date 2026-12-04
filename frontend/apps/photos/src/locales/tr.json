@@ -267,6 +267,31 @@
     "emptyAlbum": "Fotoğraflar'da fotoğraf seçip Albüme ekle'yi seçin.",
     "menu": "Albüm işlemleri",
     "rename": "Albümü yeniden adlandır",
+    "order": "Fotoğrafları sırala",
+    "filter": {
+      "label": "Albümleri göster",
+      "all": "Tümü",
+      "mine": "Benim",
+      "shared": "Paylaştıklarım",
+      "sharedWithMe": "Benimle paylaşılanlar",
+      "noneTitle": "Burada albüm yok",
+      "none": {
+        "all": "Henüz albümünüz yok.",
+        "mine": "Henüz bir albüm oluşturmadınız.",
+        "shared": "Henüz albümlerinizden hiçbirini paylaşmıyorsunuz.",
+        "sharedWithMe": "Henüz kimse sizinle bir albüm paylaşmadı."
+      }
+    },
+    "sort": "Sırala",
+    "sortUpdated": "Son güncellenen",
+    "sortName": "Ad",
+    "sortNewest": "Önce en yeni albüm",
+    "sortOldest": "Önce en eski albüm",
+    "orderNewest": "Önce en yeni",
+    "orderOldest": "Önce en eski",
+    "orderAdded": "Son eklenenler",
+    "setCover": "Kapak yap",
+    "coverSet": "Kapak ayarlandı",
     "delete": "Albümü sil",
     "deleteTitle": "{{name}} silinsin mi?",
     "deleteDescription": "Albüm gider. Fotoğrafları kitaplığınızda ve Depo'da kalır.",
@@ -415,6 +440,14 @@
     "someFailed_one": "{{count}} dosya çöpe taşınamadı.",
     "someFailed_other": "{{count}} dosya çöpe taşınamadı."
   },
+  "saveToLibrary": {
+    "action_one": "Kitaplığıma kaydet",
+    "action_other": "{{count}} fotoğrafı kitaplığıma kaydet",
+    "saved_one": "Kitaplığınıza kaydedildi.",
+    "saved_other": "{{count}} fotoğraf kitaplığınıza kaydedildi.",
+    "readFailed": "Fotoğraf kaydetmek için okunamadı.",
+    "failed": "Fotoğraf kitaplığınıza kaydedilemedi."
+  },
   "duplicates": {
     "title": "Kopyalar",
     "description": "İçeriği aynı olan kopyalar. Her birinden biri kalır (önce açıklaması ya da düzenlenmiş tarihi olan); diğerleri çöpe gider ve kalan, onların bulunduğu albümlerinize eklenir.",
@@ -436,6 +469,20 @@
     "removed_other": "{{count}} kopya çöpe taşındı.",
     "someFailed_one": "{{count}} grup temizlenemedi.",
     "someFailed_other": "{{count}} grup temizlenemedi."
+  },
+  "hiddenLock": {
+    "title": "Gizli fotoğraflar",
+    "withPin": "Görmek için hesabınızın PIN’ini girin.",
+    "withPassword": "Görmek için Kutup parolanızı girin.",
+    "pin": "PIN",
+    "password": "Kutup parolanız",
+    "open": "Aç",
+    "wrongPin_one": "Yanlış PIN. Oturumunuz kapanmadan önce {{count}} deneme kaldı.",
+    "wrongPin_other": "Yanlış PIN. Oturumunuz kapanmadan önce {{count}} deneme kaldı.",
+    "wrongPassword": "Bu sizin Kutup parolanız değil.",
+    "slowDown": "Buradan çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
+    "paused": "Çok fazla yanlış parola: hesabınız, oturum açmadaki gibi bir süre kilitlendi.",
+    "unreachable": "Denetlemek için Kutup’a ulaşılamadı. Yeniden deneyin."
   },
   "editor": {
     "open": "Düzenle",

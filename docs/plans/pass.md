@@ -264,16 +264,17 @@ one database, plus a report of what happened.
   password mode it is a lock on the app, not on a key: the tab already holds
   the vault's kept key and opens it after the server's yes, so it guards
   against someone at an unattended device, not against code running in the
-  tab. The server keeps only its bcrypt hash (`pass_pins`, migration 156)
-  and checks it, `POST /api/pass/pin/verify`, so the PIN cannot be worked
+  tab. The PIN is the account's since 2026-12-01 (docs/plans/account-pin.md;
+  Photos' Hidden uses it too). The server keeps only its bcrypt hash
+  (`account_pins`) and checks it, `POST /api/v1/account/pin/verify`, so the PIN cannot be worked
   through: three wrong PINs in a row end the sign-in that tried them (every
   session of it) and the app signs out. The count is per sign-in
-  (`pass_pin_failures`, keyed by the root session): each try is reserved
+  (`account_pin_failures`, keyed by the root session, whichever app tried): each try is reserved
   before the check, so parallel tries get no more; only that sign-in's right
   PIN clears it; it is never reset by a lockout (a new sign-in, with the
   password, starts its own); another sign-in's misses or right PIN do not
-  change it. Setting, changing (`PUT /api/pass/pin`, which starts every
-  count again) or removing it (`DELETE /api/pass/pin`) takes the account
+  change it. Setting, changing (`PUT /api/v1/account/pin`, which starts every
+  count again) or removing it (`DELETE /api/v1/account/pin`) takes the account
   password, under the sign-in lockout. Choosing the PIN mode without a PIN
   asks for one first; a PIN removed on another device sends this one back to
   the password. A wrong password at these re-checks (`invalid credentials`)

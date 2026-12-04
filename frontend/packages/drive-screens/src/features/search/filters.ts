@@ -5,19 +5,17 @@
 // names, they are known only in this browser, so filtering happens here.
 // The filters live in the URL next to the query, so Back and a reload keep them.
 
-export const MODIFIED_WITHIN = ['today', 'week', 'month', 'year'] as const
-export type ModifiedWithin = (typeof MODIFIED_WITHIN)[number]
-export const PLACES = ['mine', 'shared'] as const
-export type Place = (typeof PLACES)[number]
-export const CREATORS = ['me', 'others'] as const
-export type Creator = (typeof CREATORS)[number]
-
-export interface SearchFilters {
-  modified: ModifiedWithin | null
-  place: Place | null
-  createdBy: Creator | null
-  sharedByMe: boolean
-}
+// The filters' types are the source contract's (`@kutup/drive-source/search`).
+export {
+  CREATORS,
+  MODIFIED_WITHIN,
+  PLACES,
+  type Creator,
+  type ModifiedWithin,
+  type Place,
+  type SearchFilters,
+} from '@kutup/drive-source/search'
+import { CREATORS, MODIFIED_WITHIN, PLACES, type ModifiedWithin, type SearchFilters } from '@kutup/drive-source/search'
 
 export const NO_FILTERS: SearchFilters = { modified: null, place: null, createdBy: null, sharedByMe: false }
 

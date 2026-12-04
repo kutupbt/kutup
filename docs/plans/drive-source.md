@@ -21,6 +21,8 @@ contains anything that only the home drive needs.
    agree), together with a `SessionSource` (who is signed in, preferences,
    sign-out, feedback, the app list, the account header state; Kutup's
    hand-over between apps, `fork` and `childBoot`, stays in Kutup's).
+3a. **Where a file opens, search on a server, history without collab**
+   (below): the last of Kutup's shared code the screens imported.
 3. **`CollabCrypto` and `DocumentStore`** in the editors (frames, the sender
    check and devices; loading and saving a document, versions, thumbnails).
 4. **A PMTiles provider type** in `@kutup/map` and its config.
@@ -304,6 +306,68 @@ the version-retention setter on `DriveSource`.
    The lint rules moved with the code: `packages/drive-screens/src/**` may not
    import drive-core or any of `@kutup/session`, and `src/public/**` keeps its
    stricter rule. Tailwind scans the package (`packages/ui/src/styles/tokens.css`).
+
+## PR 3a: where a file opens, server search, history helpers
+
+Asked by the home drive after #464 (2026-12-03): the screens still imported
+two pieces of Kutup's shared code that a plain drive cannot use. Agreed in
+the thread, with its three changes folded in:
+
+1. **Where a file opens is the source's.** `DriveSource.fileAddress(folder,
+   file): FileAddress`, either `{ kind: 'page', path }` (a route of this app:
+   the screens navigate) or `{ kind: 'url', url }` (another app or page: the
+   screens leave). Kutup's is `kutupFileAddress` in `@kutup/editors/paths`:
+   today's rule (Drive's own file page, or Office, Maps or Pass with
+   `?from=`), unchanged. A page route can be the app's own beside
+   `DriveRoutes`, as Kutup's `/file/:cid/:fid` is. `folderPath` is the
+   screens' own routes, so it moved to `@kutup/drive-source/routes`;
+   `@kutup/editors/paths` re-exports it for Office.
+2. **Search is the index or the server, exactly one** (`SearchCapability`,
+   checked by the compiler). Kutup keeps `useSearchIndex`. A source may offer
+   `useSearch(query, filters, order)` instead, answered by its server:
+   - `order` is the toolbar's sort and type filter and `modifiedSince`, the
+     filters' `modified` resolved in the browser ("today" is local midnight,
+     which the server cannot know). The server answers in that order with
+     only those kinds, and the page keeps the order as given (no re-sort), so
+     rows never move as pages arrive and a kind filter never leaves an empty
+     page while matches wait on later ones.
+   - A hit is `{ folder, file?, location }`, `location` the folder names
+     below My files (the page puts "My files" first for one's own) or from
+     the shared folder down. Pages come with `hasMore` and `loadMore`
+     ("Load more" on the page, "N+ results" in the header).
+   - `SearchFilters` and the sort's types moved unchanged to
+     `@kutup/drive-source/search`; the screens re-export them.
+3. **History without collab:** `ORIGINAL`, `HistoryEntry`, `HistoryGroup`,
+   `holdsYjsState`, `groupHistory` and `mayDeleteEntry` are in
+   `@kutup/editors/historyGroups`, which does not import `@kutup/collab/api`;
+   `@kutup/editors/history` re-exports them. The screens import
+   `historyGroups`.
+
+4. **"Name taken" through the source** (found by building the screens in
+   the home drive's workspace): `NameDialog` imported `asNameTaken` from
+   `drive-core/names`, which pulls in crypto, the stream upload and the
+   session client, and it knew only Kutup's error shape (409, `code:
+   nameTaken`). It now takes `nameTaken: (error) => boolean`; the screens
+   pass `DriveSource.isNameTaken`, and Kutup's other callers (Pass's new
+   vault, the editors' rename and save-as) pass `drive-core`'s
+   `isNameTaken`. `canonicalName` comes from `drive-source/names`.
+
+5. **Interrupted uploads from the app:** `UploadPanel` imported
+   `InterruptedUploads` (drive-core's folders, the pending-uploads store, the
+   stream upload, the session client) whenever it was mounted. It now takes
+   `interrupted?: (onCount) => ReactNode`: Kutup's Drive and Photos pass
+   `InterruptedUploads` (it reports how many wait, which decides whether the
+   panel shows); an app whose uploads resume another way (tus, the same file
+   chosen again) passes nothing. A render prop rather than a node, so the
+   count still reaches the panel.
+
+With 1, 3, 4 and 5, the screens' imports no longer reach crypto, collab or the
+session client (the home drive's bundle trace, 2026-12-03).
+
+Tests: `fileAddress.test.ts` (each app), `SearchPage.test.tsx` (a server
+search: the order asked for, local midnight, the order kept, locations,
+"Load more"), the history tests against `historyGroups`, and
+`NameDialog.test.tsx` (the caller's "name taken" check).
 
 ## Review
 

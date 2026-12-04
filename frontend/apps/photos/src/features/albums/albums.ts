@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createOwnedCollectionV1, openFileMetadataV1, renameOwnedCollectionV1 } from '@kutup/crypto'
 import { acceptFileMetadata } from '@kutup/drive-core/metadataGuard'
-import { openAlbumFileKeyV1, sealAlbumFileKeyV1 } from '@kutup/crypto/album'
+import { openAlbumFileKeyV1, openAlbumRecordV1, sealAlbumFileKeyV1, sealAlbumRecordV1, type AlbumOrder, type AlbumRecordV1 } from '@kutup/crypto/album'
+import { folderKeyAt } from '@kutup/drive-core/keyring'
 import { rotateFolder, type FolderAccess, type Removal } from '@kutup/drive-core/access'
 import type { PendingUpgradeRemoval } from '@kutup/drive-core/identityPins'
 import { toDriveFile } from '@kutup/drive-core/files'
@@ -35,6 +36,19 @@ export interface Album {
   /** `user@server` of whoever shared it (not for your own). */
   ownerAccount: string | null
   updatedAt: string
+  /** Its cover and photo order (docs/plans/photos-tags-album-details.md); none until its owner sets them. */
+  record: AlbumRecordV1 | null
+  /** The record's revision as listed (0: none yet); the next write is one above. */
+  recordRevision: number
+  /** The key epoch the record is sealed at. */
+  recordEpoch: number | null
+}
+
+/** An album's record as the server lists it: sealed under the album key of `keyEpoch`. */
+interface AlbumRecordWire {
+  envelope: string
+  revision: number
+  keyEpoch: number
 }
 
 interface AlbumItemWire {
@@ -60,6 +74,8 @@ interface RemoteAlbumItemWire {
   fileKeyEnvelope: string
   keyGeneration: number
   albumEpoch: number
+  /** When it was put in (older servers leave it out). */
+  addedAt?: string
 }
 
 interface AlbumKeyWire {
@@ -75,6 +91,9 @@ export const albumItemsKey = (id: string) => ['album-items', id] as const
 function toAlbum(folder: Folder, itemCount: number): Album | null {
   if (!folder.key || !folder.name) return null
   return {
+    record: null,
+    recordRevision: 0,
+    recordEpoch: null,
     folder,
     id: folder.id,
     name: folder.name,
@@ -95,20 +114,74 @@ export function useAlbums() {
     queryFn: async (): Promise<Album[]> => {
       const me = identity.data!
       const [local, remote] = await Promise.all([
-        api.get<(CollectionRowWithTimes & { itemCount: number })[]>('/photos/albums'),
+        api.get<(CollectionRowWithTimes & { itemCount: number; record?: AlbumRecordWire })[]>('/photos/albums'),
         api.get<IncomingShare[]>('/drive/federation/folder-shares', { params: { kind: 'album' } }),
       ])
       const opened = await Promise.all([
-        ...local.data.map(async (row) => toAlbum(await openRow(row, me), row.itemCount)),
+        ...local.data.map(async (row) => withRecord(toAlbum(await openRow(row, me), row.itemCount), row.record)),
         // From another server: shown once it verifies; its count comes with its photos.
         ...remote.data.map(async (share) => {
           const folder = await openRemote(share, me)
-          return folder ? toAlbum(folder, 0) : null
+          const album = folder ? toAlbum(folder, 0) : null
+          return album ? withRecord(album, await remoteRecord(share.id)) : null
         }),
       ])
-      return opened.filter((a): a is Album => Boolean(a)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      const albums = opened.filter((a): a is Album => Boolean(a)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      // A record sealed before the album moved to a new key: its owner seals it again.
+      for (const album of albums) {
+        if (album.owned && album.record && album.recordEpoch !== album.folder.keyEpoch) void saveAlbumRecord(album, album.record).catch(() => {})
+      }
+      return albums
     },
   })
+}
+
+/**
+ * The album with its record opened, at the key of the epoch it was sealed
+ * at. A record that does not open is left out: the album shows as before
+ * records (newest first, the newest photo as its cover).
+ */
+async function withRecord(album: Album | null, wire: AlbumRecordWire | null | undefined): Promise<Album | null> {
+  if (!album || !wire) return album
+  const at = { recordRevision: wire.revision, recordEpoch: wire.keyEpoch }
+  try {
+    const key = await folderKeyAt(album.folder, wire.keyEpoch)
+    const record = await openAlbumRecordV1(wire.envelope, key, {
+      albumId: album.id,
+      ownerId: album.folder.ownerAccountId,
+      epoch: wire.keyEpoch,
+      revision: wire.revision,
+    })
+    return { ...album, ...at, record }
+  } catch {
+    return { ...album, ...at }
+  }
+}
+
+/** An album on another server: its record, through its share (none when that server has none to give). */
+async function remoteRecord(shareId: string): Promise<AlbumRecordWire | null> {
+  try {
+    return (await api.get<AlbumRecordWire | null>(`/drive/federation/folder-shares/${shareId}/album-record`)).data
+  } catch {
+    return null
+  }
+}
+
+/** Seal `record` under the album's current key, one revision above the listed one. */
+export async function saveAlbumRecord(album: Album, record: AlbumRecordV1): Promise<void> {
+  const revision = album.recordRevision + 1
+  const envelope = await sealAlbumRecordV1(record, album.key, {
+    albumId: album.id,
+    ownerId: album.folder.ownerAccountId,
+    epoch: album.folder.keyEpoch,
+    revision,
+  })
+  await api.put(`/photos/albums/${album.id}/record`, { envelope, revision, keyEpoch: album.folder.keyEpoch })
+}
+
+/** The album's record with `change`: what a newer client added is kept. */
+function recordWith(album: Album, change: Partial<AlbumRecordV1>): AlbumRecordV1 {
+  return { ...(album.record ?? { order: 'newest' }), ...change }
 }
 
 /**
@@ -162,7 +235,7 @@ export function useAlbumItems(album: Album | undefined, index: FolderIndex | und
             // re-seals it from the library's copy, which has the current key.
             const mine = library.find((p) => p.id === item.file.id)
             if (mine && a.canAdd) stale.push(mine)
-            return mine ? { ...mine, addedBy: item.addedBy } : null
+            return mine ? { ...mine, addedBy: item.addedBy, addedAt: item.addedAt } : null
           }
           try {
             const fileKey = await openAlbumFileKeyV1(item.fileKeyEnvelope, a.key, {
@@ -175,7 +248,7 @@ export function useAlbumItems(album: Album | undefined, index: FolderIndex | und
             // Older metadata than this device has seen of the file does not open.
             await acceptFileMetadata(item.file.id, item.file.metadataRevision)
             const photo = toPhoto(folderFor(index, item.file, a), toDriveFile(item.file, { fileKey, metadata }))
-            return photo ? { ...photo, addedBy: item.addedBy } : null
+            return photo ? { ...photo, addedBy: item.addedBy, addedAt: item.addedAt } : null
           } catch {
             return null
           }
@@ -222,7 +295,8 @@ async function remoteAlbumItems(album: Album, reloadAlbums: () => Promise<void>)
         const row: FileRow = { ...item.file, thumbnails: item.thumbnails }
         const metadata = await openFileMetadataV1(row, fileKey)
         await acceptFileMetadata(row.id, row.metadataRevision)
-        return toPhoto(folderFor(undefined, row, album), toDriveFile(row, { fileKey, metadata }))
+        const photo = toPhoto(folderFor(undefined, row, album), toDriveFile(row, { fileKey, metadata }))
+        return photo ? { ...photo, addedAt: item.addedAt } : null
       } catch {
         return null
       }
@@ -366,6 +440,18 @@ export function useRenameAlbum() {
     )
     await api.put(`/drive/collections/${album.id}`, next)
   })
+}
+
+/** Set the album's cover (`null`: the newest photo again): its owner only. */
+export function useSetAlbumCover() {
+  return useAlbumMutation(({ album, photo }: { album: Album; photo: Photo | null }) =>
+    saveAlbumRecord(album, recordWith(album, { coverFileId: photo?.id })),
+  )
+}
+
+/** Set the order of the album's photos: its owner only. */
+export function useSetAlbumOrder() {
+  return useAlbumMutation(({ album, order }: { album: Album; order: AlbumOrder }) => saveAlbumRecord(album, recordWith(album, { order })))
 }
 
 export function useDeleteAlbum() {

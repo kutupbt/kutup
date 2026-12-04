@@ -1168,6 +1168,8 @@
       "driveLimits": {
         "driveTrashRetentionDays": "Çöp kutusundakileri sakla (gün)",
         "driveTrashRetentionDaysHint": "Silinen bir dosya ya da klasörün kalıcı olarak silinmeden önce geri yüklenebildiği süre. 0, çöp kutusunu sahibi boşaltana kadar tutar.",
+        "photosHiddenUnlockSeconds": "Fotoğraflar'da Gizli açık kalır (saniye)",
+        "photosHiddenUnlockSecondsHint": "Doğru PIN ya da paroladan sonra Fotoğraflar'ın gizli fotoğrafları o sekmede yeniden sormadan ne kadar gösterdiği. 0 her seferinde sorar.",
         "drivePublicLinkMaxExpiryDays": "En uzak bağlantı son kullanma tarihi (gün)",
         "drivePublicLinkMaxExpiryDaysHint": "Sahibin bir herkese açık bağlantının son kullanma tarihini ne kadar ileriye koyabileceği. 0: sınır yok, bağlantılar hiç dolmayabilir; başka her değer her bağlantının süresinin dolmasını sağlar. O andan sonra oluşturulan ya da değiştirilen bağlantılara uygulanır: var olan bağlantılar, sahipleri değiştirene kadar son kullanma tarihlerini (ya da tarihsizliklerini) korur.",
         "drivePublicLinkPasswordMaxChars": "En uzun bağlantı parolası (karakter)",
@@ -1830,7 +1832,7 @@
           "rate": {
             "icons": "Site simgeleri",
             "icon_fetches": "Simge için alınan siteler",
-            "pin_attempts": "Oturum kapanmadan önceki yanlış Pass PIN'leri"
+            "pin_attempts": "Oturum kapanmadan önceki yanlış hesap PIN'leri"
           }
         }
       },
@@ -1953,7 +1955,7 @@
           "rate": {
             "icons": "Yanıtlanan site simgeleri (büyük bir kasa çok ister).",
             "icon_fetches": "Simge için alınan siteler (önbellekten yanıtlananlar sayılmaz).",
-            "pin_attempts": "Oturum açma sona ermeden önce arka arkaya yanlış PIN'ler."
+            "pin_attempts": "Oturum açma sona ermeden önce arka arkaya yanlış hesap PIN'leri (Pass, Fotoğraflar)."
           }
         }
       },

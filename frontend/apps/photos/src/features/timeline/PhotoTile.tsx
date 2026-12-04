@@ -39,7 +39,7 @@ export const PhotoTile = memo(function PhotoTile({ photo, accountId: userId, siz
   const taken = formatTaken(photo, i18n.language)
   const label = `${photo.file.name ?? ''}, ${taken.date} ${taken.time}`
   return (
-    <div className="group relative overflow-hidden bg-muted" style={{ width: size, height: size }}>
+    <div className="group relative overflow-hidden bg-muted" style={{ width: size, height: size }} data-photo-id={photo.id}>
       <button
         type="button"
         className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"

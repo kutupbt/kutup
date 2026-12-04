@@ -21,16 +21,9 @@ export function itemKey(item: Pick<ExplorerItem, 'type' | 'id'>): string {
   return `${item.type}:${item.id}`
 }
 
-export const SORT_FIELDS = ['modified', 'name', 'size', 'type'] as const
-export type SortField = (typeof SORT_FIELDS)[number]
-export type SortDir = 'asc' | 'desc'
-
-export interface SortSpec {
-  field: SortField
-  dir: SortDir
-  /** Dolphin's option; Google Drive's default (off) mixes them. */
-  foldersFirst: boolean
-}
+// The sort's types are the source contract's (`@kutup/drive-source/search`).
+export { SORT_FIELDS, type SortDir, type SortField, type SortSpec } from '@kutup/drive-source/search'
+import type { SortSpec } from '@kutup/drive-source/search'
 
 export const DEFAULT_SORT: SortSpec = { field: 'modified', dir: 'desc', foldersFirst: false }
 

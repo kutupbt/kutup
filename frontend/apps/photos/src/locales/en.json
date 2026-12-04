@@ -267,6 +267,31 @@
     "emptyAlbum": "Select photos in Photos and choose Add to album.",
     "menu": "Album actions",
     "rename": "Rename album",
+    "order": "Sort photos",
+    "filter": {
+      "label": "Show albums",
+      "all": "All",
+      "mine": "Mine",
+      "shared": "Shared",
+      "sharedWithMe": "Shared with me",
+      "noneTitle": "No albums here",
+      "none": {
+        "all": "You have no albums yet.",
+        "mine": "You haven't made an album yet.",
+        "shared": "You don't share any of your albums yet.",
+        "sharedWithMe": "Nobody has shared an album with you yet."
+      }
+    },
+    "sort": "Sort",
+    "sortUpdated": "Recently updated",
+    "sortName": "Name",
+    "sortNewest": "Newest album first",
+    "sortOldest": "Oldest album first",
+    "orderNewest": "Newest first",
+    "orderOldest": "Oldest first",
+    "orderAdded": "Recently added",
+    "setCover": "Set as cover",
+    "coverSet": "Cover set",
     "delete": "Delete album",
     "deleteTitle": "Delete {{name}}?",
     "deleteDescription": "The album goes. Its photos stay in your library and in Drive.",
@@ -415,6 +440,14 @@
     "someFailed_one": "{{count}} file couldn't be moved to the trash.",
     "someFailed_other": "{{count}} files couldn't be moved to the trash."
   },
+  "saveToLibrary": {
+    "action_one": "Save to my library",
+    "action_other": "Save {{count}} to my library",
+    "saved_one": "Saved in your library.",
+    "saved_other": "{{count}} photos saved in your library.",
+    "readFailed": "The photo couldn't be read to save it.",
+    "failed": "The photo couldn't be saved in your library."
+  },
   "duplicates": {
     "title": "Duplicates",
     "description": "Copies with the same content. One of each is kept (one with a caption or an edited date first); the others go to the trash, and the kept one joins every album of yours they were in.",
@@ -436,6 +469,20 @@
     "removed_other": "{{count}} copies moved to the trash.",
     "someFailed_one": "{{count}} group couldn't be cleaned up.",
     "someFailed_other": "{{count}} groups couldn't be cleaned up."
+  },
+  "hiddenLock": {
+    "title": "Hidden photos",
+    "withPin": "Enter your account's PIN to see them.",
+    "withPassword": "Enter your Kutup password to see them.",
+    "pin": "PIN",
+    "password": "Your Kutup password",
+    "open": "Open",
+    "wrongPin_one": "Wrong PIN. {{count}} try left before you are signed out.",
+    "wrongPin_other": "Wrong PIN. {{count}} tries left before you are signed out.",
+    "wrongPassword": "That is not your Kutup password.",
+    "slowDown": "Too many attempts from here. Wait a minute, then try again.",
+    "paused": "Too many wrong passwords: your account is locked for a while, as at sign-in.",
+    "unreachable": "Kutup could not be reached to check it. Try again."
   },
   "editor": {
     "open": "Edit",

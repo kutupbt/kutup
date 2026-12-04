@@ -1062,18 +1062,21 @@ fn build_router(state: AppState) -> Router {
             "/api/v1/pass/icon",
             post(handlers::pass_icons::icon).route_layer(DefaultBodyLimit::max(4 * 1024)),
         )
-        .route("/api/v1/pass/pin", get(handlers::pass::pin_status))
         .route(
-            "/api/v1/pass/pin",
-            put(handlers::pass::set_pin)
-                .delete(handlers::pass::remove_pin)
+            "/api/v1/account/pin",
+            get(handlers::account_pin::pin_status),
+        )
+        .route(
+            "/api/v1/account/pin",
+            put(handlers::account_pin::set_pin)
+                .delete(handlers::account_pin::remove_pin)
                 .route_layer(from_fn(middleware::rate_limit_login))
                 .route_layer(DefaultBodyLimit::max(4 * 1024)),
         )
         .route(
-            "/api/v1/pass/pin/verify",
+            "/api/v1/account/pin/verify",
             // Bounded by the account's three tries, not the sign-in limit.
-            post(handlers::pass::verify_pin).route_layer(DefaultBodyLimit::max(4 * 1024)),
+            post(handlers::account_pin::verify_pin).route_layer(DefaultBodyLimit::max(4 * 1024)),
         )
         .route("/api/v1/account/storage", get(handlers::storage::usage))
         .route(
@@ -1655,6 +1658,7 @@ fn build_router(state: AppState) -> Router {
             post(albums::remove_items),
         )
         .route("/api/v1/photos/albums/:id/keys", get(albums::keys))
+        .route("/api/v1/photos/albums/:id/record", put(albums::put_record))
         .route(
             "/api/v1/photos/albums/:id/membership",
             delete(albums::leave),
@@ -2440,6 +2444,11 @@ fn build_router(state: AppState) -> Router {
                 .route_layer(from_fn(middleware::rate_limit_fed_users)),
         )
         .route(
+            "/api/fed/v2/drive/folder-shares/album-record",
+            get(drive_federation_albums::album_record)
+                .route_layer(from_fn(middleware::rate_limit_fed_users)),
+        )
+        .route(
             "/api/fed/v2/drive/folder-shares/files/:fileId/thumbnails/:variant",
             get(drive_federation_albums::thumbnail)
                 .route_layer(from_fn(middleware::rate_limit_fed_users)),
@@ -2472,6 +2481,10 @@ fn build_router(state: AppState) -> Router {
         .route(
             "/api/v1/drive/federation/folder-shares/:shareId/album",
             get(drive_federation_albums::proxy_album_items),
+        )
+        .route(
+            "/api/v1/drive/federation/folder-shares/:shareId/album-record",
+            get(drive_federation_albums::proxy_album_record),
         )
         .route(
             "/api/v1/drive/federation/folder-shares/:shareId/files/:fileId/thumbnails/:variant",

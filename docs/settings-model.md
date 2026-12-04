@@ -50,7 +50,7 @@ contact's PGP preferences).
 | Mail | every option on its settings pages: auto-delete, sign outside mail, public key attachment and PGP scheme, link confirmation, spam action, remote images, image proxy, embedded images, image metadata, undo-send delay, layout, density, view and composer modes, page size, composer defaults | `mail_settings` |
 | Mail | senders whose images load, block/spam/allow lists, filters, folder notify and expanded, auto-reply, identity and signature | their own tables |
 | Pass | site icons (through Kutup or off) | `pass_settings` |
-| Pass | PIN | `pass_pins` (bcrypt) |
+| Account | PIN (Pass's lock, Photos' Hidden) | `account_pins` (bcrypt) |
 | Drive | version retention (from the site's `drive.version_retention_choices`), folder colours | `accounts.version_retention_days`, `drive_collections.color` |
 | Photos | upload and library folders; favourites, archived, hidden | `photos_preferences`; account records `photosLibrary` (sealed) |
 | Maps | on/off, provider, through proxy, save folder | `account_map_preferences` |

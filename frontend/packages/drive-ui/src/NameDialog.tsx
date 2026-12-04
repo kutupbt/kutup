@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field } from '@kutup/ui/components/field'
 import { Input } from '@kutup/ui/components/input'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
-import { asNameTaken, canonicalName } from '@kutup/drive-core/names'
+import { canonicalName } from '@kutup/drive-source/names'
 
 /** The server's limit for a name. */
 const MAX_NAME = 255
@@ -25,6 +25,7 @@ export function NameDialog({
   pending,
   error,
   taken,
+  nameTaken,
   creating = false,
   onClose,
   onSubmit,
@@ -38,6 +39,8 @@ export function NameDialog({
   error: unknown
   /** Names already in the folder, in canonical form (`canonicalName`): the server's clash check. */
   taken?: ReadonlySet<string>
+  /** Whether a failed save means the name is taken (the source's or app's own error shape). */
+  nameTaken: (error: unknown) => boolean
   /** Naming something new: the suggested name is submitted as is (a rename
    * left unchanged only closes). */
   creating?: boolean
@@ -89,7 +92,7 @@ export function NameDialog({
             )}
           </Field>
           {error ? (
-            <Alert variant="error">{asNameTaken(error) ? t('nameDialog.taken') : apiErrorMessage(error, t('nameDialog.failed'))}</Alert>
+            <Alert variant="error">{nameTaken(error) ? t('nameDialog.taken') : apiErrorMessage(error, t('nameDialog.failed'))}</Alert>
           ) : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>

@@ -19,7 +19,8 @@ import { folderHex } from '../drive/colors'
 import { useDeclareCurrentFolder } from '../drive/currentFolderContext'
 import { isWithin } from '@kutup/drive-source/tree'
 import { canonicalName } from '@kutup/drive-source/names'
-import { folderPath, openFile } from '@kutup/editors/paths'
+import { folderPath } from '@kutup/drive-source/routes'
+import { openAddress } from '../drive/openAddress'
 import { isListName } from '@kutup/map/list'
 import { useDriveSource, useSessionSource } from '@kutup/drive-source/context'
 import type { DriveSource, FileView, FolderTree, FolderView, ItemRef, MoveRefusal } from '@kutup/drive-source/source'
@@ -187,7 +188,7 @@ export function FolderPage() {
       }
       if (!source.isFileOpen(target.file)) return
       // Files on another server open here too, read (and notes edited) through this server.
-      openFile(navigate, target.folder, target.file)
+      openAddress(navigate, source.fileAddress(target.folder, target.file))
     },
     [lookup, navigate, source],
   )
@@ -578,6 +579,8 @@ export function FolderPage() {
       ) : null}
 
       <NameDialog
+
+        nameTaken={source.isNameTaken}
         open={renaming !== null}
         title={t('dialogs.rename.title')}
         initial={renaming ? (renaming.file?.name ?? renaming.folder.name ?? '') : ''}
@@ -616,7 +619,7 @@ export function FolderPage() {
         }
         onOpen={(target) => {
           setLooking(null)
-          openFile(navigate, target.folder, target.file)
+          openAddress(navigate, source.fileAddress(target.folder, target.file))
         }}
         onDownload={(target) => {
           if (!target.revision) return void download([target])
@@ -647,7 +650,7 @@ export function FolderPage() {
         onPreview={setLooking}
         onOpen={(target) => {
           setDialog(null)
-          openFile(navigate, target.folder, target.file)
+          openAddress(navigate, source.fileAddress(target.folder, target.file))
         }}
       />
       <FolderPickerDialog

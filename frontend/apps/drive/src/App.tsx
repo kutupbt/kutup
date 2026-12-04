@@ -15,6 +15,7 @@ import { CurrentFolderProvider } from '@kutup/drive-screens/currentFolder'
 import { DriveRoutes } from '@kutup/drive-screens/DriveRoutes'
 import { PublicSharePage } from '@kutup/drive-screens/PublicSharePage'
 import { kutupDriveSource } from './source/kutupSource'
+import { InterruptedUploads } from '@kutup/drive-ui/InterruptedUploads'
 import { UploadPanel } from '@kutup/drive-ui/UploadPanel'
 import { useRequiredSession } from '@kutup/session/store'
 import { kutupPublicSource } from './source/kutupPublic'
@@ -50,7 +51,7 @@ function FileSharesUpkeep() {
 function DriveUploadPanel() {
   const session = useRequiredSession()
   const { resumeOne } = useUploadActions()
-  return <UploadPanel resume={{ owner: session.accountId, onResume: resumeOne }} />
+  return <UploadPanel interrupted={(onCount) => <InterruptedUploads setup={{ owner: session.accountId, onResume: resumeOne }} onCount={onCount} />} />
 }
 
 /** The signed-in session as the screens read it (once Boot has it). */

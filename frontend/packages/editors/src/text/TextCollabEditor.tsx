@@ -62,6 +62,7 @@ import VersionHistoryPanel from '../versions/VersionHistoryPanel'
 import RestoreConfirmDialog from '../versions/RestoreConfirmDialog'
 import { Button } from '@kutup/ui/components/button'
 import { Save, BookmarkPlus, History, X, Check, Keyboard, Eye, ListTree, Maximize2, Minimize2 } from 'lucide-react'
+import { isNameTaken } from '@kutup/drive-core/names'
 import { NameDialog } from '@kutup/drive-ui/NameDialog'
 import EditorShortcutsDialog from '../EditorShortcutsDialog'
 import CursorColorPicker from '../CursorColorPicker'
@@ -1122,6 +1123,8 @@ export default function TextCollabEditor({
       />
 
       <NameDialog
+
+        nameTaken={isNameTaken}
         open={namingVersion}
         title={t('editor.nameVersion.title')}
         description={t('editor.nameVersion.description')}

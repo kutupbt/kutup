@@ -122,6 +122,11 @@ export function asNameTaken(error: unknown): NameTaken | null {
   return null
 }
 
+/** Whether `error` is the server's "name taken" (`DriveSource.isNameTaken`, `NameDialog`'s `nameTaken`). */
+export function isNameTaken(error: unknown): boolean {
+  return asNameTaken(error) !== null
+}
+
 /**
  * The first of `name (2)`, `name (3)`, … not in `taken` (canonical names);
  * a file's extension stays at the end. A name already ending in a number in

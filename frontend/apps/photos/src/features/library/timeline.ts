@@ -96,6 +96,19 @@ export function timelineRows<T extends Dated>(days: readonly Day<T>[], columns: 
   return rows
 }
 
+/**
+ * The rows of photos in the order given, `columns` to a row, without month
+ * or day headings: an album sorted by when its photos were put in.
+ */
+export function flatRows<T extends Dated>(items: readonly T[], columns: number): TimelineRow<T>[] {
+  const cols = Math.max(1, Math.floor(columns))
+  const rows: TimelineRow<T>[] = []
+  for (let i = 0; i < items.length; i += cols) {
+    rows.push({ kind: 'photos', key: `p:${i}`, day: '', items: items.slice(i, i + cols) })
+  }
+  return rows
+}
+
 /** How many tiles fit: at least `min`, each at least `minTile` wide with `gap` between. */
 export function columnsFor(width: number, minTile: number, gap: number, min = 3): number {
   return Math.max(min, Math.floor((width + gap) / (minTile + gap)))

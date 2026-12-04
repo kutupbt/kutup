@@ -42,6 +42,7 @@
     "@kutup/collab": "workspace:*",
     "@kutup/crypto": "workspace:*",
     "@kutup/drive-core": "workspace:*",
+    "@kutup/drive-source": "workspace:*",
     "@kutup/drive-ui": "workspace:*",
     "@kutup/files": "workspace:*",
     "@kutup/i18n": "workspace:*",

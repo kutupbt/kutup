@@ -101,6 +101,11 @@ pub enum DriveEnvelopePurpose {
     /// object = link id, parent = owner, epoch 1, revision = the Drive
     /// root's generation. Lets the owner copy the link and see its password.
     PublicLinkSecret = 15,
+    /// An album's record (`crate::album_record`): its cover and photo
+    /// order, under the album's key of the epoch it was written at. object
+    /// = album, parent = owner, epoch = that key epoch, revision = the
+    /// record's revision (docs/plans/photos-tags-album-details.md).
+    AlbumRecord = 16,
 }
 
 impl DriveEnvelopePurpose {
@@ -124,6 +129,7 @@ impl DriveEnvelopePurpose {
                 KEY_LEN + 1..=KEY_LEN + crate::link_password::MAX_PASSWORD_BYTES
             }
             Self::CollectionName => 1..=MAX_COLLECTION_NAME_BYTES,
+            Self::AlbumRecord => 1..=crate::album_record::MAX_ALBUM_RECORD_BYTES,
             Self::FileMetadata => 1..=MAX_FILE_METADATA_BYTES,
             Self::WhiteboardAsset => 1..=MAX_WHITEBOARD_ASSET_PLAINTEXT_BYTES,
             // The per-variant cap is the container's to enforce; this is the largest.
@@ -139,9 +145,10 @@ impl DriveEnvelopePurpose {
     pub const fn padding(self) -> Option<Length> {
         match self {
             // A link's secret and password: the password's length never shows.
-            Self::CollectionName | Self::FileMetadata | Self::PublicLinkSecret => {
-                Some(Length::Bucket(NAME_BUCKET))
-            }
+            Self::CollectionName
+            | Self::FileMetadata
+            | Self::PublicLinkSecret
+            | Self::AlbumRecord => Some(Length::Bucket(NAME_BUCKET)),
             // Always one length: the size's digits never show.
             Self::RevisionContent => Some(Length::Fixed(MAX_REVISION_CONTENT_BYTES + 1)),
             Self::WhiteboardAsset | Self::Thumbnail => None,
@@ -203,6 +210,7 @@ impl TryFrom<u8> for DriveEnvelopePurpose {
             13 => Ok(Self::RevisionContent),
             14 => Ok(Self::PublicLinkPasswordKey),
             15 => Ok(Self::PublicLinkSecret),
+            16 => Ok(Self::AlbumRecord),
             // Code point 0 is reserved (crypto-agility.md): corrupt, not newer.
             0 => Err(CryptoError::InvalidInput("reserved code point 0".into())),
             _ => Err(CryptoError::NewerThanMe(format!(
@@ -328,6 +336,18 @@ impl DriveEnvelopeContextV1 {
             u64::from(generation),
             file_id,
             album_id,
+        )
+    }
+
+    /// An album's record (`crate::album_record`) of `revision`, under the
+    /// album's key of `epoch`.
+    pub fn album_record(album_id: &str, owner_id: &str, epoch: u32, revision: u64) -> Result<Self> {
+        Self::new(
+            DriveEnvelopePurpose::AlbumRecord,
+            epoch,
+            revision,
+            album_id,
+            owner_id,
         )
     }
 
