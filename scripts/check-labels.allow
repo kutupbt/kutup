@@ -52,3 +52,5 @@ crates/kutup-server/src/telemetry.rs	"kutup-server	OpenTelemetry names
 crates/kutup-server/src/telemetry.rs	"kutup-server.chat-security	OpenTelemetry names
 crates/kutup-server/src/web_push.rs	"kutup-chat	Web Push Topic header
 crates/kutup-crypto/src/provisioning.rs	b"Kutup Provisioning Message v1	Signal provisioning cipher info (an adapter: Signal fixes the construction)
+crates/kutup-server/src/config.rs	"kutup-project/kutup	the GitHub repository feedback goes to (owner/repo), not a label
+crates/kutup-server/src/handlers/feedback.rs	"kutup-project/kutup	the GitHub repository in test fixtures, not a label
