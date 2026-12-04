@@ -13,6 +13,7 @@ import { GridSkeleton } from '@kutup/ui/components/skeleton'
 import { Spinner } from '@kutup/ui/components/states'
 import { ThemeToggle } from '@kutup/ui/components/theme-toggle'
 import { PublicNotice } from '@kutup/drive-ui/PublicNotice'
+import { reportPublicLink } from '@kutup/drive-core/linkReports'
 import { PublicLinkPassword } from '@kutup/drive-ui/PublicLinkPassword'
 import { formatDuration, formatTaken } from '../library/format'
 import { loadPublicAlbum, openPublicVideo, PublicAlbumError, publicThumbnail, readPublicOriginal, type PublicPhoto } from './publicAlbum'
@@ -211,7 +212,7 @@ export function PublicAlbumPage() {
           <ThemeToggle onChrome={false} />
         </div>
       </header>
-      {album.data ? <PublicNotice owner={album.data.owner} token={token} /> : null}
+      {album.data ? <PublicNotice owner={album.data.owner} token={token} report={reportPublicLink} /> : null}
       <main className="mx-auto max-w-6xl px-2 py-6 md:px-8">
         {album.isPending ? <GridSkeleton label={t('public.loading')} /> : null}
         {asksPassword ? (

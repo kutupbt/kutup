@@ -40,6 +40,21 @@ export type PublicFailure =
   | 'passwordLocked'
   | 'other'
 
+/** Why a public link is reported: the reasons the report dialog offers. */
+export const REPORT_REASONS = ['phishing', 'malware', 'illegal', 'abuse', 'other'] as const
+export type ReportReason = (typeof REPORT_REASONS)[number]
+
+/** A report of a public link to its server's administrators, sent without an account. */
+export interface LinkReport {
+  reason: ReportReason
+  /** What the reporter wrote (trimmed; may be empty). */
+  details: string
+  /** The whole link, key included, when the reporter hands it over; null otherwise. */
+  link: string | null
+  /** A protected link's password, given with the link; null otherwise. */
+  linkPassword: string | null
+}
+
 export interface PublicSource {
   /** What the link `token` shows; `password` for a protected link. */
   loadShare: (token: string, password?: string) => Promise<PublicShareView>
@@ -62,4 +77,9 @@ export interface PublicSource {
   ) => Promise<Playback>
   /** Capability `documents`: where an office document opens to be read; null without. */
   documentUrl: ((token: string, file: PublicFileView) => string) | null
+  /**
+   * Capability `reports`: reports a link to the server's administrators;
+   * null where nobody receives reports (the page offers no Report button).
+   */
+  report: ((token: string, report: LinkReport) => Promise<void>) | null
 }

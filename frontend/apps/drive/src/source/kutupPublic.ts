@@ -13,6 +13,7 @@ import {
   type PublicFile,
 } from '@kutup/editors/public/share'
 import { loadAppDirectory } from '@kutup/session/apps'
+import { reportPublicLink } from '@kutup/drive-core/linkReports'
 
 // The page only ever holds files this source gave it: Kutup's own objects.
 const kutup = (file: PublicFileView) => file as PublicFile
@@ -28,4 +29,5 @@ export const kutupPublicSource: PublicSource = {
   openPlayback: (token, file, signal, onProgress, onFallback) => openPublicFilePlayback(token, kutup(file), signal, onProgress, onFallback),
   // Office reads the document with the link's key, from the fragment.
   documentUrl: (token, file) => publicDocumentUrl(token, file.row.id, window.location.hash),
+  report: reportPublicLink,
 }
