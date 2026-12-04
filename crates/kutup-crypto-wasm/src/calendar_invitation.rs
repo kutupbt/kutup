@@ -19,7 +19,8 @@ use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
 use crate::calendar::{crypto_error, from_js, public_keys, to_js, UnlockedCalendarJs};
-use crate::{decode_canonical_base64, js_error, open_mail_secret};
+use crate::mail::open_mail_secret;
+use crate::{decode_canonical_base64, js_error};
 
 /// An address key as the browser holds it, sealed (`SealedMailKey`): WASM
 /// opens it for one call.

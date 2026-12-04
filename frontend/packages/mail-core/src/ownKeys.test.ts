@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('../../crypto/src/rustWasm', async () => {
   const [{ readFile }, module] = await Promise.all([
     import('node:fs/promises'),
-    import('../../../wasm/crypto-wasm/kutup_crypto_wasm.js'),
+    import('../../../wasm/crypto-mail-wasm/kutup_crypto_wasm.js'),
   ])
-  const wasm = await readFile(new URL('../../../wasm/crypto-wasm/kutup_crypto_wasm_bg.wasm', import.meta.url))
+  const wasm = await readFile(new URL('../../../wasm/crypto-mail-wasm/kutup_crypto_wasm_bg.wasm', import.meta.url))
   await module.default({ module_or_path: wasm })
-  return { getCryptoWasm: () => Promise.resolve(module) }
+  return { getCryptoWasm: () => Promise.resolve(module), getMailCryptoWasm: () => Promise.resolve(module), MailRuntimeMissingError: class extends Error {} }
 })
 vi.mock('@kutup/session/client', () => ({ default: {} }))
 

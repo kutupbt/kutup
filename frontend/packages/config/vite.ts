@@ -14,7 +14,7 @@ const FRONTEND = path.resolve(import.meta.dirname, '../..')
 const WASM_ROOT = path.join(FRONTEND, 'wasm')
 
 export type KutupApp = 'account' | 'drive' | 'chat' | 'maps' | 'photos' | 'office' | 'contacts' | 'mail' | 'pass' | 'calendar'
-export type WasmModule = 'crypto' | 'crypto-calendar' | 'calendar-ics' | 'chat' | 'pass' | 'mail-search'
+export type WasmModule = 'crypto' | 'crypto-mail' | 'crypto-calendar' | 'calendar-ics' | 'chat' | 'pass' | 'mail-search'
 
 /**
  * A WASM runtime's content hash (16 hex digits): its directory's files, in
@@ -225,16 +225,22 @@ function kutupWasm(modules: WasmModule[]): Plugin {
     config() {
       return {
         define: {
-          // The crypto runtime this app loads, as `<dir>/<hash>`: `crypto`,
-          // or `crypto-calendar` (the same and calendars) where the app
-          // lists it alone. An app listing both (Mail) loads `crypto`, and
-          // `crypto-calendar` only when it shows an invitation
-          // (docs/plans/calendar-e4.md, Q-4): `__KUTUP_CRYPTO_CALENDAR_WASM__`.
+          // The crypto runtime this app loads, as `<dir>/<hash>`
+          // (docs/plans/crypto-wasm-split.md): `crypto` where the app lists
+          // it, else `crypto-mail` (Mail), else `crypto-calendar`
+          // (Calendar). The others it lists load beside it on first use:
+          // `crypto-mail` for OpenPGP (Account's keys, a contact's keys:
+          // `__KUTUP_CRYPTO_MAIL_WASM__`) and `crypto-calendar` for an
+          // invitation in Mail (docs/plans/calendar-e4.md, Q-4:
+          // `__KUTUP_CRYPTO_CALENDAR_WASM__`).
           __KUTUP_CRYPTO_WASM__: JSON.stringify(
-            modules.includes('crypto-calendar') && !modules.includes('crypto')
-              ? `crypto-calendar-wasm/${wasmHash('crypto-calendar')}`
-              : `crypto-wasm/${wasmHash('crypto')}`,
+            modules.includes('crypto')
+              ? `crypto-wasm/${wasmHash('crypto')}`
+              : modules.includes('crypto-mail')
+                ? `crypto-mail-wasm/${wasmHash('crypto-mail')}`
+                : `crypto-calendar-wasm/${wasmHash('crypto-calendar')}`,
           ),
+          __KUTUP_CRYPTO_MAIL_WASM__: JSON.stringify(modules.includes('crypto-mail') ? `crypto-mail-wasm/${wasmHash('crypto-mail')}` : ''),
           __KUTUP_CRYPTO_CALENDAR_WASM__: JSON.stringify(modules.includes('crypto-calendar') ? `crypto-calendar-wasm/${wasmHash('crypto-calendar')}` : ''),
           __KUTUP_CHAT_WASM__: JSON.stringify(wasmHash('chat')),
           __KUTUP_PASS_WASM__: JSON.stringify(wasmHash('pass')),

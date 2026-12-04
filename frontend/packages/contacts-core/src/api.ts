@@ -1,3 +1,4 @@
+import { MailRuntimeMissingError } from '@kutup/crypto/rustWasm'
 import type { MasterKeys } from '@kutup/crypto/masterKeys'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
@@ -182,14 +183,17 @@ export async function loadContacts(session: Session): Promise<{ contacts: Contac
 /** Most pinned keys one contact may have (kutup-crypto `MAX_PINNED_KEYS`). */
 const MAX_PINNED_KEYS = 20
 
-/** Keys with their fingerprints, read from the keys themselves; keys that do not parse are dropped. */
+/** Keys with their fingerprints, read from the keys themselves; keys that do not parse are dropped (a runtime without OpenPGP throws). */
 async function withFingerprints(keys: ContactKey[]): Promise<ContactKey[]> {
   const read = await Promise.all(
     keys.map(async (key) => {
       try {
         const info = await describeExternalMailKey(fromBase64(key.publicKey))
         return { ...key, address: key.address.toLowerCase(), publicKey: info.publicKey, fingerprint: info.fingerprint }
-      } catch {
+      } catch (error) {
+        // An app without OpenPGP must not read a contact as keyless: saved
+        // back, its keys would be lost (docs/plans/crypto-wasm-split.md).
+        if (error instanceof MailRuntimeMissingError) throw error
         return null
       }
     }),
