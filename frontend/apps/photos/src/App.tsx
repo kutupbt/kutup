@@ -27,6 +27,7 @@ import { UploadButton } from './features/upload/UploadButton'
 import { NotFoundPage } from './NotFoundPage'
 import { SearchPage } from './features/search/SearchPage'
 import { DuplicatesPage } from './features/duplicates/DuplicatesPage'
+import { HiddenGate } from './features/library/HiddenGate'
 
 // The map (maplibre, about a megabyte) loads only when Places is opened.
 const PlacesPage = lazy(() => import('./features/places/PlacesPage').then((m) => ({ default: m.PlacesPage })))
@@ -86,7 +87,7 @@ function SignedIn() {
             <Route path="/duplicates" element={<DuplicatesPage />} />
             <Route path="/favourites" element={<FavouritesPage />} />
             <Route path="/archive" element={<ArchivePage />} />
-            <Route path="/hidden" element={<HiddenPage />} />
+            <Route path="/hidden" element={<HiddenGate><HiddenPage /></HiddenGate>} />
             <Route path="/trash" element={<TrashPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>

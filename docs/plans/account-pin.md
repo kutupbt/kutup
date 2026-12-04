@@ -1,6 +1,6 @@
 # One PIN for the account: Pass's lock and Photos' Hidden (proposal)
 
-Status: **approved 2026-12-01**. The user answered the two questions (below). Next: slice 1.
+Status: **approved 2026-12-01**, all three slices built on `feat/account-pin`.
 
 ## Why
 
@@ -29,7 +29,7 @@ So the PIN moves from Pass to the account, keeps everything Pass relies on, and 
 - **Grant:** setting and removing take a grant of a new purpose, `pin`, in place of Pass's `pass` grant.
   - A grant is one-use and bound to its purpose.
   - The new purpose name goes into `Purpose`, `for_reauth` and the client's `GrantPurpose`.
-  - `auth_grants` has no CHECK on purpose, so this needs no migration.
+  - As built: two CHECK lists name the purpose, `auth_grants_purpose_check` and `opaque_login_states_grant_for_check` (the password check started for a grant). The migration replaces `pass` with `pin` in both; missing the second gave a 500 on every `pin` reauth.
 - **Tables:** `pass_pins` → `account_pins` and `pass_pin_failures` → `account_pin_failures`, renamed by a migration (`ALTER TABLE … RENAME`). Rows and hashes are kept, so nobody sets their PIN again.
   - This is additive after the wipe, not a restructure.
   - The migration number is one above master and open PRs when it is built.
@@ -38,14 +38,14 @@ So the PIN moves from Pass to the account, keeps everything Pass relies on, and 
   - A wrong PIN and the sign-in it ends are recorded as today, now with the app.
   - The security-event kind list is a CHECK on enum text, so the migration extends it if the kind names change (memory: CHECK lists on enum text).
 - **Old routes:** `/api/v1/pass/pin*` go away in the same release. The apps ship with the server, and no CLI or native client calls them.
-- **Tests:** `pass_live`'s PIN cases move to an `account_pin_live`, plus:
+- **Tests:** `pass_live`'s PIN cases stay in that file, on the new routes, plus:
   - one count shared by two apps;
   - a `pass` grant refused for the PIN.
 
 ### 2. Where the PIN is set
 
-- **Account app:** Settings → Security gets a "PIN" section: set, change, remove, each asking for the password. It is the same dialog as Pass's today, moved to the shared UI kit.
-- **Pass:** Settings → "My PIN" links to it.
+- **Account app:** Settings → Security gets a "PIN" section: set, change, remove, each asking for the password. It is the same dialog as Pass's, moved to the shared UI kit (`@kutup/ui/components/pin-dialog`). Like the kit's feedback form it knows no server: the change comes in as a prop.
+- **Pass:** its settings keep their PIN buttons, on the same shared dialog.
 - **Pass's lock modes are unchanged:** the password, the PIN, or one click. The default is still the PIN when the account has one, else one click.
 
 ### 3. Photos: Hidden behind the PIN (Ente's gate)
@@ -55,7 +55,7 @@ So the PIN moves from Pass to the account, keeps everything Pass relies on, and 
   - else the account password, through a reauth with the new `photos` purpose (a check only, no grant kept).
 
   These are Ente's web behaviour, with the PIN in place of the desktop app lock.
-- **How long:** a yes holds in that tab for the site setting `photos.hidden_unlock_minutes` (default 5, Ente's). Another visit after that asks again.
+- **How long:** a yes holds in that tab for the site setting `photos.hidden_unlock_seconds` (default 300, Ente's five minutes), which `/auth/settings` gives the signed-in account as `photos.hiddenUnlockSeconds`. Another visit after that asks again.
   - Leaving Hidden does not end it early. Signing out does.
   - There is no toggle: Ente has none, and anyone who uses Hidden wants it.
 - **Elsewhere:** Hidden photos already stay out of the timeline, places, search and albums (`marks.hidden`). The gate covers the only place they show.
@@ -77,5 +77,5 @@ Each slice ships with its tests; Pass's specs must pass after slice 1.
 
 ## Decisions (the user, 2026-12-01)
 
-1. **How long Hidden stays open:** an administrators' site setting, `photos.hidden_unlock_minutes`. It defaults to Ente's 5 minutes and can be set per site and per account, as every limit is (memory: limits are site settings).
+1. **How long Hidden stays open:** an administrators' site setting, built as `photos.hidden_unlock_seconds` (default 300, Ente's 5 minutes; 0 asks every time) because the settings registry counts time in seconds. It is in Server settings' Drive section and can be set per account, as every limit is.
 2. **No PIN:** Hidden asks for the account password (Ente's behaviour).

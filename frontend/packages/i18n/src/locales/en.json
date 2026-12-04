@@ -664,5 +664,40 @@
     "none": "No quick action matches.",
     "found_one": "{{count}} action found.",
     "found_other": "{{count}} actions found."
+  },
+  "accountPin": {
+    "title": {
+      "set": "Set a PIN",
+      "change": "Change the PIN",
+      "remove": "Remove the PIN"
+    },
+    "submit": {
+      "set": "Set PIN",
+      "change": "Change PIN",
+      "remove": "Remove PIN"
+    },
+    "done": {
+      "set": "PIN set",
+      "change": "PIN changed",
+      "remove": "PIN removed"
+    },
+    "description": "Six digits that open Kasa after it locks and Photos' hidden photos, on every device. Kutup checks it; three wrong PINs in a row sign you out.",
+    "removeDescription": "Kasa then opens with your account password where the PIN was used, and Hidden asks for the password.",
+    "password": "Your Kutup password",
+    "wrongPassword": "That is not your Kutup password.",
+    "slowDown": "Too many attempts from here. Wait a minute, then try again.",
+    "paused": "Too many wrong passwords: your account is locked for a while, as at sign-in.",
+    "unreachable": "Kutup could not be reached to check your password. Try again.",
+    "section": "PIN",
+    "sectionHint": "One PIN for your account: it opens Kasa after it locks and the hidden photos in Photos.",
+    "none": "No PIN set.",
+    "set": "Set a PIN",
+    "passwordDescription": "Your Kutup account password, to confirm it is you.",
+    "new": "New PIN (six digits)",
+    "again": "The PIN again",
+    "mismatch": "The two PINs differ.",
+    "isSet": "Your account has a PIN.",
+    "change": "Change PIN",
+    "remove": "Remove PIN"
   }
 }

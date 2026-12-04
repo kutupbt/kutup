@@ -24,6 +24,7 @@ import {
   type TotpEnrolment,
 } from './api'
 import { ChangePasswordSection } from './ChangePasswordSection'
+import { AccountPinSection } from './AccountPinSection'
 import { SecurityEventsSection } from './SecurityEventsSection'
 
 function CodeField({
@@ -350,6 +351,7 @@ export function SecurityPage() {
       ) : null}
 
       <ChangePasswordSection />
+      <AccountPinSection />
 
       <SecurityEventsSection />
 

@@ -80,6 +80,16 @@ pub struct SettingsResponse {
     /// Calendar sharing's limits and switches (docs/plans/calendar-e3.md):
     /// a signed-in caller's own where it has one.
     pub calendar: CalendarPublicSettings,
+    /// Photos (docs/plans/account-pin.md): a signed-in caller's own.
+    pub photos: PhotosPublicSettings,
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PhotosPublicSettings {
+    /// How long a right PIN or password keeps Hidden open in a tab; 0 asks
+    /// every time.
+    pub hidden_unlock_seconds: i64,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
