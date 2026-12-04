@@ -80,4 +80,3 @@ describe('the New menu and the documents a source can open', () => {
     expect(actions.some((a) => a.separated)).toBe(false)
   })
 })
-
