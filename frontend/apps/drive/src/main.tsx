@@ -12,11 +12,14 @@ import { App } from './App'
 import { WebAssemblyGate } from '@kutup/ui/components/webassembly-gate'
 import en from './locales/en.json'
 import tr from './locales/tr.json'
+import screensEn from '@kutup/drive-screens/locales/en.json'
+import screensTr from '@kutup/drive-screens/locales/tr.json'
 import editorsEn from '@kutup/editors/locales/en.json'
 import editorsTr from '@kutup/editors/locales/tr.json'
 
-// The file page's strings (@kutup/editors) come with it.
-initI18n({ en: mergeMessages(en, editorsEn), tr: mergeMessages(tr, editorsTr) })
+// The Drive screens' strings (@kutup/drive-screens) and the file page's
+// (@kutup/editors) come with them.
+initI18n({ en: mergeMessages(mergeMessages(en, screensEn), editorsEn), tr: mergeMessages(mergeMessages(tr, screensTr), editorsTr) })
 configureClient({ clientType: 'web-drive' })
 registerFilesSignOutCleanup()
 

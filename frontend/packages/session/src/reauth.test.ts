@@ -36,20 +36,20 @@ describe('accountGrant', () => {
 
   it('a wrong password: refused here, or by the server with invalidCredentials', async () => {
     opaqueLogin.mockRejectedValueOnce(new OpaqueAuthFailed())
-    await expect(accountGrant('pw', 'pass')).rejects.toBeInstanceOf(WrongPasswordError)
+    await expect(accountGrant('pw', 'pin')).rejects.toBeInstanceOf(WrongPasswordError)
     opaqueLogin.mockRejectedValueOnce(refused(401, 'invalidCredentials'))
-    await expect(accountGrant('pw', 'pass')).rejects.toBeInstanceOf(WrongPasswordError)
+    await expect(accountGrant('pw', 'pin')).rejects.toBeInstanceOf(WrongPasswordError)
   })
 
   it('starts with a token that will last', async () => {
     opaqueLogin.mockResolvedValue({ data: { grant: 'g' }, signIn: { close: vi.fn() } })
-    await accountGrant('pw', 'pass')
+    await accountGrant('pw', 'pin')
     expect(client.freshAccessToken.mock.invocationCallOrder[0]).toBeLessThan(opaqueLogin.mock.invocationCallOrder[0]!)
   })
 
   it('a token that ran out midway: refreshed, and the whole check run again from its start', async () => {
     opaqueLogin.mockRejectedValueOnce(refused(401)).mockResolvedValueOnce({ data: { grant: 'g' }, signIn: { close: vi.fn() } })
-    await expect(accountGrant('pw', 'pass')).resolves.toBe('g')
+    await expect(accountGrant('pw', 'pin')).resolves.toBe('g')
     expect(client.refreshOrEnd).toHaveBeenCalledTimes(1)
     expect(opaqueLogin).toHaveBeenCalledTimes(2)
   })
@@ -57,33 +57,33 @@ describe('accountGrant', () => {
   it('an ended sign-in is not a wrong password, and is tried again only once', async () => {
     const expired = refused(401)
     opaqueLogin.mockRejectedValue(expired)
-    await expect(accountGrant('pw', 'pass')).rejects.toBe(expired)
+    await expect(accountGrant('pw', 'pin')).rejects.toBe(expired)
     expect(opaqueLogin).toHaveBeenCalledTimes(2)
     client.refreshOrEnd.mockRejectedValueOnce(new Error('session gone'))
     opaqueLogin.mockClear()
-    await expect(accountGrant('pw', 'pass')).rejects.toThrow('session gone')
+    await expect(accountGrant('pw', 'pin')).rejects.toThrow('session gone')
     expect(opaqueLogin).toHaveBeenCalledTimes(1)
   })
 
   it('a wrong password is not retried', async () => {
     opaqueLogin.mockRejectedValue(refused(401, 'invalidCredentials'))
-    await expect(accountGrant('pw', 'pass')).rejects.toBeInstanceOf(WrongPasswordError)
+    await expect(accountGrant('pw', 'pin')).rejects.toBeInstanceOf(WrongPasswordError)
     expect(opaqueLogin).toHaveBeenCalledTimes(1)
     expect(client.refreshOrEnd).not.toHaveBeenCalled()
   })
 
   it('no token to be had: the session ends before any attempt', async () => {
     client.freshAccessToken.mockRejectedValueOnce(new Error('revoked'))
-    await expect(accountGrant('pw', 'pass')).rejects.toThrow('revoked')
+    await expect(accountGrant('pw', 'pin')).rejects.toThrow('revoked')
     expect(client.endSession).toHaveBeenCalled()
     expect(opaqueLogin).not.toHaveBeenCalled()
   })
 
   it('the lockout and the rate limit', async () => {
     opaqueLogin.mockRejectedValueOnce(refused(429, 'rateLimited'))
-    await expect(accountGrant('pw', 'pass')).rejects.toMatchObject({ reason: 'rateLimited' })
+    await expect(accountGrant('pw', 'pin')).rejects.toMatchObject({ reason: 'rateLimited' })
     opaqueLogin.mockRejectedValueOnce(refused(429, 'accountLocked'))
-    await expect(accountGrant('pw', 'pass')).rejects.toBeInstanceOf(ReauthLockedError)
+    await expect(accountGrant('pw', 'pin')).rejects.toBeInstanceOf(ReauthLockedError)
   })
 })
 

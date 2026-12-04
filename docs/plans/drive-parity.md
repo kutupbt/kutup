@@ -17,7 +17,7 @@ are under `applications/drive/src/app/` unless they start with `packages/`.
 Kutup read from the code on `wipe/api-pass` (eb93ce2d), not from the plans:
 `frontend/apps/drive`, `frontend/packages/{drive-core,drive-ui,files,editors}`,
 the handlers in `crates/kutup-server` and the `kutup` CLI. Kutup paths are
-under `frontend/apps/drive/src/features/` unless said otherwise.
+under `frontend/packages/drive-screens/src/features/` (until PR 2 of drive-source.md: `frontend/apps/drive/src/features/`) unless said otherwise.
 
 **Key:** ✅ works end to end in the website · 🟡 partial (what is missing is
 said) · ❌ missing · ➖ not for Kutup, or comes with another app. **Schema**

@@ -2,12 +2,12 @@
 // use it through the source: the rows, merged with what the file holds now;
 // restoring re-seals the chosen revision as the newest version.
 
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from '@tanstack/react-query'
 import { useAccountName } from '@kutup/drive-core/accountName'
 import { useDriveIdentity } from '@kutup/drive-core/identity'
 import type { DriveFile, Folder } from '@kutup/drive-core/model'
 import { personOfAccount, usePeople } from '@kutup/drive-core/people'
-import type { HistoryEntryView, VersionHistory } from '@kutup/drive-source/source'
+import type { HistoryEntryView, VersionHistory, VersionRetention } from '@kutup/drive-source/source'
 import { readRevision } from '@kutup/editors/content'
 import { deleteVersion, fileHistory, holdsYjsState, listVersions, mayDeleteEntry, patchVersion, type HistoryEntry } from '@kutup/editors/history'
 import api from '@kutup/session/client'
@@ -65,10 +65,26 @@ export function useKutupAuthorName(view: HistoryEntryView): string | null {
 }
 
 /** How long the owner's earlier versions are kept (Drive → Settings changes it). */
-export function useKutupVersionRetention(): { days: number } | null {
-  const me = useQuery({
+export function useKutupVersionRetention(): UseQueryResult<VersionRetention> {
+  return useQuery({
     queryKey: ['me'],
     queryFn: async () => (await api.get<{ versionRetentionDays: number; versionRetentionChoices: number[] }>('/account')).data,
+    // The periods the administrators offer (drive.version_retention_choices), with the
+    // account's own when it was taken off the list since.
+    select: (me): VersionRetention => ({
+      days: me.versionRetentionDays,
+      choices: [...new Set([...me.versionRetentionChoices, me.versionRetentionDays])].sort((a, b) => a - b),
+    }),
   })
-  return me.data ? { days: me.data.versionRetentionDays } : null
+}
+
+/** Sets the account's version retention (the account's own setting, `/account`). */
+export function useKutupSetVersionRetention(): UseMutationResult<void, Error, number> {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (days: number) => {
+      await api.patch('/account', { versionRetentionDays: days })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
+  })
 }

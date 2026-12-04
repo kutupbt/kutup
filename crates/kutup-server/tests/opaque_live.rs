@@ -125,7 +125,7 @@ fn a_new_password_ends_the_other_sign_ins_and_keeps_the_master_key() {
         request.send().unwrap().status()
     };
     // A grant for something else, or used by another sign-in: refused.
-    let wrong_purpose = reauth_grant(&c, &base, &user, "pass");
+    let wrong_purpose = reauth_grant(&c, &base, &user, "pin");
     let refused = c
         .post(format!("{base}/api/v1/auth/opaque/register/start"))
         .json(
@@ -538,7 +538,7 @@ fn two_step_sign_in_changes_take_the_password() {
     // A code alone, or a grant for something else, turns nothing on.
     assert_eq!(verify("", &code()), StatusCode::FORBIDDEN);
     assert_eq!(
-        verify(&reauth_grant(&c, &base, &user, "pass"), &code()),
+        verify(&reauth_grant(&c, &base, &user, "pin"), &code()),
         StatusCode::FORBIDDEN
     );
     assert_eq!(

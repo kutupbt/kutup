@@ -1,6 +1,5 @@
 import { Check, ChevronDown, ChevronUp, CircleAlert, X } from 'lucide-react'
-import { useState } from 'react'
-import { InterruptedUploads, type ResumeSetup } from './InterruptedUploads'
+import { useState, type ReactNode } from 'react'
 import { NameConflictDialog } from './NameConflictDialog'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@kutup/ui/components/button'
@@ -63,16 +62,18 @@ function JobRow({ job }: { job: UploadJob }) {
 
 /**
  * The upload queue, bottom-right, while there is anything to show; with
- * `resume`, also the uploads a reload or a crash stopped, to go on with.
+ * `interrupted`, also the uploads a reload or a crash stopped, to go on with
+ * (Kutup's `InterruptedUploads`, which tells the panel how many there are).
+ * An app whose upload engine resumes another way passes nothing.
  */
-export function UploadPanel({ resume }: { resume?: ResumeSetup } = {}) {
+export function UploadPanel({ interrupted: renderInterrupted }: { interrupted?: (onCount: (count: number) => void) => ReactNode } = {}) {
   const { t } = useTranslation()
   const jobs = useUploads()
   const [collapsed, setCollapsed] = useState(false)
   const [interrupted, setInterrupted] = useState(0)
   // One tree whatever is shown: the interrupted list keeps its place (and
   // its state) as the panel appears and goes.
-  const stopped = resume ? <InterruptedUploads setup={resume} onCount={setInterrupted} /> : null
+  const stopped = renderInterrupted ? renderInterrupted(setInterrupted) : null
   const empty = jobs.length === 0 && interrupted === 0
   if (empty && !stopped) return <NameConflictDialog />
   const active = jobs.filter((j) => j.status === 'queued' || j.status === 'uploading').length

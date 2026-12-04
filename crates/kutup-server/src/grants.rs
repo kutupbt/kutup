@@ -22,8 +22,8 @@ const PREFIX: &str = "kg1_";
 /// What a grant allows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
-    /// Setting or removing the Pass PIN.
-    Pass,
+    /// Setting or removing the account's PIN (docs/plans/account-pin.md).
+    Pin,
     /// A new password (re-registration of the same key binding).
     PasswordChange,
     /// Turning two-step sign-in off or on.
@@ -48,7 +48,7 @@ pub enum Purpose {
 impl Purpose {
     pub fn as_str(self) -> &'static str {
         match self {
-            Purpose::Pass => "pass",
+            Purpose::Pin => "pin",
             Purpose::PasswordChange => "passwordChange",
             Purpose::Totp => "totp",
             Purpose::AdminReset => "adminReset",
@@ -64,7 +64,7 @@ impl Purpose {
     /// What a reauth may ask a grant for (`for` at login/start).
     pub fn for_reauth(name: &str) -> Option<Purpose> {
         Some(match name {
-            "pass" => Purpose::Pass,
+            "pin" => Purpose::Pin,
             "passwordChange" => Purpose::PasswordChange,
             "totp" => Purpose::Totp,
             "adminReset" => Purpose::AdminReset,
@@ -263,7 +263,7 @@ mod tests {
     #[test]
     fn reauth_may_ask_for_these_only() {
         for name in [
-            "pass",
+            "pin",
             "passwordChange",
             "totp",
             "adminReset",
@@ -275,6 +275,8 @@ mod tests {
         assert_eq!(Purpose::for_reauth("recovery"), None);
         assert_eq!(Purpose::for_reauth("rotate"), None);
         assert_eq!(Purpose::for_reauth("keep"), None);
+        // Pass's PIN grant became the account's (account-pin.md).
+        assert_eq!(Purpose::for_reauth("pass"), None);
     }
 
     /// A session sign-in that expired unfinished is a wrong password in its
@@ -313,7 +315,7 @@ mod tests {
             (Some(user), "session", None, None),
             (Some(user), "session", None, None),
             (None, "session", None, None),
-            (Some(user), "reauth", Some(session), Some("pass")),
+            (Some(user), "reauth", Some(session), Some("pin")),
         ] {
             sqlx::query(
                 "INSERT INTO opaque_login_states (login_id, canonical_name, account_id, purpose,

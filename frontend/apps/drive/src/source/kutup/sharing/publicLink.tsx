@@ -11,7 +11,7 @@ import { useCreatePublicLink } from '@kutup/drive-core/mutations'
 import { isTargetBlocked, sharingOffScope } from '@kutup/drive-core/publicSharing'
 import type { ItemRef, PublicLinkAction } from '@kutup/drive-source/source'
 import { apiErrorMessage } from '@kutup/ui/lib/apiError'
-import { LinkDialog } from '../../../features/dialogs/LinkDialog'
+import { LinkDialog } from '@kutup/drive-screens/LinkDialog'
 
 /** A public link to a folder: one per `create`, shown once; a toast if it cannot be made. */
 export function useKutupPublicLink(): PublicLinkAction {

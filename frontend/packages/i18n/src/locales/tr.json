@@ -664,5 +664,40 @@
     "none": "Eşleşen hızlı işlem yok.",
     "found_one": "{{count}} işlem bulundu.",
     "found_other": "{{count}} işlem bulundu."
+  },
+  "accountPin": {
+    "title": {
+      "set": "PIN belirle",
+      "change": "PIN'i değiştir",
+      "remove": "PIN'i kaldır"
+    },
+    "submit": {
+      "set": "PIN belirle",
+      "change": "PIN'i değiştir",
+      "remove": "PIN'i kaldır"
+    },
+    "done": {
+      "set": "PIN belirlendi",
+      "change": "PIN değiştirildi",
+      "remove": "PIN kaldırıldı"
+    },
+    "description": "Kasa kilitlendikten sonra onu ve Fotoğraflar'daki gizli fotoğrafları açan altı rakam; her cihazda. Kutup denetler; arka arkaya üç yanlış PIN oturumunuzu kapatır.",
+    "removeDescription": "Kasa, PIN kullanılan yerlerde hesap parolanızla açılır; Gizli bölümü parolanızı sorar.",
+    "password": "Kutup parolanız",
+    "wrongPassword": "Bu sizin Kutup parolanız değil.",
+    "slowDown": "Buradan çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.",
+    "paused": "Çok fazla yanlış parola: hesabınız, oturum açmadaki gibi bir süre kilitlendi.",
+    "unreachable": "Parolanızı denetlemek için Kutup'a ulaşılamadı. Yeniden deneyin.",
+    "section": "PIN",
+    "sectionHint": "Hesabınız için tek PIN: Kasa kilitlendikten sonra onu ve Fotoğraflar'daki gizli fotoğrafları açar.",
+    "none": "PIN ayarlanmamış.",
+    "set": "PIN ayarla",
+    "passwordDescription": "Siz olduğunuzu doğrulamak için Kutup hesap parolanız.",
+    "new": "Yeni PIN (altı hane)",
+    "again": "PIN'i yeniden girin",
+    "mismatch": "İki PIN farklı.",
+    "isSet": "Hesabınızın bir PIN'i var.",
+    "change": "PIN'i değiştir",
+    "remove": "PIN'i kaldır"
   }
 }

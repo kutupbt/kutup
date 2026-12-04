@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import type { DriveFile, Folder } from '@kutup/drive-core/model'
 import { FileShareDialog } from '@kutup/drive-ui/FileShareDialog'
 import type { ItemRef } from '@kutup/drive-source/source'
-import { LinkDialog } from '../../../features/dialogs/LinkDialog'
+import { LinkDialog } from '@kutup/drive-screens/LinkDialog'
 import { AcceptInviteDialog } from './AcceptInviteDialog'
 import { ShareDialog } from './ShareDialog'
 

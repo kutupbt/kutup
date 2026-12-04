@@ -1538,7 +1538,19 @@ pub const DRIVE_PUBLIC_LINK_PASSWORD_MAX_CHARS: NumericSetting = NumericSetting 
     unit: SettingUnit::Count,
     per_account: false,
 };
-pub const DRIVE_SETTINGS: [NumericSetting; 12] = [
+/// How long a right PIN (or password) keeps Photos' Hidden open in a tab
+/// (docs/plans/account-pin.md; Ente's five minutes): 0 asks every time.
+pub const PHOTOS_HIDDEN_UNLOCK_SECONDS: NumericSetting = NumericSetting {
+    key: "photos.hidden_unlock_seconds",
+    field: "photosHiddenUnlockSeconds",
+    default: 300,
+    min: 0,
+    max: 86_400,
+    unit: SettingUnit::Seconds,
+    per_account: true,
+};
+pub const DRIVE_SETTINGS: [NumericSetting; 13] = [
+    PHOTOS_HIDDEN_UNLOCK_SECONDS,
     DRIVE_TRASH_RETENTION_DAYS,
     DRIVE_PUBLIC_LINK_MAX_EXPIRY_DAYS,
     DRIVE_PUBLIC_LINK_PASSWORD_MAX_CHARS,

@@ -6,6 +6,9 @@
   "type": "module",
   "exports": {
     "./source": "./src/source.ts",
+    "./session": "./src/session.ts",
+    "./public": "./src/public.ts",
+    "./playback": "./src/playback.ts",
     "./context": "./src/context.ts",
     "./provider": "./src/provider.tsx",
     "./kinds": "./src/kinds.ts",
@@ -13,7 +16,9 @@
     "./tree": "./src/tree.ts",
     "./names": "./src/names.ts",
     "./editorKind": "./src/editorKind.ts",
-    "./documents": "./src/documents.ts"
+    "./documents": "./src/documents.ts",
+    "./search": "./src/search.ts",
+    "./routes": "./src/routes.ts"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5",

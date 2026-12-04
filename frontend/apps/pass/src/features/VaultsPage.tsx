@@ -13,12 +13,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useVaultFiles, vaultTitle, type VaultFile } from '../drive/vaults'
 import { AUTO_LOCK_CHOICES, chosenUnlockMode, setAutoLockMinutes, setUnlockMode, useAutoLockMinutes, useUnlockMode, type AutoLockMinutes, type UnlockMode } from '../sync/autoLock'
 import { useVaultSession } from '../sync/openVaults'
-import { usePinStatus } from '../sync/pin'
+import { usePinStatus, useRefreshPinStatus } from '../sync/pin'
 import { SITE_ICON_MODES, useSaveSiteIconsMode, useSiteIconsMode, type SiteIconsMode } from '../sync/siteIcons'
 import { CreateVaultDialog } from './CreateVaultDialog'
 import { UploadVaultDialog } from './UploadVaultDialog'
 import { VaultMenu } from './VaultMenu'
-import { PinDialog, type PinAction } from './PinDialog'
+import { changePin } from '@kutup/session/pin'
+import { PinDialog, type PinAction } from '@kutup/ui/components/pin-dialog'
 
 function VaultCard({ vault }: { vault: VaultFile }) {
   const { t, i18n } = useTranslation()
@@ -59,6 +60,7 @@ function AutoLockSetting() {
   const minutes = useAutoLockMinutes()
   const mode = useUnlockMode()
   const pinSet = usePinStatus().data === true
+  const refreshPin = useRefreshPinStatus()
   const [pinAction, setPinAction] = useState<PinAction | null>(null)
   return (
     <>
@@ -115,8 +117,10 @@ function AutoLockSetting() {
       ) : null}
       <PinDialog
         action={pinAction}
+        change={changePin}
         onOpenChange={(open) => !open && setPinAction(null)}
         onDone={(action) => {
+          void refreshPin()
           // No PIN: back to the default (one click), not a password nobody chose.
           if (action === 'remove') {
             if (chosenUnlockMode() === 'pin') setUnlockMode(null)

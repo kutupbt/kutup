@@ -1062,18 +1062,21 @@ fn build_router(state: AppState) -> Router {
             "/api/v1/pass/icon",
             post(handlers::pass_icons::icon).route_layer(DefaultBodyLimit::max(4 * 1024)),
         )
-        .route("/api/v1/pass/pin", get(handlers::pass::pin_status))
         .route(
-            "/api/v1/pass/pin",
-            put(handlers::pass::set_pin)
-                .delete(handlers::pass::remove_pin)
+            "/api/v1/account/pin",
+            get(handlers::account_pin::pin_status),
+        )
+        .route(
+            "/api/v1/account/pin",
+            put(handlers::account_pin::set_pin)
+                .delete(handlers::account_pin::remove_pin)
                 .route_layer(from_fn(middleware::rate_limit_login))
                 .route_layer(DefaultBodyLimit::max(4 * 1024)),
         )
         .route(
-            "/api/v1/pass/pin/verify",
+            "/api/v1/account/pin/verify",
             // Bounded by the account's three tries, not the sign-in limit.
-            post(handlers::pass::verify_pin).route_layer(DefaultBodyLimit::max(4 * 1024)),
+            post(handlers::account_pin::verify_pin).route_layer(DefaultBodyLimit::max(4 * 1024)),
         )
         .route("/api/v1/account/storage", get(handlers::storage::usage))
         .route(

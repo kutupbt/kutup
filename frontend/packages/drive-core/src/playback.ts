@@ -5,7 +5,7 @@
 // `drive.stream.blob_fallback_max_bytes`. Drive's file page and Quick Look,
 // Photos' viewer and the public links' players all play this way.
 
-import { useEffect, useState } from 'react'
+import { usePlaybackOf, type PlaybackState } from '@kutup/drive-source/playback'
 import { driveStreamLimits } from '@kutup/files/stream/limits'
 import { openPlayerStream } from '@kutup/files/stream/page'
 import type { DriveObjectToOpen } from '@kutup/crypto/driveBlocks'
@@ -112,52 +112,8 @@ export async function openPublicPlayback(
   )
 }
 
-export type PlaybackState = { kind: 'loading'; read: number } | Playback | { kind: 'failed' }
-
-/**
- * What `open` gives while `enabled`, closed when `key` changes or the
- * component goes. `key` names what is played (a file and its content). A
- * stream that fails before it plays becomes what `open`'s `onFallback`
- * hands over.
- */
-export function usePlaybackOf(
-  open: (signal: AbortSignal, onProgress: (read: number) => void, onFallback: (next: PlaybackFallback) => void) => Promise<Playback>,
-  key: string,
-  enabled = true,
-): PlaybackState {
-  const [state, setState] = useState<PlaybackState>({ kind: 'loading', read: 0 })
-  useEffect(() => {
-    if (!enabled) return
-    const controller = new AbortController()
-    let opened: Playback | null = null
-    let alive = true
-    setState({ kind: 'loading', read: 0 })
-    open(
-      controller.signal,
-      (read) => alive && setState({ kind: 'loading', read }),
-      // The first playback's close ends what replaced it.
-      (next) => alive && setState(next),
-    ).then(
-      (playback) => {
-        opened = playback
-        if (!alive) {
-          if (playback.kind === 'ready') playback.close()
-          return
-        }
-        setState(playback)
-      },
-      () => alive && setState({ kind: 'failed' }),
-    )
-    return () => {
-      alive = false
-      controller.abort()
-      if (opened?.kind === 'ready') opened.close()
-    }
-    // What is played is named by `key`; `open` is a new closure each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, enabled])
-  return state
-}
+// The player state hook moved to drive-source (the public pages use it too); re-exported unchanged.
+export { usePlaybackOf, type PlaybackState } from '@kutup/drive-source/playback'
 
 /** A file's playback while `enabled`, closed when the file changes or the component goes. */
 export function usePlayback(folder: PlaybackFolder, file: DriveFile, enabled = true): PlaybackState {

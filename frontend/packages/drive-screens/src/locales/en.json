@@ -1,0 +1,496 @@
+{
+  "notFound": {
+    "title": "Page not found",
+    "description": "The address may be mistyped, or the page may have moved."
+  },
+  "nav": {
+    "myFiles": "My files",
+    "shared": "Shared with me",
+    "sharedByMe": "Shared by me",
+    "trash": "Trash",
+    "settings": "Settings"
+  },
+  "explorer": {
+    "sortBy": "Sort by",
+    "fields": {
+      "modified": "Modified",
+      "name": "Name",
+      "size": "Size",
+      "type": "Type"
+    },
+    "dir": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "az": "A to Z",
+      "za": "Z to A",
+      "largest": "Largest first",
+      "smallest": "Smallest first"
+    },
+    "foldersFirst": "Folders first",
+    "filter": "Type",
+    "filterCount_one": "{{count}} type",
+    "filterCount_other": "{{count}} types",
+    "showOnly": "Show only",
+    "clearFilter": "Show everything",
+    "view": "View",
+    "views": {
+      "list": "List",
+      "grid": "Grid"
+    },
+    "actions": "Actions",
+    "actionsFor": "Actions for {{name}}",
+    "kinds": {
+      "folder": "Folders",
+      "note": "Notes",
+      "document": "Documents",
+      "spreadsheet": "Spreadsheets",
+      "presentation": "Presentations",
+      "whiteboard": "Whiteboards",
+      "map": "Maps",
+      "pdf": "PDFs",
+      "image": "Images",
+      "video": "Videos",
+      "audio": "Audio",
+      "code": "Code",
+      "archive": "Archives",
+      "other": "Other files"
+    },
+    "selectAll": "Select all",
+    "showPreviews": "Show previews",
+    "sharedFile": "Shared"
+  },
+  "newMenu": {
+    "new": "New",
+    "folder": "Folder",
+    "folderTitle": "New folder",
+    "untitledFolder": "Untitled folder",
+    "create": "Create",
+    "uploadFiles": "Upload files",
+    "uploadFolder": "Upload folder",
+    "createFailed": "The document could not be created.",
+    "documents": {
+      "note": "Note",
+      "document": "Document",
+      "spreadsheet": "Spreadsheet",
+      "presentation": "Presentation",
+      "whiteboard": "Whiteboard",
+      "map": "Map"
+    },
+    "untitled": {
+      "note": "Untitled note",
+      "document": "Untitled document",
+      "spreadsheet": "Untitled spreadsheet",
+      "presentation": "Untitled presentation",
+      "whiteboard": "Untitled whiteboard",
+      "map": "Untitled map"
+    },
+    "vault": "Password vault"
+  },
+  "drive": {
+    "encrypted": "Encrypted item",
+    "encryptedFolderTitle": "This folder cannot be opened",
+    "encryptedFolder": "Its key did not verify on this device. It may be damaged, or shared by someone whose keys changed.",
+    "folderMissingTitle": "Folder not found",
+    "folderMissing": "It may have been moved to trash, or you no longer have access.",
+    "loadFailed": "Your files could not be loaded.",
+    "emptyTitle": "This folder is empty",
+    "emptyDescription": "Drop files here, or use New to upload or create something.",
+    "emptyReadOnly": "Nothing has been shared in this folder yet.",
+    "noMatchTitle": "Nothing of that type here",
+    "noMatchDescription": "Change the type filter to see everything.",
+    "selection_one": "{{count}} selected",
+    "selection_other": "{{count}} selected",
+    "clearSelection": "Clear selection",
+    "actions": {
+      "open": "Open",
+      "openInMaps": "Open in Maps",
+      "download": "Download",
+      "downloadZip": "Download as ZIP",
+      "rename": "Rename",
+      "color": "Colour",
+      "share": "Share",
+      "publicLink": "Get public link",
+      "trash": "Move to trash",
+      "copyTo": "Copy to…",
+      "moveTo": "Move to…",
+      "quickLook": "Quick look",
+      "versionHistory": "Version history",
+      "details": "Details"
+    },
+    "movedToTrash_one": "Moved to trash",
+    "movedToTrash_other": "{{count}} items moved to trash",
+    "undo": "Undo",
+    "undoFailed": "Could not restore; open Trash to try again.",
+    "trashFailed": "Could not move to trash.",
+    "zipping": "Preparing ZIP…",
+    "zipProgress": "Adding files: {{done}} of {{total}}",
+    "zipEmpty": "This folder has no files to download.",
+    "zipTooLarge": "This folder is over 1 GB. Use Chrome or Edge to download it as a ZIP, or download files one by one.",
+    "downloadFailed": "The download failed.",
+    "fileTooLargeForBrowser": "This file is too large to download in this browser. Use Chrome or Edge, or the Kutup CLI.",
+    "dropHere": "Drop to upload into {{name}}"
+  },
+  "dialogs": {
+    "rename": {
+      "title": "Rename",
+      "submit": "Rename"
+    },
+    "color": {
+      "title": "Folder colour",
+      "default": "Default",
+      "ice": "Ice",
+      "teal": "Teal",
+      "amber": "Amber",
+      "red": "Red",
+      "failed": "The colour could not be saved.",
+      "orange": "Orange",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "pink": "Pink"
+    },
+    "copy": {
+      "title_one": "Copy {{count}} item to…",
+      "title_other": "Copy {{count}} items to…",
+      "submit": "Copy here",
+      "locked": "This folder's key is not available.",
+      "readOnly": "You cannot add files to this folder.",
+      "foldersOwnedOnly": "Folders can only be copied into your own folders.",
+      "intoItself": "A folder cannot be copied into itself.",
+      "failed": "The copy could not be started."
+    },
+    "move": {
+      "title_one": "Move {{count}} item to…",
+      "title_other": "Move {{count}} items to…",
+      "description": "Nothing is uploaded again. Whoever can open the new folder can open what you move there.",
+      "submit": "Move here",
+      "locked": "This folder's key is not available.",
+      "readOnly": "You can only move between folders you can edit.",
+      "otherOwner": "Only between folders of the same owner. Copy it there instead.",
+      "remote": "Folders on another server take copies, not moves.",
+      "notOwner": "Only the folder's owner can move it.",
+      "intoItself": "A folder cannot move into itself or a folder inside it.",
+      "alreadyThere": "Already in this folder."
+    },
+    "picker": {
+      "expand": "Expand {{name}}",
+      "collapse": "Collapse {{name}}"
+    }
+  },
+  "shared": {
+    "emptyTitle": "Nothing shared with you yet",
+    "emptyDescription": "Folders and files other people share with you appear here, including folders from other Kutup servers.",
+    "addInvite": "Add from invite link",
+    "leave": "Leave",
+    "leaveTitle": "Leave this shared folder?",
+    "leaveDescription": "“{{name}}” from {{account}} disappears from your Drive. They can invite you again.",
+    "leaveFailed": "Could not leave the folder.",
+    "waitingName": "Waiting for the owner",
+    "waiting": "waiting for the owner to update access",
+    "editsWait": "view only until the owner updates access",
+    "waitingHint": "This file moved to a new key. It opens once its owner opens Kutup Drive again.",
+    "goneName": "No longer shared",
+    "gone": "no longer shared, or its server cannot be reached",
+    "remove": "Remove",
+    "removeFileTitle": "Remove this file from Shared with me?",
+    "removeFileDescription": "“{{name}}” is on another server. You stop seeing it; to see it again you need a new invite."
+  },
+  "trash": {
+    "empty": "Empty trash",
+    "emptyTitle": "Trash is empty",
+    "emptyDescription": "Things you delete stay here for a while before they are removed for good.",
+    "retention": "Items in trash still count against your storage and are removed permanently after the server's retention period.",
+    "restore": "Restore",
+    "restored": "Restored “{{name}}”",
+    "restoreFailed": "Could not restore.",
+    "restoreParentFirst": "Its folder is also in trash. Restore the folder first.",
+    "deleteForever": "Delete forever",
+    "deleteForeverTitle": "Delete forever?",
+    "deleteForeverDescription": "“{{name}}” and everything in it are removed now.",
+    "cannotUndo": "This cannot be undone.",
+    "deleteFailed": "Could not delete.",
+    "emptyConfirmTitle": "Empty trash?",
+    "emptyConfirmDescription_one": "{{count}} item is removed for good.",
+    "emptyConfirmDescription_other": "{{count}} items are removed for good.",
+    "withFiles_one": "{{count}} file inside",
+    "withFiles_other": "{{count}} files inside"
+  },
+  "public": {
+    "title": "Shared files",
+    "decrypting": "Decrypting on this device…",
+    "description_one": "{{count}} file, decrypted in your browser with the key in this link.",
+    "description_other": "{{count}} files, decrypted in your browser with the key in this link.",
+    "emptyTitle": "No files",
+    "emptyDescription": "This folder has no files in it right now.",
+    "footer": "Kutup · end-to-end encrypted. The server never saw these files' contents.",
+    "player": {
+      "play": "Play",
+      "description": "Plays in your browser, decrypted with the key in this link.",
+      "loading": "Opening…"
+    },
+    "failure": {
+      "missingKey": {
+        "title": "This link is incomplete",
+        "description": "The part after # holds the key and is missing. Ask for the whole link again."
+      },
+      "notFound": {
+        "title": "This link does not exist",
+        "description": "It may have been mistyped, or the folder was deleted."
+      },
+      "expired": {
+        "title": "This link has expired",
+        "description": "Ask the person who shared it for a new one."
+      },
+      "removed": {
+        "title": "This link was removed",
+        "description": "The server's administrators took it down. What it showed is no longer available here."
+      },
+      "blocked": {
+        "title": "This link was blocked",
+        "description": "The server's operators blocked this link. What it showed is no longer available here."
+      },
+      "blockedLegal": {
+        "title": "This link is unavailable for legal reasons",
+        "description": "The server's operators blocked it under a legal order."
+      },
+      "sharingOff": {
+        "title": "Public links are turned off",
+        "description": "Links like this one don't open on this server at the moment."
+      },
+      "signInRequired": {
+        "title": "Sign in to open this link",
+        "description": "On this server, public links open only for people signed in to it. Sign in, then open the link again."
+      },
+      "badKey": {
+        "title": "This link's key does not fit",
+        "description": "The link was changed or copied incompletely. Ask for the whole link again."
+      },
+      "other": {
+        "title": "The files could not be opened",
+        "description": "Check your connection and reload."
+      },
+      "waiting": {
+        "title": "Waiting for the owner",
+        "description": "This file moved to a new key, and its owner has not updated this link yet. It works again once they open Kutup Drive."
+      },
+      "newerLink": {
+        "title": "This link needs a newer Kutup",
+        "description": "It was made by a newer version of Kutup than this server runs. Ask the person who shared it, or try again after the server is updated."
+      }
+    }
+  },
+  "search": {
+    "label": "Search Drive",
+    "placeholder": "Search in Drive",
+    "clear": "Clear search",
+    "searching": "Searching for “{{query}}”…",
+    "results_one": "{{count}} result for “{{query}}”",
+    "results_other": "{{count}} results for “{{query}}”",
+    "noneTitle": "Nothing found",
+    "none": "No file or folder name contains “{{query}}”.",
+    "showInFolder": "Show in folder",
+    "resultsMore_one": "{{count}}+ results for “{{query}}”",
+    "resultsMore_other": "{{count}}+ results for “{{query}}”",
+    "loadMore": "Load more",
+    "failedTitle": "Search failed",
+    "failed": "The search couldn't be done. Try again.",
+    "noneFiltered": "No file or folder name contains “{{query}}” with these filters.",
+    "filters": {
+      "label": "Filters",
+      "any": "Any",
+      "clear": "Clear filters",
+      "modified": "Modified",
+      "modifiedWithin": {
+        "today": "Today",
+        "week": "Last 7 days",
+        "month": "Last 30 days",
+        "year": "Last 12 months"
+      },
+      "place": "Location",
+      "places": {
+        "mine": "My files",
+        "shared": "Shared with me"
+      },
+      "createdBy": "Created by",
+      "creators": {
+        "me": "Me",
+        "others": "Others"
+      },
+      "sharedByMe": "Shared by me"
+    }
+  },
+  "quickLook": {
+    "loading": "Decrypting…",
+    "cut": "Only the beginning is shown. Open the file to see all of it.",
+    "previous": "Previous file",
+    "next": "Next file",
+    "openInEditor": "Open in editor",
+    "none": {
+      "type": "There is no preview for this kind of file.",
+      "size": "This file is too large to preview. Open or download it instead.",
+      "failed": "The preview could not be loaded.",
+      "busy": "Too many videos or songs are playing in this tab. Close one to play this."
+    },
+    "picture": {
+      "type": "A preview picture. Open the file to see and edit all of it.",
+      "size": "A preview picture: the file is too large to show here. Open or download it."
+    }
+  },
+  "keys": {
+    "basic": "Basic actions",
+    "search": "Search",
+    "help": "Show keyboard shortcuts",
+    "list": "In the file list",
+    "move": "Move between items",
+    "firstLast": "First or last item",
+    "open": "Open",
+    "quickLook": "Quick look (a file)",
+    "extend": "Extend the selection",
+    "all": "Select all",
+    "clear": "Clear the selection",
+    "trash": "Move to trash"
+  },
+  "settings": {
+    "shortcutsHint": "Press ? in Drive to see them.",
+    "title": "Drive settings",
+    "description": "How Drive keeps your files and opens folders. Your profile and security are in your account settings.",
+    "versions": {
+      "title": "File versions",
+      "description": "Every save of a document keeps a version you can restore. The last day is kept whole, the last week one per hour, and older versions one per day. Versions you name are kept forever. Versions count towards your storage.",
+      "keep": "Keep versions for",
+      "failed": "The setting could not be saved.",
+      "retention": {
+        "d7": "1 week",
+        "d30": "30 days",
+        "d90": "90 days",
+        "d180": "6 months",
+        "d365": "1 year",
+        "d3650": "10 years",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days"
+      }
+    },
+    "view": {
+      "title": "Default view",
+      "description": "How folders open in this browser.",
+      "list": "List",
+      "grid": "Grid"
+    }
+  },
+  "sharedByMe": {
+    "emptyTitle": "You share nothing yet",
+    "emptyDescription": "Folders and files you share with people, or by link, appear here.",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "otherServers_one": "{{count}} on another server",
+    "otherServers_other": "{{count}} on other servers",
+    "links_one": "public link",
+    "links_other": "{{count}} public links",
+    "manage": "Manage sharing"
+  },
+  "versions": {
+    "title": "Version history",
+    "loading": "Loading versions…",
+    "loadFailed": "The version history could not be loaded.",
+    "current": "Current version",
+    "none": "No earlier versions. Each time this file is replaced or saved, the version before stays here.",
+    "original": "First upload",
+    "kept": "Kept forever",
+    "more": "Version actions",
+    "unknownAuthor": "Unknown author",
+    "preview": "Preview",
+    "previewOf": "Version from {{date}}",
+    "restore": "Restore version",
+    "restoreInEditor": "Restore in the editor",
+    "download": "Download",
+    "downloadFailed": "The version could not be downloaded.",
+    "keep": "Keep forever",
+    "unkeep": "Stop keeping forever",
+    "updateFailed": "The version could not be changed.",
+    "delete": "Delete version",
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "lastWeek": "Last week"
+    },
+    "retention": "Earlier versions are kept for {{period}}: all of the last day, then one an hour for a week and one a day after that. Versions kept forever stay.",
+    "change": "Change",
+    "restoreTitle": "Restore this version",
+    "restoreDescription": "{{name}} will be restored to the version from {{date}}. All other versions will still be saved.",
+    "restoreSubmit": "Restore",
+    "restoring": "Restoring the version…",
+    "restored": "Version restored",
+    "restoreFailed": "The version could not be restored.",
+    "restoreProblem": {
+      "changed": "The file changed meanwhile. Look at its history again and retry.",
+      "ownUpload": "Another upload of this file is open. Finish or cancel it, then retry.",
+      "othersUpload": "Someone is uploading a new version of this file right now. Retry once it is done."
+    },
+    "deleteTitle": "Delete this version",
+    "deleteDescription": "Are you sure you want to permanently delete {{name}}, {{date}} from the version history?",
+    "deleteWarning": "It cannot be recovered.",
+    "deleteKept": "This version was kept forever. It cannot be recovered.",
+    "deleteSubmit": "Delete permanently",
+    "deleteFailed": "The version could not be deleted.",
+    "deleted": "Version deleted"
+  },
+  "details": {
+    "titleFile": "File details",
+    "titleFolder": "Folder details",
+    "titleItems": "Item details",
+    "name": "Name",
+    "location": "Location",
+    "createdBy": "Created by",
+    "lastUploadedBy": "Last uploaded by",
+    "uploaded": "Uploaded",
+    "created": "Created",
+    "modified": "Modified",
+    "sharedWithYou": "Shared with you",
+    "type": "Type",
+    "mediaType": "Media type",
+    "size": "Size",
+    "sizeHint": "The encrypted data is slightly larger than the file, because of the encryption and signatures that keep it safe.",
+    "originalSize": "Original size",
+    "versions": "Versions",
+    "shared": "Shared",
+    "notShared": "No",
+    "sharedPeople_one": "With {{count}} person",
+    "sharedPeople_other": "With {{count}} people",
+    "sharedLinks_one": "{{count}} public link",
+    "sharedLinks_other": "{{count}} public links",
+    "folderShared": "Its folder is shared too.",
+    "access": "Your access",
+    "accessView": "Can view",
+    "accessEdit": "Can add and edit",
+    "accessDelete": "Can add, edit and delete",
+    "unknownPerson": "Unknown person",
+    "advanced": "Advanced details",
+    "sizeBytes": "Size in bytes",
+    "originalSizeBytes": "Original size in bytes",
+    "sha256": "SHA-256",
+    "id": "ID",
+    "count": "Number of items",
+    "countFiles_one": "{{count}} file",
+    "countFiles_other": "{{count}} files",
+    "countFolders_one": "{{count}} folder",
+    "countFolders_other": "{{count}} folders",
+    "totalSize": "Total size",
+    "totalSizeHint": "The size of the selected files. Folders and notes are not counted.",
+    "kinds": {
+      "folder": "Folder",
+      "note": "Note",
+      "document": "Document",
+      "spreadsheet": "Spreadsheet",
+      "presentation": "Presentation",
+      "whiteboard": "Whiteboard",
+      "map": "Map",
+      "pdf": "PDF",
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio",
+      "code": "Code",
+      "archive": "Archive",
+      "other": "Other file"
+    }
+  }
+}
