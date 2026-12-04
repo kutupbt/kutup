@@ -1313,6 +1313,173 @@ fn drive_upload_body(
     body
 }
 
+/// An album's record across servers (docs/plans/photos-tags-album-details.md):
+/// Alice on A sets her album's cover and order and shares it with Bob on B,
+/// whose server relays the sealed record and the items' added times.
+fn album_record_across_servers(c: &Client, a: &str, b: &str, alice_token: &str, bob_token: &str) {
+    use kutup_crypto::album_record::{
+        decode_album_record, encode_album_record, AlbumOrder, AlbumRecordV1,
+    };
+    let alice_roots = test_roots(ALICE_EMAIL);
+    let alice_identity = AccountIdentityKeysV1::derive(&alice_roots.identity).unwrap();
+    let owner = json_response(
+        c.get(format!("{a}/api/v1/account"))
+            .bearer_auth(alice_token)
+            .send()
+            .unwrap(),
+        "album owner",
+    )["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let album_id = Uuid::new_v4().to_string();
+    let album_key = [0x5a; 32];
+    let created = c
+        .post(format!("{a}/api/v1/photos/albums"))
+        .bearer_auth(alice_token)
+        .json(&json!({
+            "id": album_id,
+            "nameEnvelope": drive_envelope::seal_b64(
+                b"Coast",
+                &album_key,
+                DriveEnvelopeContextV1::new(DriveEnvelopePurpose::CollectionName, 1, 1, &album_id, &owner).unwrap(),
+            )
+            .unwrap(),
+            "ownerKeyEnvelope": drive_envelope::seal_under_drive_root(
+                &album_key,
+                &alice_roots.drive,
+                DriveEnvelopeContextV1::owner_collection_key(&album_id, &owner, 1, alice_roots.drive_generation).unwrap(),
+            )
+            .unwrap(),
+            "epochStatement": CollectionEpochStatementV1::create(&album_id, &owner, 1, None, &album_key, alice_identity.authority_signing_key())
+                .unwrap()
+                .encode_b64(),
+        }))
+        .send()
+        .unwrap();
+    assert!(
+        created.status().is_success(),
+        "create album: {}",
+        created.status()
+    );
+    let cover = Uuid::new_v4().to_string();
+    let record = encode_album_record(&AlbumRecordV1 {
+        cover_file_id: Some(cover.clone()),
+        order: AlbumOrder::Oldest,
+        ..Default::default()
+    })
+    .unwrap();
+    let context = DriveEnvelopeContextV1::album_record(&album_id, &owner, 1, 1).unwrap();
+    let put = c
+        .put(format!("{a}/api/v1/photos/albums/{album_id}/record"))
+        .bearer_auth(alice_token)
+        .json(&json!({
+            "envelope": drive_envelope::seal_b64(&record, &album_key, context).unwrap(),
+            "revision": 1,
+            "keyEpoch": 1,
+        }))
+        .send()
+        .unwrap();
+    assert_eq!(put.status(), StatusCode::NO_CONTENT);
+
+    let remote_user = json_response(drive_remote_user(c, a, alice_token), "album recipient");
+    let alice_ref = AccountRef::new("a.test", &owner).unwrap();
+    let bob_ref = AccountRef::new("b.test", remote_user["accountId"].as_str().unwrap()).unwrap();
+    let named_share = NamedShareEnvelopeV1::seal(
+        &album_key,
+        &album_id,
+        1,
+        &alice_ref,
+        &alice_identity.incarnation_id(),
+        alice_identity.drive_signing_key(),
+        &bob_ref,
+        remote_user["accountIncarnationId"].as_str().unwrap(),
+        &STANDARD
+            .decode(remote_user["driveXwingPublicKey"].as_str().unwrap())
+            .unwrap(),
+    )
+    .unwrap()
+    .encode_b64()
+    .unwrap();
+    let share = json_response(
+        c.post(format!(
+            "{a}/api/v1/drive/collections/{album_id}/federated-shares"
+        ))
+        .bearer_auth(alice_token)
+        .json(&json!({
+            "recipientServer": "b.test",
+            "recipientAccountId": bob_ref.account_id,
+            "namedShareEnvelope": named_share,
+            "canUpload": false,
+            "canDelete": false,
+            "uploadQuotaBytes": null
+        }))
+        .send()
+        .unwrap(),
+        "share the album across servers",
+    );
+    let accepted = json_response(
+        c.post(format!("{b}/api/v1/drive/federation/folder-shares"))
+            .bearer_auth(bob_token)
+            .json(&json!({
+                "server": "a.test",
+                "capability": invite_capability(share["inviteUrl"].as_str().unwrap()),
+            }))
+            .send()
+            .unwrap(),
+        "accept the album",
+    );
+    let incoming = accepted["id"].as_str().unwrap();
+    assert_eq!(accepted["collectionKind"], "album");
+
+    // B relays the record, still sealed; Bob opens it with the album key.
+    let relayed = json_response(
+        c.get(format!(
+            "{b}/api/v1/drive/federation/folder-shares/{incoming}/album-record"
+        ))
+        .bearer_auth(bob_token)
+        .send()
+        .unwrap(),
+        "the album's record across servers",
+    );
+    assert_eq!(relayed["revision"], 1);
+    assert_eq!(relayed["keyEpoch"], 1);
+    let opened =
+        drive_envelope::open_b64(relayed["envelope"].as_str().unwrap(), &album_key, context)
+            .unwrap();
+    let opened = decode_album_record(&opened).unwrap();
+    assert_eq!(opened.cover_file_id.as_deref(), Some(cover.as_str()));
+    assert_eq!(opened.order, AlbumOrder::Oldest);
+    // An album with nothing in it lists no items, through the same share.
+    let items = json_response(
+        c.get(format!(
+            "{b}/api/v1/drive/federation/folder-shares/{incoming}/album"
+        ))
+        .bearer_auth(bob_token)
+        .send()
+        .unwrap(),
+        "the album's items across servers",
+    );
+    assert_eq!(items, json!([]));
+
+    // The album goes, and its share with it: B relays that it is gone, and
+    // no outgoing Drive share is left for the checks after Drive.
+    let deleted = c
+        .delete(format!("{a}/api/v1/photos/albums/{album_id}"))
+        .bearer_auth(alice_token)
+        .send()
+        .unwrap();
+    assert_eq!(deleted.status(), StatusCode::NO_CONTENT);
+    let gone = c
+        .get(format!(
+            "{b}/api/v1/drive/federation/folder-shares/{incoming}/album-record"
+        ))
+        .bearer_auth(bob_token)
+        .send()
+        .unwrap();
+    assert_eq!(gone.status(), StatusCode::NOT_FOUND);
+}
+
 fn drive_round_trip(
     c: &Client,
     a: &str,
@@ -2534,6 +2701,7 @@ fn setup_phase(c: &Client, a: &str, b: &str) {
     let (alice_token, _alice_drive_public) = register_account(c, a, ALICE_EMAIL, ALICE_USERNAME);
     let (bob_token, _bob_drive_public) = register_account(c, b, BOB_EMAIL, BOB_USERNAME);
     drive_round_trip(c, a, b, &alice_token, &bob_token, (&admin_a, &admin_b));
+    album_record_across_servers(c, a, b, &alice_token, &bob_token);
     live_location_across_servers(c, a, b, &alice_token, &bob_token);
 
     // Drive is deliberately the first feature to contact B. Capture the one

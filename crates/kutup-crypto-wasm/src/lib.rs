@@ -803,7 +803,8 @@ fn generic_drive_purpose(value: u8) -> Result<DriveEnvelopePurpose, JsValue> {
         | DriveEnvelopePurpose::PreviousFileKey
         | DriveEnvelopePurpose::RevisionContent
         | DriveEnvelopePurpose::PublicLinkPasswordKey
-        | DriveEnvelopePurpose::PublicLinkSecret => Err(js_error(
+        | DriveEnvelopePurpose::PublicLinkSecret
+        | DriveEnvelopePurpose::AlbumRecord => Err(js_error(
             "this Drive envelope purpose has its own typed export",
         )),
         purpose => Ok(purpose),
@@ -2431,6 +2432,74 @@ pub fn open_photos_library(
         revision: revision as f64,
     })
     .map_err(|_| js_error("encode opened library"))
+}
+
+fn album_record_context(
+    epoch: u32,
+    revision: f64,
+    album_id: &str,
+    owner_id: &str,
+) -> Result<DriveEnvelopeContextV1, JsValue> {
+    DriveEnvelopeContextV1::new(
+        DriveEnvelopePurpose::AlbumRecord,
+        epoch,
+        whole_number(revision, "revision")?,
+        album_id,
+        owner_id,
+    )
+    .map_err(|error| js_error(&error.to_string()))
+}
+
+/// Seal an album's record (JSON `{v, coverFileId?, order, …}`) as revision
+/// `revision` under the album's key of `epoch` (docs/plans/
+/// photos-tags-album-details.md). Returns the envelope (base64).
+#[wasm_bindgen(js_name = sealAlbumRecord)]
+pub fn seal_album_record(
+    record_json: &str,
+    album_key_base64: &str,
+    epoch: u32,
+    revision: f64,
+    album_id: &str,
+    owner_id: &str,
+) -> Result<String, JsValue> {
+    use kutup_crypto::album_record;
+    let record: album_record::AlbumRecordV1 =
+        serde_json::from_str(record_json).map_err(|_| js_error("album record is not valid"))?;
+    let plaintext =
+        album_record::encode_album_record(&record).map_err(|error| js_error(&error.to_string()))?;
+    let key = zeroize::Zeroizing::new(decode_canonical_base64(album_key_base64, "album key")?);
+    let envelope = drive_envelope::seal(
+        &plaintext,
+        &key,
+        album_record_context(epoch, revision, album_id, owner_id)?,
+    )
+    .map_err(|error| js_error(&error.to_string()))?;
+    Ok(STANDARD.encode(envelope))
+}
+
+/// Open an album's record sealed at `epoch` and `revision`: its JSON text,
+/// with any fields a newer writer added.
+#[wasm_bindgen(js_name = openAlbumRecord)]
+pub fn open_album_record(
+    envelope_base64: &str,
+    album_key_base64: &str,
+    epoch: u32,
+    revision: f64,
+    album_id: &str,
+    owner_id: &str,
+) -> Result<String, JsValue> {
+    use kutup_crypto::album_record;
+    let envelope = decode_canonical_base64(envelope_base64, "envelope")?;
+    let key = zeroize::Zeroizing::new(decode_canonical_base64(album_key_base64, "album key")?);
+    let plaintext = drive_envelope::open(
+        &envelope,
+        &key,
+        album_record_context(epoch, revision, album_id, owner_id)?,
+    )
+    .map_err(|error| js_error(&error.to_string()))?;
+    let record = album_record::decode_album_record(&plaintext)
+        .map_err(|error| js_error(&error.to_string()))?;
+    serde_json::to_string(&record).map_err(|_| js_error("encode album record"))
 }
 
 // --- mail address keys (docs/plans/mail-address-keys.md) ---------------------

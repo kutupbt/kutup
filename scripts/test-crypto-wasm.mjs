@@ -760,6 +760,19 @@ for (const chunk of metadataVector.contentHash.chunks) contentHasher.update(Buff
 assert.equal(contentHasher.finish(), metadataVector.contentHash.hash)
 assert.throws(() => contentHasher.finish())
 
+const albumRecord = vectors.albumRecord
+const albumKey = albumRecord.albumKey
+const albumAt = [albumRecord.epoch, albumRecord.revision, albumRecord.albumId, albumRecord.ownerId]
+assert.equal(crypto.openAlbumRecord(albumRecord.envelope, albumKey, ...albumAt), albumRecord.plaintext)
+// Another epoch, revision or owner opens nothing; the generic path refuses the purpose.
+assert.throws(() => crypto.openAlbumRecord(albumRecord.envelope, albumKey, 1, albumRecord.revision, albumRecord.albumId, albumRecord.ownerId))
+assert.throws(() => crypto.openAlbumRecord(albumRecord.envelope, albumKey, albumRecord.epoch, 4, albumRecord.albumId, albumRecord.ownerId))
+assert.throws(() => crypto.openAlbumRecord(albumRecord.envelope, albumKey, albumRecord.epoch, albumRecord.revision, albumRecord.albumId, albumRecord.albumId))
+assert.throws(() => crypto.openDriveEnvelope(albumRecord.envelope, albumKey, 16, albumRecord.epoch, BigInt(albumRecord.revision), albumRecord.albumId, albumRecord.ownerId))
+const resealedAlbum = crypto.sealAlbumRecord(albumRecord.plaintext, albumKey, ...albumAt)
+assert.equal(crypto.openAlbumRecord(resealedAlbum, albumKey, ...albumAt), albumRecord.plaintext)
+for (const bad of albumRecord.invalid) assert.throws(() => crypto.sealAlbumRecord(bad, albumKey, ...albumAt))
+
 const libraryVector = vectors.photosLibrary
 const libraryOwner = [masterKeySet(libraryVector.masterKey), libraryVector.binding]
 assert.deepEqual(

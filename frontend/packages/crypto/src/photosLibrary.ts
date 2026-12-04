@@ -24,7 +24,12 @@ export interface PhotosLibraryMarks {
   favourites: string[]
   archived: string[]
   hidden: string[]
+  /** How the album list is sorted (absent: the album changed last first). */
+  albumSort?: AlbumSort
 }
+
+/** The album list's sort: changed last, by name, made last, made first. */
+export type AlbumSort = 'updated' | 'name' | 'newest' | 'oldest'
 
 /** Seal `marks` (any order) as revision `revision` of the record `recordId`. */
 export async function sealPhotosLibrary(

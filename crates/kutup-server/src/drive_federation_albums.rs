@@ -33,6 +33,8 @@ use crate::AppState;
 
 /// Thumbnails are small pictures; anything larger is refused on the way in.
 const MAX_THUMBNAIL_BYTES: usize = 4 * 1024 * 1024;
+/// An album record is one small envelope.
+const MAX_RECORD_RESPONSE_BYTES: usize = 16 * 1024;
 
 /// A photo in an album shared across servers.
 #[derive(Debug, Serialize, ToSchema)]
@@ -44,6 +46,9 @@ pub struct FederatedAlbumItem {
     file_key_envelope: String,
     key_generation: i32,
     album_epoch: i32,
+    /// When it was put in the album (for the album's `added` order).
+    #[serde(with = "time::serde::rfc3339")]
+    added_at: OffsetDateTime,
 }
 
 /// Whether a share of `collection` reaches `file`: a file in the folder, or
@@ -116,6 +121,7 @@ pub async fn album_items(State(state): State<AppState>, headers: HeaderMap) -> A
             file_key_envelope: String,
             key_generation: i32,
             album_epoch: i32,
+            added_at: OffsetDateTime,
             thumb_sm: Option<OffsetDateTime>,
             thumb_lg: Option<OffsetDateTime>,
             thumb_sm_generation: Option<i32>,
@@ -123,7 +129,7 @@ pub async fn album_items(State(state): State<AppState>, headers: HeaderMap) -> A
         }
         let items: Vec<Item> = sqlx::query_as(
             "SELECT i.file_id, kutup_b64(i.file_key_envelope) AS file_key_envelope,
-                    i.key_generation, i.album_epoch,
+                    i.key_generation, i.album_epoch, i.added_at,
                     sm.updated_at AS thumb_sm, lg.updated_at AS thumb_lg,
                     sm.key_generation AS thumb_sm_generation, lg.key_generation AS thumb_lg_generation
              FROM photos_album_items i
@@ -151,10 +157,57 @@ pub async fn album_items(State(state): State<AppState>, headers: HeaderMap) -> A
                     file_key_envelope: item.file_key_envelope,
                     key_generation: item.key_generation,
                     album_epoch: item.album_epoch,
+                    added_at: item.added_at,
                 })
             })
             .collect();
         signed_json(federation, &authenticated, StatusCode::OK, &out)
+    }
+    .await;
+    match result {
+        Ok(response) => Ok(response),
+        Err(error) => signed_app_error(federation, &authenticated, error),
+    }
+}
+
+/// `GET /api/fed/v2/drive/folder-shares/album-record` — the shared album's record (its
+/// cover and photo order, sealed under its key), or `null`. Signed.
+#[utoipa::path(
+    get,
+    path = "/api/fed/v2/drive/folder-shares/album-record",
+    tag = "drive.federation",
+    responses((status = 200, description = "Signed capability-authorized album record, or null", body = Option<crate::albums::AlbumRecordWire>))
+)]
+pub async fn album_record(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> AppResult<Response> {
+    let federation = configured_stack(&state)?;
+    let authenticated = federation
+        .authenticate_inbound(
+            &headers,
+            "GET",
+            "/api/fed/v2/drive/folder-shares/album-record",
+            None,
+            &[],
+            FederationFeature::DriveV1,
+        )
+        .await?;
+    let result: AppResult<Response> = async {
+        let share = outgoing_share(&state, &authenticated, &headers, false).await?;
+        let is_album: bool = sqlx::query_scalar(
+            "SELECT EXISTS(SELECT 1 FROM drive_collections WHERE id = $1 AND kind = 'album')",
+        )
+        .bind(share.collection_id)
+        .fetch_one(&state.pool)
+        .await?;
+        if !is_album {
+            return Err(AppError::not_found("not an album"));
+        }
+        let record = crate::albums::album_records(&state.pool, &[share.collection_id])
+            .await?
+            .remove(&share.collection_id);
+        signed_json(federation, &authenticated, StatusCode::OK, &record)
     }
     .await;
     match result {
@@ -264,6 +317,49 @@ pub async fn proxy_album_items(
                 Vec::new(),
                 Some(&share.remote_capability),
                 MAX_LIST_RESPONSE_BYTES,
+            )?,
+        )
+        .await
+        .map_err(gateway_error)?;
+    Ok((
+        response.status,
+        [(header::CONTENT_TYPE, JSON_CONTENT_TYPE)],
+        response.body,
+    )
+        .into_response())
+}
+
+/// `GET /api/v1/drive/federation/folder-shares/{shareId}/album-record` — the record of an
+/// album on another server, relayed (still sealed).
+#[utoipa::path(
+    get,
+    path = "/api/v1/drive/federation/folder-shares/{shareId}/album-record",
+    tag = "drive.federation",
+    security(("BearerAuth" = [])),
+    params(("shareId" = String, Path)),
+    responses((status = 200, description = "Verified remote album record, or null", body = Option<crate::albums::AlbumRecordWire>))
+)]
+pub async fn proxy_album_record(
+    State(state): State<AppState>,
+    user: AuthAccount,
+    Path(share_id): Path<String>,
+) -> AppResult<Response> {
+    crate::federation_switch::ensure_federates(
+        &state.pool,
+        crate::handlers::trusted_uuid(&user.account_id)?,
+    )
+    .await?;
+    let share = incoming_share(&state, &user, &share_id).await?;
+    let response = configured_stack(&state)?
+        .send(
+            &share.remote_domain,
+            drive_spec(
+                Method::GET,
+                "/api/fed/v2/drive/folder-shares/album-record".into(),
+                JSON_CONTENT_TYPE.into(),
+                Vec::new(),
+                Some(&share.remote_capability),
+                MAX_RECORD_RESPONSE_BYTES,
             )?,
         )
         .await

@@ -3522,7 +3522,13 @@ parent = album, epoch = album epoch, revision = file key generation).
 
 - `GET /api/v1/photos/albums`: your albums (`{ id, ownerAccountId, nameEnvelope,
   ownerKeyEnvelope, keyEpoch, nameRevision, epochStatement,
-  epochStatementHash, itemCount, createdAt, updatedAt }`).
+  epochStatementHash, itemCount, record?, createdAt, updatedAt }`). `record`
+  is the album's cover and photo order when its owner has set them:
+  `{ envelope, revision, keyEpoch }`, a Drive envelope of purpose 16
+  (`AlbumRecord`: object = album, parent = owner, epoch = `keyEpoch`,
+  revision = `revision`) under the album's key of `keyEpoch`, holding
+  `{"v":1,"coverFileId"?,"order":"newest"|"oldest"|"added"}`
+  (`kutup-crypto` `album_record`; docs/plans/photos-tags-album-details.md).
 - `POST /api/v1/photos/albums`: a new album, with the body of `POST /api/v1/drive/collections`
   and no parent. Rename it with `PUT /api/v1/drive/collections/:id`.
 - `DELETE /api/v1/photos/albums/:id`: the album goes; its photos stay.
@@ -3537,6 +3543,12 @@ parent = album, epoch = album epoch, revision = file key generation).
 
 - `GET /api/v1/photos/albums/:id/keys` (owner): every item's sealed key, those in
   the trash too, for a rotation.
+- `PUT /api/v1/photos/albums/:id/record` (owner): `{ envelope, revision,
+  keyEpoch }`, the album's record sealed at its current key epoch, one
+  revision above the stored one (the first is 1); `409` when the album's key
+  or the record changed meanwhile, `403` for a member. A rotation leaves the
+  record at its old epoch; members open it with that epoch's key (the key
+  history), and the owner's app seals it again at the new one.
 - `DELETE /api/v1/photos/albums/:id/membership` (member): leave; the photos you put in
   leave with you.
 
@@ -4469,10 +4481,15 @@ purpose 12, `AlbumFileKey`).
     "thumbnails": [{ "variant": "sm", "keyGeneration": 1, "…": "…" }],
     "fileKeyEnvelope": "<DriveEnvelopeV1 base64>",
     "keyGeneration": 1,
-    "albumEpoch": 1
+    "albumEpoch": 1,
+    "addedAt": "2026-12-03T10:00:00Z"
   }
 ]
 ```
+
+`addedAt` is when the photo was put in the album (its `added` order). The
+link's `GET …/:token` carries the album's `albumRecord` (`{ envelope,
+revision, keyEpoch }`, as in `GET /api/v1/photos/albums`) when it has one.
 
 Returns `404` for an unknown token or a link that is not to an album, `410` if it has expired.
 Trashed photos are left out.
@@ -5590,10 +5607,17 @@ so the browser turns the state back into the file.
 ### GET /api/v1/drive/federation/folder-shares/:shareId/album
 
 The photos of an album on another server, relayed and verified: each item
-is `{ file, thumbnails, fileKeyEnvelope, keyGeneration, albumEpoch }`, the
-file key sealed under the album key (Drive envelope purpose 12). Content is
-read through `…/files/:fileId/content` above. `404` when the owner stopped
+is `{ file, thumbnails, fileKeyEnvelope, keyGeneration, albumEpoch, addedAt }`,
+the file key sealed under the album key (Drive envelope purpose 12). Content
+is read through `…/files/:fileId/content` above. `404` when the owner stopped
 sharing it.
+
+### GET /api/v1/drive/federation/folder-shares/:shareId/album-record
+
+The album's record on another server, relayed (still sealed):
+`{ envelope, revision, keyEpoch }` as in `GET /api/v1/photos/albums`, or
+`null`. A server without the route answers `404`; the album then shows
+newest first.
 
 ### GET /api/v1/drive/federation/folder-shares/:shareId/files/:fileId/thumbnails/:variant
 
@@ -5712,7 +5736,9 @@ The capability-authorized folder's key history, signed.
 ### GET /api/fed/v2/drive/folder-shares/album
 
 The capability-authorized album's photos, signed (see the relayed route
-above). `404` when the share is not for an album. For an album share,
+above). `404` when the share is not for an album.
+`GET /api/fed/v2/drive/folder-shares/album-record` gives its record, signed
+(`null` when it has none). For an album share,
 `GET /api/fed/v2/drive/folder-shares/files/:fileId/content` reaches the album's items.
 
 ### GET /api/fed/v2/drive/folder-shares/files/:fileId/thumbnails/:variant

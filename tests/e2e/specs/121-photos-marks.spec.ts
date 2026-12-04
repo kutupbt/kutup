@@ -186,6 +186,64 @@ test('photos uploaded from an album land in it', async ({ browser }) => {
   await context.close()
 })
 
+// An album's record (docs/plans/photos-tags-album-details.md): its owner
+// sets the order of its photos and its cover, and both come back after a
+// reload, sealed under the album's key; the album list's sort is the
+// account's, in its library record.
+test("an album keeps its owner's order and cover", async ({ browser }) => {
+  test.slow()
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } })
+  await registerAccount(context, newAccount('palbumrec', PASSWORD))
+  const page = await context.newPage()
+  await page.goto(appUrl('photos', '/albums'))
+  await page.getByRole('button', { name: 'New album' }).click({ timeout: 120_000 })
+  await page.getByRole('dialog').getByRole('textbox').fill('Coast')
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('link', { name: /Coast/ }).first().click({ timeout: 60_000 })
+  await expect(page.getByTestId('album-upload')).toBeEnabled({ timeout: 60_000 })
+  const names = ['coast-1.png', 'coast-2.png', 'coast-3.png']
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByTestId('album-upload').click()])
+  await chooser.setFiles(names.map((name) => ({ name, mimeType: 'image/png', buffer: PNG })))
+  await expect(page.getByText('3 photos added to Coast.')).toBeVisible({ timeout: 120_000 })
+  const tiles = page.getByRole('button', { name: /^coast-\d\.png,/ })
+  await expect(tiles).toHaveCount(3, { timeout: 60_000 })
+  const shown = async () => (await tiles.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? ''))).map((label) => label.split(',')[0])
+  const newest = await shown()
+
+  await page.getByRole('button', { name: 'Album actions' }).click()
+  await page.getByTestId('album-order').click()
+  await page.getByRole('menuitemradio', { name: 'Oldest first' }).click()
+  await expect.poll(shown, { timeout: 60_000 }).toEqual([...newest].reverse())
+
+  // The cover: not the newest photo, which would be the cover anyway.
+  const chosen = newest[2]
+  await page.getByRole('checkbox', { name: `Select ${chosen}` }).click()
+  await page.getByRole('button', { name: 'More actions', exact: true }).click()
+  await page.getByTestId('album-set-cover').click()
+  await expect(page.getByText('Cover set')).toBeVisible({ timeout: 60_000 })
+
+  await page.reload()
+  await expect(tiles).toHaveCount(3, { timeout: 120_000 })
+  await expect.poll(shown, { timeout: 60_000 }).toEqual([...newest].reverse())
+  await page.goto(appUrl('photos', '/albums'))
+  await expect(page.getByTestId('album-card')).toHaveAttribute('data-cover', chosen, { timeout: 60_000 })
+
+  // The album list's sort is the account's, kept in its library record.
+  await page.getByRole('button', { name: 'New album' }).click()
+  await page.getByRole('dialog').getByRole('textbox').fill('Alps')
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  const cards = page.getByTestId('album-card')
+  await expect(cards).toHaveCount(2, { timeout: 60_000 })
+  await expect(cards.first()).toContainText('Alps')
+  await page.getByTestId('albums-sort').click()
+  await page.getByRole('menuitemradio', { name: 'Oldest album first' }).click()
+  await expect(cards.first()).toContainText('Coast', { timeout: 60_000 })
+  await page.reload()
+  await expect(cards).toHaveCount(2, { timeout: 120_000 })
+  await expect(cards.first()).toContainText('Coast', { timeout: 60_000 })
+  await context.close()
+})
+
 // Duplicates already in the library (Ente's): the same content under two
 // names is one group; one copy stays, the other goes to the trash.
 test('duplicates are found and one copy kept', async ({ browser }) => {

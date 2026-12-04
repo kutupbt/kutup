@@ -25,6 +25,8 @@ export interface Photo extends Dated {
   live?: Photo
   /** In an album: who put it in (a member may take out only their own). */
   addedBy?: string
+  /** In an album: when it was put in (for the album's `added` order). */
+  addedAt?: string
 }
 
 /**

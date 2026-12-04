@@ -34,6 +34,47 @@ pub struct AlbumRow {
     #[serde(flatten)]
     pub collection: CollectionRow,
     pub item_count: i64,
+    /// Its cover and photo order, when its owner has set them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub record: Option<AlbumRecordWire>,
+}
+
+/// An album's record (docs/plans/photos-tags-album-details.md): its cover and
+/// photo order, sealed under the album's key of `keyEpoch` (Drive envelope
+/// purpose 16), at `revision`.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema, sqlx::FromRow)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AlbumRecordWire {
+    pub envelope: String,
+    pub revision: i64,
+    pub key_epoch: i32,
+}
+
+/// The records of `albums` that have one.
+pub(crate) async fn album_records(
+    pool: &sqlx::PgPool,
+    albums: &[Uuid],
+) -> AppResult<std::collections::HashMap<Uuid, AlbumRecordWire>> {
+    let rows: Vec<(Uuid, String, i64, i32)> = sqlx::query_as(
+        "SELECT album_id, kutup_b64(envelope), revision, key_epoch FROM photos_album_records
+         WHERE album_id = ANY($1)",
+    )
+    .bind(albums)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(id, envelope, revision, key_epoch)| {
+            (
+                id,
+                AlbumRecordWire {
+                    envelope,
+                    revision,
+                    key_epoch,
+                },
+            )
+        })
+        .collect())
 }
 
 /// `GET /api/v1/photos/albums` — your albums and those shared with you.
@@ -65,10 +106,14 @@ pub async fn list(
         .into_iter()
         .map(|(id, n)| (id.to_string(), n))
         .collect();
+    let mut records = album_records(&state.pool, &ids).await?;
     Ok(Json(
         rows.into_iter()
             .map(|collection| AlbumRow {
                 item_count: counts.get(&collection.id).copied().unwrap_or(0),
+                record: Uuid::parse_str(&collection.id)
+                    .ok()
+                    .and_then(|id| records.remove(&id)),
                 collection,
             })
             .collect(),
@@ -429,6 +474,81 @@ pub async fn add_items(
         .bind(album_id)
         .execute(&mut *tx)
         .await?;
+    tx.commit().await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `PUT /api/v1/photos/albums/{id}/record` — set the album's cover and photo
+/// order: its owner only. The record is sealed under the album's current key
+/// and advances the revision by one (the first is 1).
+#[utoipa::path(
+    put,
+    path = "/api/v1/photos/albums/{id}/record",
+    tag = "photos",
+    security(("BearerAuth" = [])),
+    params(("id" = String, Path, description = "Album id")),
+    request_body = AlbumRecordWire,
+    responses(
+        (status = 204, description = "Saved"),
+        (status = 400, description = "Not sealed as the album is now"),
+        (status = 403, description = "Not the album's owner"),
+        (status = 409, description = "The album's key or record changed: reload and seal again")
+    )
+)]
+pub async fn put_record(
+    State(state): State<AppState>,
+    user: AuthAccount,
+    Path(album): Path<String>,
+    Json(request): Json<AlbumRecordWire>,
+) -> AppResult<StatusCode> {
+    let user_id = trusted_uuid(&user.account_id)?;
+    let (album_id, _) = owned_album(&state, user_id, &album).await?;
+    let mut tx = state.pool.begin().await?;
+    // The album's row first, then its record: the order rotation takes.
+    let epoch: Option<i32> = sqlx::query_scalar(
+        "SELECT key_epoch FROM drive_collections WHERE id = $1 AND deleted_at IS NULL FOR SHARE",
+    )
+    .bind(album_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let epoch = epoch.ok_or_else(|| AppError::not_found("album not found"))?;
+    if request.key_epoch != epoch {
+        return Err(AppError::conflict("the album's key changed: seal it again"));
+    }
+    let current: Option<i64> = sqlx::query_scalar(
+        "SELECT revision FROM photos_album_records WHERE album_id = $1 FOR UPDATE",
+    )
+    .bind(album_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    if request.revision != current.unwrap_or(0).saturating_add(1) {
+        return Err(AppError::conflict(
+            "the album's record changed: reload and seal again",
+        ));
+    }
+    validate_drive_envelope(
+        &request.envelope,
+        DriveEnvelopeContextV1::album_record(
+            &album_id.to_string(),
+            &user_id.to_string(),
+            u32::try_from(epoch).map_err(|_| AppError::internal("album epoch"))?,
+            u64::try_from(request.revision)
+                .map_err(|_| AppError::bad_request("invalid revision"))?,
+        )
+        .map_err(|_| AppError::bad_request("invalid Drive envelope"))?,
+    )?;
+    sqlx::query(
+        "INSERT INTO photos_album_records (album_id, envelope, revision, key_epoch)
+         VALUES ($1, kutup_unb64($2), $3, $4)
+         ON CONFLICT (album_id) DO UPDATE SET envelope = EXCLUDED.envelope,
+             revision = EXCLUDED.revision, key_epoch = EXCLUDED.key_epoch, updated_at = NOW()",
+    )
+    .bind(album_id)
+    .bind(&request.envelope)
+    .bind(request.revision)
+    .bind(epoch)
+    .execute(&mut *tx)
+    .await?;
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
 }

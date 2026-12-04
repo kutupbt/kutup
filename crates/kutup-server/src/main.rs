@@ -1658,6 +1658,7 @@ fn build_router(state: AppState) -> Router {
             post(albums::remove_items),
         )
         .route("/api/v1/photos/albums/:id/keys", get(albums::keys))
+        .route("/api/v1/photos/albums/:id/record", put(albums::put_record))
         .route(
             "/api/v1/photos/albums/:id/membership",
             delete(albums::leave),
@@ -2443,6 +2444,11 @@ fn build_router(state: AppState) -> Router {
                 .route_layer(from_fn(middleware::rate_limit_fed_users)),
         )
         .route(
+            "/api/fed/v2/drive/folder-shares/album-record",
+            get(drive_federation_albums::album_record)
+                .route_layer(from_fn(middleware::rate_limit_fed_users)),
+        )
+        .route(
             "/api/fed/v2/drive/folder-shares/files/:fileId/thumbnails/:variant",
             get(drive_federation_albums::thumbnail)
                 .route_layer(from_fn(middleware::rate_limit_fed_users)),
@@ -2475,6 +2481,10 @@ fn build_router(state: AppState) -> Router {
         .route(
             "/api/v1/drive/federation/folder-shares/:shareId/album",
             get(drive_federation_albums::proxy_album_items),
+        )
+        .route(
+            "/api/v1/drive/federation/folder-shares/:shareId/album-record",
+            get(drive_federation_albums::proxy_album_record),
         )
         .route(
             "/api/v1/drive/federation/folder-shares/:shareId/files/:fileId/thumbnails/:variant",

@@ -251,15 +251,17 @@ log for remote lookups. Needs no format change: it logs the already-signed
 account ids, key bindings and `AccountRenameV1` chains
 (docs/plans/account-ids.md).
 
-### Split the crypto WASM (after the wipe)
+### Split the crypto WASM (due: the wipe is done)
 
 The crypto runtime is one module every app loads, and it is close to its size
 budget (`frontend/wasm-budgets.json`, raised 2026-11-16 for the identity root,
 the block format and the master-key rotation). Split it so each app loads only
 what it uses: a core (account records, master keys, roots, the account head)
 plus parts loaded on demand for Drive blocks, account and identity work, and
-Chat. It changes no stored format, so it waits until after the wipe; each
-part then gets its own budget.
+Chat. It changes no stored format, so it waited until after the wipe; each
+part then gets its own budget. The wipe is done (2026-11-23) and both crypto
+runtimes reached their budgets again with the album record (2026-12-04,
+raised by 50000 as a stopgap): this is next for the crypto runtime.
 
 ### Chat backup: the reducer and content schema in Rust (after the wipe)
 

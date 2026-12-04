@@ -238,6 +238,9 @@ struct PublicShareResponse {
     name_envelope: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     name_revision: Option<i64>,
+    /// An album's record: its cover and photo order, sealed under its key.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    album_record: Option<crate::albums::AlbumRecordWire>,
 }
 
 /// `GET /api/v1/drive/public-links/{token}` — mirrors `GetPublicShare`. Anonymous.
@@ -324,6 +327,13 @@ pub async fn get_public_share(
     } else {
         (None, None, None)
     };
+    let album_record = if collection_kind.as_deref() == Some("album") {
+        crate::albums::album_records(&state.pool, &[target_id])
+            .await?
+            .remove(&target_id)
+    } else {
+        None
+    };
     Ok(Json(PublicShareResponse {
         id,
         share_type,
@@ -340,6 +350,7 @@ pub async fn get_public_share(
         collection_kind,
         name_envelope,
         name_revision,
+        album_record,
     })
     .into_response())
 }
@@ -723,6 +734,9 @@ pub struct PublicAlbumItem {
     file_key_envelope: String,
     key_generation: i32,
     album_epoch: i32,
+    /// When it was put in the album (for the album's `added` order).
+    #[serde(with = "time::serde::rfc3339")]
+    added_at: OffsetDateTime,
 }
 
 /// `GET /api/v1/drive/public-links/{token}/album` — an album link's photos (docs/plans/photos.md).
@@ -777,6 +791,7 @@ pub async fn public_album_items(
         file_key_envelope: String,
         key_generation: i32,
         album_epoch: i32,
+        added_at: OffsetDateTime,
         thumb_sm: Option<OffsetDateTime>,
         thumb_lg: Option<OffsetDateTime>,
         thumb_sm_generation: Option<i32>,
@@ -784,7 +799,7 @@ pub async fn public_album_items(
     }
     let items: Vec<Item> = sqlx::query_as(
         "SELECT i.file_id, kutup_b64(i.file_key_envelope) AS file_key_envelope,
-                i.key_generation, i.album_epoch,
+                i.key_generation, i.album_epoch, i.added_at,
                 sm.updated_at AS thumb_sm, lg.updated_at AS thumb_lg,
                 sm.key_generation AS thumb_sm_generation, lg.key_generation AS thumb_lg_generation
          FROM photos_album_items i
@@ -812,6 +827,7 @@ pub async fn public_album_items(
                 file_key_envelope: item.file_key_envelope,
                 key_generation: item.key_generation,
                 album_epoch: item.album_epoch,
+                added_at: item.added_at,
             })
         })
         .collect();
