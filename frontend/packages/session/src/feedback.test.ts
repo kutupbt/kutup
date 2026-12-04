@@ -16,8 +16,8 @@ describe('feedback', () => {
   })
 
   it('fills in a new-issue page on the tracker, labelled by kind', () => {
-    const url = new URL(githubIssueUrl('kutupbt/kutup', { title: 'Upload stops', body: 'At 50%', kind: 'bug' }))
-    expect(url.origin + url.pathname).toBe('https://github.com/kutupbt/kutup/issues/new')
+    const url = new URL(githubIssueUrl('kutup-project/kutup', { title: 'Upload stops', body: 'At 50%', kind: 'bug' }))
+    expect(url.origin + url.pathname).toBe('https://github.com/kutup-project/kutup/issues/new')
     expect(url.searchParams.get('title')).toBe('Upload stops')
     expect(url.searchParams.get('body')).toBe('At 50%')
     expect(url.searchParams.get('labels')).toBe('bug')

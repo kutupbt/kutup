@@ -20,7 +20,7 @@ Contributions are welcome. This guide covers local development setup for both th
 ### 1. Clone and configure
 
 ```sh
-git clone https://github.com/kutupbt/kutup.git
+git clone https://github.com/kutup-project/kutup.git
 cd kutup
 cp .env.example .env
 # Fill in required values — see README for the configuration table

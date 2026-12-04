@@ -5847,7 +5847,7 @@ The removed `/api/fed/v2/users`, `/api/fed/v2/invites/*`, `/api/fed/v2/shares/*`
 goes to this server's administrators, not to a public page: a description of
 a problem often mentions files, addresses or messages. An administrator may
 forward an item to the public tracker (`FEEDBACK_GITHUB_REPOSITORY`,
-`owner/repo` on GitHub, default `kutupbt/kutup`, `off` for none) by opening a
+`owner/repo` on GitHub, default `kutup-project/kutup`, `off` for none) by opening a
 prefilled issue there themselves; the server never posts to GitHub, and the
 issue never names who sent it. Before it opens, the admin page warns that a
 public repository shows the issue to anyone, names the repository, and lets

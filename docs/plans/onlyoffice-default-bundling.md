@@ -116,7 +116,7 @@ This is an engineering compliance record, not a substitute for legal advice.
 
 ### Separate source and packaging repository
 
-Create the public repository `kutupbt/kutup-office-assets`. Do not name the
+Create the public repository `kutup-project/kutup-office-assets`. Do not name the
 repository simply `onlyoffice`, do not present it as an official OnlyOffice
 project, and do not commit generated editor binaries to Git.
 
@@ -129,7 +129,7 @@ The repository owns:
 - exact license texts, notices, source coordinates, and source-offer metadata;
 - an SBOM and build provenance; and
 - a release workflow that publishes a public static-asset OCI image to
-  `ghcr.io/kutupbt/kutup-office-assets`.
+  `ghcr.io/kutup-project/kutup-office-assets`.
 
 The image is a data image, not a service. Its stable output contract is:
 
@@ -146,7 +146,7 @@ The image is a data image, not a service. Its stable output contract is:
 ```
 
 The audited package was published as
-`ghcr.io/kutupbt/kutup-office-assets:2026.08.16-cryptpad-v9` and Kutup pins
+`ghcr.io/kutup-project/kutup-office-assets:2026.08.16-cryptpad-v9` and Kutup pins
 the OCI index digest
 `sha256:c3142b6f74a22f6c5db14256be59e9c160e25b77234b069c0cd889405f2bd8b3`.
 Its platform manifests are
@@ -182,7 +182,7 @@ bind mount from the source checkout, or an OnlyOffice DocumentServer service.
 
 ### 1. Packaging repository
 
-1. Create `kutupbt/kutup-office-assets` as a public repository with a clear
+1. Create `kutup-project/kutup-office-assets` as a public repository with a clear
    unofficial-integration description.
 2. Add the audited lock manifest and fail-closed verifier.
 3. Assemble the stable output layout in a scratch/static OCI image.
@@ -287,13 +287,13 @@ not a download of someone else's build. CryptPad's two build repositories
 (which carry OnlyOffice's `sdkjs`, `web-apps` and `core` as git subtrees
 with CryptPad's changes) were forked:
 
-- [`kutupbt/onlyoffice-editor`](https://github.com/kutupbt/onlyoffice-editor):
+- [`kutup-project/onlyoffice-editor`](https://github.com/kutup-project/onlyoffice-editor):
   branch `kutup` at `f32516e64b1ac04cbad6036ab394278c04ec8930` (CryptPad's
   `v9.2.0.119+5` plus a fork notice and a build fix: pnpm 10.28.2 and Node
   24 pinned, since the unpinned installer now brings pnpm 11); release
   `kutup-v9.2.0.119+5.1`, SHA-512
   `9fb2fa83146e689ed33393cad8fcedc2268b3443a6c0bd392a5ad23f6db1da75aaf97ad0a53796a83dbb4e72a793b93e50cd467340308e9da263dfed40f6b626`;
-- [`kutupbt/onlyoffice-x2t-wasm`](https://github.com/kutupbt/onlyoffice-x2t-wasm):
+- [`kutup-project/onlyoffice-x2t-wasm`](https://github.com/kutup-project/onlyoffice-x2t-wasm):
   branch `kutup` at `13c7f37c6efac8fb552b6266355a99136a3fb062` (CryptPad's
   `v7.3+1` plus a fork notice and a build fix: boost 1.84.0 from its release
   tarball, checked by SHA-256, instead of cloning ~150 submodules); release
@@ -306,7 +306,7 @@ differ (timestamps). The template files still come from `cryptpad/cryptpad`.
 `kutup-office-assets` bundle `2026.09.27-kutup-v9` pins the forks' releases
 (its lock records CryptPad's releases as each component's upstream), and
 `install-onlyoffice.sh` downloads the same. The bundle is published as
-`ghcr.io/kutupbt/kutup-office-assets:2026.09.27-kutup-v9`, OCI index digest
+`ghcr.io/kutup-project/kutup-office-assets:2026.09.27-kutup-v9`, OCI index digest
 `sha256:bec3e1204a3cb1b712317915d3cb3b61b83303964d85655990cf41a122a3e38b`, which Kutup's `frontend/Dockerfile` pins. Checked in a browser on the dev
 stack: a new document took typing, saved, and downloaded as a `.docx` (x2t in
 the browser) containing the text; a spreadsheet and a presentation opened.

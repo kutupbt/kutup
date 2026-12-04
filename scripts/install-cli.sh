@@ -3,7 +3,7 @@
 # install-cli.sh — install the `kutup` command-line client from a GitHub
 # release, checking the archive's SHA-256 against the release's checksums.
 #
-#   curl -fsSL https://raw.githubusercontent.com/kutupbt/kutup/master/scripts/install-cli.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/kutup-project/kutup/master/scripts/install-cli.sh | sh
 #   curl -fsSL …/install-cli.sh | sh -s -- --version v0.0.1 --dir ~/bin
 #
 # Options (or the environment variable beside each):
@@ -12,7 +12,7 @@
 #                                         CLI releases and are skipped)
 #   --dir DIR          KUTUP_INSTALL_DIR  where `kutup` goes (default ~/.local/bin)
 #
-# KUTUP_DOWNLOAD_BASE (default https://github.com/kutupbt/kutup/releases/download)
+# KUTUP_DOWNLOAD_BASE (default https://github.com/kutup-project/kutup/releases/download)
 # points at a mirror laid out as <base>/<tag>/<asset>.
 #
 # Linux and macOS, x86-64 and ARM64. No root needed: nothing is written
@@ -20,7 +20,7 @@
 
 set -eu
 
-REPO="kutupbt/kutup"
+REPO="kutup-project/kutup"
 API="https://api.github.com/repos/$REPO"
 BASE="${KUTUP_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}"
 VERSION="${KUTUP_VERSION:-}"
