@@ -1461,6 +1461,23 @@ fn album_record_across_servers(c: &Client, a: &str, b: &str, alice_token: &str, 
         "the album's items across servers",
     );
     assert_eq!(items, json!([]));
+
+    // The album goes, and its share with it: B relays that it is gone, and
+    // no outgoing Drive share is left for the checks after Drive.
+    let deleted = c
+        .delete(format!("{a}/api/v1/photos/albums/{album_id}"))
+        .bearer_auth(alice_token)
+        .send()
+        .unwrap();
+    assert_eq!(deleted.status(), StatusCode::NO_CONTENT);
+    let gone = c
+        .get(format!(
+            "{b}/api/v1/drive/federation/folder-shares/{incoming}/album-record"
+        ))
+        .bearer_auth(bob_token)
+        .send()
+        .unwrap();
+    assert_eq!(gone.status(), StatusCode::NOT_FOUND);
 }
 
 fn drive_round_trip(
